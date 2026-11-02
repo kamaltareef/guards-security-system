@@ -20,11 +20,14 @@ const _imageAsset = 'assets/mock/site-mock.jpg';
 const _areaName = 'מבנה 1';
 const _pointName = 'שער ניסיון';
 const _area = [
-  XY(435, 360),
-  XY(1065, 360),
-  XY(1065, 682),
-  XY(945, 855),
-  XY(435, 855),
+  XY(835, 846),
+  XY(986, 830),
+  XY(1009, 744),
+  XY(1327, 744),
+  XY(1331, 823),
+  XY(1474, 823),
+  XY(1474, 1049),
+  XY(835, 1068),
 ];
 
 const _layerColor = Color(0xFF2B74D0);

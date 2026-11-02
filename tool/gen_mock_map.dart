@@ -1,6 +1,7 @@
 // מייצר את תמונת המפה המדומה: dart run tool/gen_mock_map.dart
-// התמונה נראית כמו צילום אווירי, אבל היא מצוירת כולה כאן ולא מבוססת על שום מקום
-// אמיתי. אסור להחליף אותה בצילום של האתר האמיתי (ראו CLAUDE.md).
+// קודם: flutter test tool/render_map_labels.dart (מייצר את התוויות בעברית).
+// התמונה מצוירת כולה כאן. הפריסה דומה לאתר בקירוב, בלי פיקסלים מהצילום האמיתי,
+// בלי שערים ובלי קואורדינטות אמיתיות (ראו CLAUDE.md).
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -123,102 +124,369 @@ void applyShadows() {
   shadow.fillRange(0, shadow.length, 0);
 }
 
-// ---- שטח ----
+// ---- פריסה: מידות בפיקסלים של התמונה ----
 
-const yardLeft = 225;
-const yardTop = 180;
-const yardRight = 2175;
-const yardBottom = 1620;
-const roadTop = 915;
-const roadBottom = 1020;
-const roadLeft = 1155;
-const roadRight = 1245;
+const building1 = <List<int>>[
+  [835, 846],
+  [986, 830],
+  [1009, 744],
+  [1327, 744],
+  [1331, 823],
+  [1474, 823],
+  [1474, 1049],
+  [835, 1068],
+];
+const building2 = <List<int>>[
+  [835, 1068],
+  [1474, 1049],
+  [1474, 1340],
+  [1164, 1354],
+  [835, 1354],
+];
+const building3 = <List<int>>[
+  [866, 429],
+  [1045, 441],
+  [986, 830],
+  [835, 839],
+];
+const building4 = <List<int>>[
+  [516, 715],
+  [835, 715],
+  [835, 1459],
+  [516, 1459],
+];
+const oshra = <List<int>>[
+  [1479, 887],
+  [1916, 887],
+  [1916, 1090],
+  [1479, 1078],
+];
+const eastWing = <List<int>>[
+  [1522, 1104],
+  [1868, 1104],
+  [1856, 1323],
+  [1756, 1421],
+  [1522, 1421],
+];
+const chillers = <List<int>>[
+  [1336, 1388],
+  [1479, 1388],
+  [1479, 1486],
+  [1336, 1486],
+];
+const areas = [
+  building1,
+  building2,
+  building3,
+  building4,
+  oshra,
+  eastWing,
+  chillers,
+];
 
-bool inYard(int x, int y) =>
-    x > yardLeft - 12 &&
-    x < yardRight + 12 &&
-    y > yardTop - 12 &&
-    y < yardBottom + 12;
+final occupied = Uint8List(width * height);
 
-bool onRoad(int x, int y) =>
-    (y > roadTop - 24 && y < roadBottom + 24) ||
-    (x > roadLeft - 24 && x < roadRight + 24);
+void markOccupied(int x1, int y1, int x2, int y2) {
+  for (var y = max(y1, 0); y < min(y2, height); y++) {
+    for (var x = max(x1, 0); x < min(x2, width); x++) {
+      occupied[y * width + x] = 1;
+    }
+  }
+}
+
+(int, int, int, int) boundsOf(Corners c) {
+  final xs = c.map((p) => p[0]);
+  final ys = c.map((p) => p[1]);
+  return (xs.reduce(min), ys.reduce(min), xs.reduce(max), ys.reduce(max));
+}
+
+void fillPoly(Corners c, Rgb Function(int x, int y) color) {
+  final (x1, y1, x2, y2) = boundsOf(c);
+  for (var y = y1; y <= y2; y++) {
+    for (var x = x1; x <= x2; x++) {
+      if (inside(x, y, c)) put(x, y, color(x, y));
+    }
+  }
+  markOccupied(x1 - 14, y1 - 14, x2 + 14, y2 + 14);
+}
+
+// ---- קרקע, דרכים וחצרות ----
 
 void drawGround() {
   rect(0, 0, width, height, (x, y) {
-    final patch = fbm(x / 210, y / 210);
+    final patch = fbm(x / 240, y / 240);
     final detail = fbm(x / 9, y / 9, 3) - 0.5;
-    final green = ((patch - 0.42) * 3.2).clamp(0.0, 1.0);
+    final green = ((patch - 0.46) * 3.4).clamp(0.0, 1.0);
     return (
-      150 - green * 58 + detail * 34,
-      132 - green * 22 + detail * 32,
-      96 - green * 34 + detail * 26,
+      128 - green * 56 + detail * 36,
+      108 - green * 18 + detail * 32,
+      80 - green * 30 + detail * 26,
     );
   });
 }
 
-void drawYard() {
-  rect(yardLeft, yardTop, yardRight, yardBottom, (x, y) {
-    final slab = fbm(x / 120, y / 120);
-    final fine = fbm(x / 5, y / 5, 2) - 0.5;
-    final stain = ((fbm(x / 46, y / 46) - 0.6) * 5).clamp(0.0, 1.0);
-    final v = 120 + (slab - 0.5) * 34 + fine * 15 - stain * 24;
-    return (v + 2, v, v - 4);
-  });
-  // תפרי יציקה
-  for (var x = yardLeft; x < yardRight; x += 150) {
-    for (var y = yardTop; y < yardBottom; y++) {
-      blendPixel(x, y, (70, 70, 68), 0.22);
+/// מחליק קו בעזרת חיתוך פינות.
+List<Point<double>> smooth(List<List<int>> points) {
+  var line = [for (final p in points) Point(p[0].toDouble(), p[1].toDouble())];
+  for (var pass = 0; pass < 4; pass++) {
+    final next = <Point<double>>[line.first];
+    for (var i = 0; i < line.length - 1; i++) {
+      final a = line[i];
+      final b = line[i + 1];
+      next.add(Point(a.x * 0.75 + b.x * 0.25, a.y * 0.75 + b.y * 0.25));
+      next.add(Point(a.x * 0.25 + b.x * 0.75, a.y * 0.25 + b.y * 0.75));
     }
+    next.add(line.last);
+    line = next;
   }
-  for (var y = yardTop; y < yardBottom; y += 150) {
-    for (var x = yardLeft; x < yardRight; x++) {
-      blendPixel(x, y, (70, 70, 68), 0.22);
-    }
-  }
+  return line;
 }
 
 Rgb asphalt(int x, int y) {
   final wear = fbm(x / 70, y / 70) - 0.5;
   final fine = fbm(x / 3, y / 3, 2) - 0.5;
-  final v = 66 + wear * 22 + fine * 13;
-  return (v, v + 1, v + 4);
+  final v = 92 + wear * 22 + fine * 13;
+  return (v, v + 1, v + 3);
 }
 
-void drawRoads() {
-  rect(0, roadTop, width, roadBottom, asphalt);
-  rect(roadLeft, 0, roadRight, height, asphalt);
-  const paint = (205.0, 205.0, 196.0);
-  // קווי שוליים וקו מרוסק במרכז
-  for (var x = 0; x < width; x++) {
-    if (x > roadLeft && x < roadRight) continue;
-    final worn = 0.45 + fbm(x / 30, 3) * 0.45;
-    for (var w = 0; w < 3; w++) {
-      blendPixel(x, roadTop + 7 + w, paint, worn);
-      blendPixel(x, roadBottom - 10 + w, paint, worn);
-      if (x % 66 < 34) {
-        blendPixel(x, (roadTop + roadBottom) ~/ 2 + w, paint, worn);
+Rgb concrete(int x, int y) {
+  final slab = fbm(x / 120, y / 120);
+  final fine = fbm(x / 5, y / 5, 2) - 0.5;
+  final stain = ((fbm(x / 46, y / 46) - 0.6) * 5).clamp(0.0, 1.0);
+  final v = 112 + (slab - 0.5) * 34 + fine * 15 - stain * 24;
+  return (v + 2, v, v - 4);
+}
+
+void road(List<List<int>> points, int radius) {
+  final line = smooth(points);
+  final mask = <int>{};
+  var travelled = 0.0;
+  const paint = (198.0, 198.0, 188.0);
+  final dashes = <(int, int)>[];
+  for (var i = 0; i < line.length - 1; i++) {
+    final a = line[i];
+    final b = line[i + 1];
+    final length = a.distanceTo(b);
+    for (var d = 0.0; d < length; d += 4) {
+      final t = d / length;
+      final cx = (a.x + (b.x - a.x) * t).round();
+      final cy = (a.y + (b.y - a.y) * t).round();
+      for (var y = cy - radius; y <= cy + radius; y++) {
+        for (var x = cx - radius; x <= cx + radius; x++) {
+          final dx = x - cx;
+          final dy = y - cy;
+          if (dx * dx + dy * dy <= radius * radius &&
+              x >= 0 &&
+              y >= 0 &&
+              x < width &&
+              y < height) {
+            mask.add(y * width + x);
+          }
+        }
+      }
+      if ((travelled + d) % 60 < 30) dashes.add((cx, cy));
+    }
+    travelled += length;
+  }
+  for (final i in mask) {
+    final x = i % width;
+    final y = i ~/ width;
+    put(x, y, asphalt(x, y));
+    occupied[i] = 1;
+  }
+  for (final (x, y) in dashes) {
+    for (var dy = -1; dy <= 1; dy++) {
+      for (var dx = -1; dx <= 1; dx++) {
+        blendPixel(x + dx, y + dy, paint, 0.5);
       }
     }
   }
-  for (var y = 0; y < height; y++) {
-    if (y > roadTop && y < roadBottom) continue;
-    final worn = 0.45 + fbm(3, y / 30) * 0.45;
-    for (var w = 0; w < 3; w++) {
-      blendPixel(roadLeft + 7 + w, y, paint, worn);
-      blendPixel(roadRight - 10 + w, y, paint, worn);
+}
+
+void drawLayout() {
+  // חצרות
+  fillPoly(const [
+    [465, 480],
+    [1450, 375],
+    [1460, 780],
+    [465, 790],
+  ], concrete);
+  fillPoly(const [
+    [465, 700],
+    [530, 700],
+    [530, 1500],
+    [465, 1500],
+  ], concrete);
+  fillPoly(const [
+    [1480, 560],
+    [1950, 550],
+    [1950, 880],
+    [1480, 880],
+  ], concrete);
+  // כביש ראשי צפוני, והסתעפות צפונה
+  road(const [
+    [0, 360],
+    [306, 286],
+    [735, 191],
+    [1300, 205],
+    [2094, 226],
+    [2400, 235],
+  ], 25);
+  road(const [
+    [723, 0],
+    [735, 191],
+  ], 17);
+  // כביש היקפי
+  road(const [
+    [1951, 226],
+    [1951, 1121],
+    [1832, 1431],
+    [1260, 1538],
+    [449, 1598],
+    [150, 1800],
+  ], 19);
+  road(const [
+    [449, 1598],
+    [437, 477],
+    [616, 346],
+    [1450, 358],
+    [1474, 548],
+    [1951, 536],
+  ], 18);
+}
+
+// ---- גגות ----
+
+void metalRoof(Corners c, Rgb base, {bool ribsAcross = false}) {
+  final (x1, y1, x2, y2) = boundsOf(c);
+  final midX = (x1 + x2) / 2;
+  final midY = (y1 + y2) / 2;
+  fillPoly(c, (x, y) {
+    final rib = sin((ribsAcross ? x : y) * 2 * pi / 11);
+    final ribShade = rib > 0.72 ? 10.0 : (rib < -0.72 ? -11.0 : 0.0);
+    final slope = ribsAcross
+        ? (y < midY ? 9.0 : -7.0)
+        : (x < midX ? 9.0 : -7.0);
+    final grime = (fbm(x / 80, y / 22) - 0.5) * 26;
+    final fine = (fbm(x / 4, y / 4, 2) - 0.5) * 7;
+    final v = ribShade + slope + grime + fine;
+    return (base.$1 + v, base.$2 + v, base.$3 + v);
+  });
+}
+
+/// גג עם פאנלים סולאריים: שורות אופקיות בחלק המערבי, ושדה אנכי במזרחי.
+void solarRoof(Corners c) {
+  const split = 1250;
+  fillPoly(c, (x, y) {
+    final noise = (fbm(x / 5, y / 5, 2) - 0.5) * 8;
+    if (x < split) {
+      final inRow = y % 46 < 26 && x % 230 > 14;
+      if (inRow) {
+        final cell = x % 18 < 2 || y % 46 < 2 ? 14.0 : 0.0;
+        return (56 + cell + noise, 66 + cell + noise, 78 + cell + noise);
+      }
+      return (214 + noise, 208 + noise, 186 + noise);
     }
+    final bay = x % 62 < 40;
+    if (bay) {
+      final cell = y % 20 < 2 ? 16.0 : 0.0;
+      return (62 + cell + noise, 78 + cell + noise, 104 + cell + noise);
+    }
+    return (222 + noise, 220 + noise, 210 + noise);
+  });
+}
+
+void plantRoom(int x1, int y1, int x2, int y2) {
+  rect(x1, y1, x2, y2, (x, y) {
+    final v = x % 26 < 3 || y % 22 < 3
+        ? -44.0
+        : (fbm(x / 6, y / 6, 2) - 0.5) * 24;
+    return (188 + v, 186 + v, 176 + v);
+  });
+}
+
+void outbuildings() {
+  metalRoof(
+    const [
+      [1486, 668],
+      [1558, 668],
+      [1558, 858],
+      [1486, 858],
+    ],
+    (226, 226, 220),
+  );
+  metalRoof(
+    const [
+      [1641, 715],
+      [1784, 715],
+      [1784, 799],
+      [1641, 799],
+    ],
+    (232, 232, 226),
+    ribsAcross: true,
+  );
+  metalRoof(
+    const [
+      [473, 870],
+      [509, 870],
+      [509, 1288],
+      [473, 1288],
+    ],
+    (220, 220, 214),
+  );
+  // סככה סולארית
+  fillPoly(
+    const [
+      [1248, 441],
+      [1415, 455],
+      [1415, 560],
+      [1248, 548],
+    ],
+    (x, y) {
+      final v = x % 22 < 2 ? 18.0 : (fbm(x / 6, y / 6, 2) - 0.5) * 12;
+      return (42 + v, 56 + v, 88 + v);
+    },
+  );
+  // משטחים וערימות עץ
+  const colors = <Rgb>[
+    (196, 170, 62),
+    (150, 64, 62),
+    (168, 132, 88),
+    (206, 196, 92),
+  ];
+  for (var i = 0; i < 12; i++) {
+    final x = 530 + (i % 6) * 42;
+    final y = 520 + (i ~/ 6) * 58;
+    final c = colors[random.nextInt(colors.length)];
+    rect(x, y, x + 34, y + 48, (px, py) {
+      final v = py % 8 < 2 ? -30.0 : 0.0;
+      return (c.$1 + v, c.$2 + v, c.$3 + v);
+    });
+  }
+  for (var i = 0; i < 7; i++) {
+    final x = 1120 + i * 17;
+    rect(x, 453, x + 13, 548, (px, py) {
+      final v = py % 7 < 2 ? -34.0 : (fbm(px / 5, py / 5, 2) - 0.5) * 18;
+      return (150 + v, 112 + v, 74 + v);
+    });
   }
 }
 
-void drawFence() {
-  for (var x = yardLeft - 8; x < yardRight + 8; x++) {
-    blendPixel(x, yardTop - 8, (40, 42, 40), 0.65);
-    blendPixel(x, yardBottom + 8, (40, 42, 40), 0.65);
-  }
-  for (var y = yardTop - 8; y < yardBottom + 8; y++) {
-    blendPixel(yardLeft - 8, y, (40, 42, 40), 0.65);
-    blendPixel(yardRight + 8, y, (40, 42, 40), 0.65);
+void outline(Corners c) {
+  const red = (176.0, 26.0, 24.0);
+  for (var i = 0; i < c.length; i++) {
+    final a = c[i];
+    final b = c[(i + 1) % c.length];
+    final steps = max((b[0] - a[0]).abs(), (b[1] - a[1]).abs());
+    for (var s = 0; s <= steps; s++) {
+      final x = a[0] + (b[0] - a[0]) * s ~/ max(steps, 1);
+      final y = a[1] + (b[1] - a[1]) * s ~/ max(steps, 1);
+      for (var dy = -2; dy <= 2; dy++) {
+        for (var dx = -2; dx <= 2; dx++) {
+          blendPixel(x + dx, y + dy, red, 0.85);
+        }
+      }
+    }
   }
 }
 
@@ -240,31 +508,46 @@ class Tree {
 
 final trees = <Tree>[];
 
+bool freeAt(int x, int y) {
+  if (x < 0 || y < 0 || x >= width || y >= height) return false;
+  return occupied[y * width + x] == 0;
+}
+
 void plantTrees() {
-  // פרדס: שורות צפופות מסביב לחצר
-  for (var y = 18; y < height; y += 40) {
-    for (var x = 18; x < width; x += 44) {
-      final px = x + random.nextInt(9) - 4;
-      final py = y + random.nextInt(9) - 4;
-      if (inYard(px, py) || onRoad(px, py)) continue;
-      if (fbm(px / 300 + 9, py / 300) < 0.36) continue;
-      if (random.nextDouble() < 0.05) continue;
-      trees.add(Tree(px, py, 15 + random.nextInt(6)));
+  // מטעים צפופים מצפון לכביש הראשי
+  for (final (x1, x2) in const [(866, 1460), (1500, 2340)]) {
+    for (var y = 12; y < 160; y += 30) {
+      for (var x = x1; x < x2; x += 18) {
+        final px = x + random.nextInt(5) - 2;
+        if (freeAt(px, y)) trees.add(Tree(px, y, 12));
+      }
     }
   }
-  // עצי נוי בודדים בתוך החצר
-  for (final (x, y) in const [
-    (262, 215),
-    (1110, 225),
-    (1300, 235),
-    (2130, 225),
-    (262, 1575),
-    (1130, 1570),
-    (1290, 1590),
-    (1120, 840),
-    (1300, 1070),
-  ]) {
-    trees.add(Tree(x, y, 26 + random.nextInt(10)));
+  // מטע זיתים דליל בדרום, על קרקע חרושה
+  rect(1120, 1570, 1680, 1800, (x, y) {
+    final furrow = (x + y) % 18 < 7 ? 16.0 : -6.0;
+    final v = (fbm(x / 12, y / 12, 2) - 0.5) * 22 + furrow;
+    return (148 + v, 124 + v, 90 + v);
+  });
+  for (var y = 1590; y < height; y += 46) {
+    for (var x = 1140; x < 1670; x += 46) {
+      trees.add(Tree(x + random.nextInt(9) - 4, y + random.nextInt(9) - 4, 13));
+    }
+  }
+  // שדרת עצים לאורך הכביש בצפון החצר
+  for (var x = 640; x < 1440; x += 34) {
+    final y = 316 + random.nextInt(10);
+    if (freeAt(x, y)) trees.add(Tree(x, y, 18 + random.nextInt(5)));
+  }
+  // צמחייה מפוזרת, רק איפה שאין כביש או מבנה
+  for (var i = 0; i < 1400; i++) {
+    final x = random.nextInt(width);
+    final y = random.nextInt(height);
+    if (!freeAt(x, y)) continue;
+    if (y < 170 && x > 860) continue;
+    if (x > 1110 && x < 1690 && y > 1560) continue;
+    if (fbm(x / 170 + 5, y / 170) < 0.5) continue;
+    trees.add(Tree(x, y, 13 + random.nextInt(11)));
   }
 }
 
@@ -272,7 +555,7 @@ void treeShadows() {
   for (final t in trees) {
     final s = t.r * 2;
     castShadow(t.x - s, t.y - s, t.x + s + 14, t.y + s + 14, (x, y) {
-      return t.hit(x, y, 11);
+      return t.hit(x, y, 9);
     });
   }
 }
@@ -284,263 +567,54 @@ void drawTrees() {
     for (var y = t.y - s; y < t.y + s; y++) {
       for (var x = t.x - s; x < t.x + s; x++) {
         if (!t.hit(x, y)) continue;
-        // אור מהצפון-מערב
         final light = (-(x - t.x) - (y - t.y)) / (t.r * 2.0);
         final leaf = fbm(x / 3.5, y / 3.5, 3) - 0.5;
         put(x, y, (
-          58 + tone * 0.6 + light * 24 + leaf * 42,
-          72 + tone * 0.8 + light * 30 + leaf * 50,
-          46 + light * 14 + leaf * 26,
+          46 + tone * 0.6 + light * 22 + leaf * 38,
+          62 + tone * 0.8 + light * 28 + leaf * 46,
+          38 + light * 12 + leaf * 24,
         ));
       }
     }
   }
 }
 
-// ---- מבנים ----
-
-class Building {
-  const Building(this.corners, this.base, {this.ribsAcross = false});
-
-  final Corners corners;
-  final Rgb base;
-
-  /// כיוון הצלעות בגג.
-  final bool ribsAcross;
-}
-
-// הראשון תואם לפוליגון של המערך ב-map_trial_screen.dart.
-const buildings = [
-  Building(
-    [
-      [450, 375],
-      [1050, 375],
-      [1050, 675],
-      [937, 840],
-      [450, 840],
-    ],
-    (168, 172, 174),
-  ),
-  Building(
-    [
-      [1350, 330],
-      [2055, 330],
-      [2055, 810],
-      [1350, 810],
-    ],
-    (190, 190, 182),
-    ribsAcross: true,
-  ),
-  Building(
-    [
-      [360, 1110],
-      [1050, 1110],
-      [1050, 1515],
-      [360, 1515],
-    ],
-    (150, 158, 164),
-  ),
-  Building(
-    [
-      [1350, 1140],
-      [1800, 1140],
-      [1800, 1530],
-      [1350, 1530],
-    ],
-    (178, 170, 158),
-    ribsAcross: true,
-  ),
-];
-
-(int, int, int, int) boundsOf(Corners c) {
-  final xs = c.map((p) => p[0]);
-  final ys = c.map((p) => p[1]);
-  return (xs.reduce(min), ys.reduce(min), xs.reduce(max), ys.reduce(max));
-}
-
 void buildingShadows() {
-  for (final b in buildings) {
-    final (x1, y1, x2, y2) = boundsOf(b.corners);
-    castShadow(x1, y1, x2 + 34, y2 + 34, (x, y) {
-      return inside(x - 28, y - 28, b.corners);
+  for (final c in areas) {
+    final (x1, y1, x2, y2) = boundsOf(c);
+    castShadow(x1, y1, x2 + 22, y2 + 22, (x, y) {
+      return inside(x - 16, y - 16, c);
     });
   }
-}
-
-void drawBuilding(Building b) {
-  final (x1, y1, x2, y2) = boundsOf(b.corners);
-  final midY = (y1 + y2) / 2;
-  final midX = (x1 + x2) / 2;
-  for (var y = y1; y <= y2; y++) {
-    for (var x = x1; x <= x2; x++) {
-      if (!inside(x, y, b.corners)) continue;
-      final along = b.ribsAcross ? x : y;
-      // גג פח: צלעות, שני מדרונות, ולכלוך
-      final rib = sin(along * 2 * pi / 11);
-      final ribShade = rib > 0.72 ? 12.0 : (rib < -0.72 ? -13.0 : 0.0);
-      final slope = b.ribsAcross
-          ? (y < midY ? 11.0 : -8.0)
-          : (x < midX ? 11.0 : -8.0);
-      final grime = (fbm(x / 80, y / 22) - 0.5) * 30;
-      final fine = (fbm(x / 4, y / 4, 2) - 0.5) * 7;
-      final v = ribShade + slope + grime + fine;
-      put(x, y, (b.base.$1 + v, b.base.$2 + v, b.base.$3 + v));
-    }
-  }
-  // רכס, מרזב וחלונות גג
-  for (var t = 0; t < 7; t++) {
-    if (b.ribsAcross) {
-      for (var x = x1; x < x2; x++) {
-        if (inside(x, midY.toInt() + t - 3, b.corners)) {
-          blendPixel(x, midY.toInt() + t - 3, (232, 232, 226), 0.55);
-        }
-      }
-    } else {
-      for (var y = y1; y < y2; y++) {
-        if (inside(midX.toInt() + t - 3, y, b.corners)) {
-          blendPixel(midX.toInt() + t - 3, y, (232, 232, 226), 0.55);
-        }
-      }
-    }
-  }
-  for (var y = y1; y <= y2; y++) {
-    for (var x = x1; x <= x2; x++) {
-      if (!inside(x, y, b.corners)) continue;
-      final edge =
-          !inside(x - 6, y, b.corners) ||
-          !inside(x + 6, y, b.corners) ||
-          !inside(x, y - 6, b.corners) ||
-          !inside(x, y + 6, b.corners);
-      if (edge) blendPixel(x, y, (78, 80, 80), 0.6);
-    }
-  }
-  final w = x2 - x1;
-  final h = y2 - y1;
-  for (var i = 1; i <= 5; i++) {
-    for (var j = 1; j <= 3; j++) {
-      final cx = x1 + w * i ~/ 6;
-      final cy = y1 + h * j ~/ 4;
-      if (!inside(cx - 30, cy - 12, b.corners) ||
-          !inside(cx + 30, cy + 12, b.corners)) {
-        continue;
-      }
-      if (j == 2) continue;
-      rect(cx - 26, cy - 9, cx + 26, cy + 9, (x, y) {
-        final v = fbm(x / 8, y / 8, 2) * 30;
-        return (150 + v, 182 + v, 192 + v);
-      });
-    }
-  }
-  // יחידות מיזוג על הגג
-  for (var i = 0; i < 5; i++) {
-    final cx = x1 + 40 + random.nextInt(w - 80);
-    final cy = y1 + 40 + random.nextInt(h - 80);
-    if (!inside(cx - 16, cy - 16, b.corners) ||
-        !inside(cx + 30, cy + 30, b.corners)) {
-      continue;
-    }
-    for (var y = cy - 5; y < cy + 15; y++) {
-      for (var x = cx - 5; x < cx + 21; x++) {
-        blendPixel(x, y, (40, 42, 44), 0.5);
-      }
-    }
-    rect(cx - 8, cy - 8, cx + 16, cy + 10, (x, y) {
-      final fan = sqrt(pow(x - cx - 4, 2) + pow(y - cy - 1, 2));
-      final v = fan < 7 ? -38.0 : (fbm(x / 5, y / 5, 2) - 0.5) * 14;
-      return (182 + v, 184 + v, 182 + v);
-    });
-  }
-}
-
-// ---- רכבים וחניה ----
-
-const carColors = <Rgb>[
-  (226, 226, 222),
-  (222, 224, 226),
-  (196, 198, 200),
-  (150, 152, 156),
-  (52, 54, 58),
-  (40, 42, 48),
-  (150, 34, 34),
-  (42, 70, 120),
-];
-
-void car(int x, int y, bool upright) {
-  final c = carColors[random.nextInt(carColors.length)];
-  final w = upright ? 18 : 40;
-  final h = upright ? 40 : 18;
-  rect(x + 3, y + 3, x + w + 4, y + h + 4, (_, _) => (38, 38, 40));
-  rect(x, y, x + w, y + h, (_, _) => c);
-  // שמשות
-  if (upright) {
-    rect(x + 2, y + 9, x + w - 2, y + 15, (_, _) => (30, 40, 50));
-    rect(x + 2, y + 29, x + w - 2, y + 33, (_, _) => (30, 40, 50));
-  } else {
-    rect(x + 9, y + 2, x + 15, y + h - 2, (_, _) => (30, 40, 50));
-    rect(x + 29, y + 2, x + 33, y + h - 2, (_, _) => (30, 40, 50));
-  }
-}
-
-void parkingLot(int x1, int y1, int rows, int columns) {
-  const stall = 28;
-  const depth = 58;
-  const aisle = 62;
-  rect(
-    x1 - 12,
-    y1 - 12,
-    x1 + columns * stall + 12,
-    y1 + rows * (depth + aisle) + 12,
-    asphalt,
-  );
-  for (var r = 0; r < rows; r++) {
-    final y = y1 + r * (depth + aisle);
-    for (var c = 0; c <= columns; c++) {
-      for (var t = 0; t < depth; t++) {
-        blendPixel(x1 + c * stall, y + t, (214, 214, 206), 0.75);
-        blendPixel(x1 + c * stall + 1, y + t, (214, 214, 206), 0.75);
-      }
-      if (c < columns && random.nextDouble() < 0.72) {
-        car(x1 + c * stall + 5, y + 8, true);
-      }
-    }
-  }
-}
-
-void truck(int x, int y) {
-  // תא הנהג למעלה, והקרון צמוד לרמפה בצד הצפוני של המבנה.
-  rect(x + 7, y + 7, x + 40, y + 132, (_, _) => (40, 40, 42));
-  rect(x + 5, y, x + 29, y + 24, (_, _) => (150, 46, 40));
-  rect(x + 8, y + 6, x + 26, y + 12, (_, _) => (30, 40, 50));
-  rect(x, y + 28, x + 34, y + 128, (cx, cy) {
-    final v = (cy % 12 < 2 ? -9.0 : 0.0) + (fbm(cx / 20, cy / 20) - 0.5) * 12;
-    return (216 + v, 216 + v, 210 + v);
-  });
 }
 
 // ---- תוצאה ----
 
 void main() {
   drawGround();
-  drawYard();
-  drawRoads();
-  drawFence();
+  drawLayout();
+  // הגגות מסומנים כתפוסים לפני השתילה
+  for (final c in areas) {
+    final (x1, y1, x2, y2) = boundsOf(c);
+    markOccupied(x1 - 14, y1 - 14, x2 + 14, y2 + 14);
+  }
   plantTrees();
-
   buildingShadows();
   treeShadows();
   applyShadows();
 
-  parkingLot(1860, 1130, 3, 10);
-  parkingLot(246, 400, 4, 6);
-  for (var i = 0; i < 6; i++) {
-    truck(1420 + i * 100, 198);
-  }
-  for (final b in buildings) {
-    drawBuilding(b);
-  }
+  metalRoof(building4, (214, 208, 188));
+  metalRoof(building3, (216, 212, 192), ribsAcross: true);
+  solarRoof(building1);
+  solarRoof(building2);
+  plantRoom(848, 900, 980, 1010);
+  metalRoof(oshra, (206, 198, 170), ribsAcross: true);
+  metalRoof(eastWing, (216, 208, 184));
+  plantRoom(1350, 1400, 1465, 1474);
+  outbuildings();
   drawTrees();
+  areas.forEach(outline);
 
-  // גימור של צילום: מעט חום, גרעיניות, וטשטוש קל
   final image = img.Image(width: width, height: height);
   for (final pixel in image) {
     final i = (pixel.y * width + pixel.x) * 3;
@@ -551,6 +625,9 @@ void main() {
       ..b = (buffer[i + 2] * 0.97 + grain).clamp(0, 255).toInt();
   }
   final soft = img.gaussianBlur(image, radius: 1);
+
+  final labels = img.decodePng(File('tool/map_labels.png').readAsBytesSync())!;
+  img.compositeImage(soft, labels);
   img.drawString(
     soft,
     'MOCK MAP',
@@ -560,7 +637,7 @@ void main() {
     color: img.ColorRgb8(235, 235, 235),
   );
 
-  final bytes = img.encodeJpg(soft, quality: 66);
+  final bytes = img.encodeJpg(soft, quality: 68);
   File('assets/mock/site-mock.jpg').writeAsBytesSync(bytes);
   stdout.writeln('assets/mock/site-mock.jpg: ${bytes.length} bytes');
 }

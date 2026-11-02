@@ -2,11 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/pin.dart';
 import 'map_coords.dart';
 
 // ניסיון מפה (שלב 3 בחלק 10 במפרט): תמונה, פוליגון, סיכה וגרירה.
@@ -27,18 +28,9 @@ const _area = [
 ];
 
 const _layerColor = Color(0xFF2B74D0);
-const _gateIcon =
-    '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 14V3M13.5 14V3M2.5 5h11M2.5 9h11M6 5v9M10 5v9"/></svg>';
 const _fitIcon =
     '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
-const _surface = Color(0xFF16222D);
-const _ink = Color(0xFFE6EDF2);
-const _muted = Color(0xFF91A2B1);
-const _line = Color(0xFF2A3A47);
-const _signal = Color(0xFFF2B705);
-const _danger = Color(0xFFD93A3F);
-const _mapBackground = Color(0xFF2B3238);
 const _mask = Color(0x9E081018); // #081018 בשקיפות 62%
 
 LatLng _toLatLng(XY p) => xyToLatLng(p, _imageHeight);
@@ -129,7 +121,7 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
 
   MapOptions _buildOptions() => MapOptions(
     crs: const CrsSimple(),
-    backgroundColor: _mapBackground,
+    backgroundColor: AppTokens.mapBackground,
     // ברירת המחדל (50, 0) מחוץ לגבולות, ו-onMapReady רץ לפני ההתאמה הראשונה.
     initialCenter: _toLatLng(_boxCenter(_area)),
     initialZoom: 0,
@@ -213,26 +205,18 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
   @override
   Widget build(BuildContext context) {
     final outside = !insidePolygon(_pin, _area);
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: _surface,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _panel(outside),
-              // סעיף 5.5: המפה נוצרת רק כשיש למיכל גודל. בטלפון הפריים הראשון בלי גודל.
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) =>
-                      box.biggest.isEmpty ? const SizedBox.shrink() : _map(),
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _panel(outside),
+        // סעיף 5.5: המפה נוצרת רק כשיש למיכל גודל. בטלפון הפריים הראשון בלי גודל.
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) =>
+                box.biggest.isEmpty ? const SizedBox.shrink() : _map(),
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -245,22 +229,23 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
     } else {
       hint = 'לחצו במפה במקום הנכון, או גררו את הסימון.';
     }
+    final t = context.tokens;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: const BoxDecoration(
-        color: _surface,
-        border: Border(bottom: BorderSide(color: _line)),
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(bottom: BorderSide(color: t.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   '$_pointName · $_areaName',
                   style: TextStyle(
-                    color: _ink,
+                    color: t.ink,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -270,10 +255,10 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
                 'x ${_pin.x}, y ${_pin.y}',
                 key: const Key('pin-position'),
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(
-                  color: _muted,
+                style: TextStyle(
+                  color: t.muted,
                   fontSize: 14,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -281,7 +266,10 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
           const SizedBox(height: 8),
           Text(
             hint,
-            style: TextStyle(color: outside ? _danger : _muted, fontSize: 14),
+            style: TextStyle(
+              color: outside ? AppTokens.danger : t.muted,
+              fontSize: 14,
+            ),
           ),
         ],
       ),
@@ -316,7 +304,7 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
                   ),
                   Polygon(
                     points: _area.map(_toLatLng).toList(),
-                    borderColor: _signal,
+                    borderColor: AppTokens.signal,
                     borderStrokeWidth: 3,
                   ),
                 ],
@@ -337,7 +325,13 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
                       child: RawGestureDetector(
                         behavior: HitTestBehavior.opaque,
                         gestures: _claimTouch,
-                        child: const Center(child: _SelectedPin()),
+                        child: const Center(
+                          child: AppPin(
+                            color: _layerColor,
+                            icon: 'gate',
+                            selected: true,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -386,40 +380,6 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
     fontWeight: FontWeight.w700,
     height: 1,
   );
-}
-
-/// `.pin.sel`: סיכה 30×30 עם מסגרת לבנה, וקו מיתאר `signal` 3 במרחק 2.
-class _SelectedPin extends StatelessWidget {
-  const _SelectedPin();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: _signal, width: 3),
-      ),
-      child: Container(
-        width: 30,
-        height: 30,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: _layerColor,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x73000000),
-              offset: Offset(0, 2),
-              blurRadius: 6,
-            ),
-          ],
-        ),
-        child: SvgPicture.string(_gateIcon, width: 16, height: 16),
-      ),
-    );
-  }
 }
 
 class _MapButton extends StatelessWidget {

@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+
+import '../theme/tokens.dart';
+
+/// בסיס לכפתורים: לחיצה בלי אפקט Material, וכבוי בשקיפות, כמו ב-Web.
+class _Pressable extends StatelessWidget {
+  const _Pressable({
+    required this.onPressed,
+    required this.child,
+    this.disabledOpacity = 0.45,
+    this.label,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final double disabledOpacity;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: Opacity(opacity: enabled ? 1 : disabledOpacity, child: child),
+      ),
+    );
+  }
+}
+
+/// `.ghost`, ועם [GhostButton.icon] גם `.icon-btn`.
+class GhostButton extends StatelessWidget {
+  const GhostButton({super.key, required this.onPressed, required this.child})
+    : padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      label = null;
+
+  const GhostButton.icon({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    required String this.label,
+  }) : padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 5);
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final EdgeInsets padding;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return _Pressable(
+      onPressed: onPressed,
+      disabledOpacity: 0.4,
+      label: label,
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(fontSize: 14, color: t.ink),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// `.primary`.
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({super.key, required this.text, this.onPressed});
+
+  final String text;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Pressable(
+      onPressed: onPressed,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(15),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppTokens.signal,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: AppTokens.signalInk,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.secondary`, ועם [danger] גם `.secondary.danger`.
+class SecondaryButton extends StatelessWidget {
+  const SecondaryButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.danger = false,
+  });
+
+  final String text;
+  final VoidCallback? onPressed;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return _Pressable(
+      onPressed: onPressed,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(13),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: t.surface,
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: danger ? AppTokens.danger : t.ink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.chip`: נקודת צבע, טקסט, ומספר. נבחר בצבעים הפוכים.
+class AppChip extends StatelessWidget {
+  const AppChip({
+    super.key,
+    required this.text,
+    required this.selected,
+    this.onPressed,
+    this.dotColor,
+    this.count,
+    this.small = false,
+  });
+
+  final String text;
+  final bool selected;
+  final VoidCallback? onPressed;
+  final Color? dotColor;
+  final int? count;
+
+  /// `.chips.subs .chip`.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final foreground = selected ? t.surface : t.ink;
+    return _Pressable(
+      onPressed: onPressed,
+      disabledOpacity: 0.4,
+      child: Container(
+        padding: small
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 5)
+            : const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? t.ink : t.surface,
+          border: Border.all(color: selected ? t.ink : t.line),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 7,
+          children: [
+            if (dotColor != null)
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                  boxShadow: selected
+                      ? [BoxShadow(color: t.surface, spreadRadius: 2)]
+                      : null,
+                ),
+              ),
+            Text(
+              text,
+              style: TextStyle(fontSize: small ? 13 : 14, color: foreground),
+            ),
+            if (count != null)
+              Opacity(
+                opacity: 0.7,
+                child: Text(
+                  '$count',
+                  style: TextStyle(fontSize: 12, color: foreground),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum TagKind { normal, ok, off }
+
+/// `.tag`.
+class AppTag extends StatelessWidget {
+  const AppTag(this.text, {super.key, this.kind = TagKind.normal});
+
+  final String text;
+  final TagKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final (background, foreground) = switch (kind) {
+      TagKind.normal => (t.surface2, t.muted),
+      TagKind.ok => (t.tagOkBg, AppTokens.ok),
+      TagKind.off => (t.tagOffBg, AppTokens.danger),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(text, style: TextStyle(fontSize: 12, color: foreground)),
+    );
+  }
+}

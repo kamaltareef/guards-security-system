@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/features/map/map_coords.dart';
 import 'package:guards_security_system/features/map/map_trial_screen.dart';
 
@@ -47,10 +48,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Directionality(
+        MaterialApp(
+          theme: darkTheme,
+          home: const Directionality(
             textDirection: TextDirection.rtl,
-            child: MapTrialScreen(),
+            child: Scaffold(body: MapTrialScreen()),
           ),
         ),
       );
@@ -109,10 +111,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Directionality(
+        MaterialApp(
+          theme: darkTheme,
+          home: const Directionality(
             textDirection: TextDirection.rtl,
-            child: MapTrialScreen(),
+            child: Scaffold(body: MapTrialScreen()),
           ),
         ),
       );

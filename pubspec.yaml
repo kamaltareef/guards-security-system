@@ -70,6 +70,11 @@ flutter:
   assets:
     - assets/mock/site-mock.jpg
 
+  fonts:
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik[wght].ttf
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

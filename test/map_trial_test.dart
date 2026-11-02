@@ -87,10 +87,10 @@ void main() {
       final moved = tester.getCenter(pin) - start;
       expect(moved.dx, closeTo(40, 1));
       expect(moved.dy, closeTo(30, 1));
-      expect(before, 'x 500, y 405');
-      // הפוליגון ברוחב 420 נכנס ב-327 פיקסלים, כלומר זום -0.5 אחרי ה-snap.
-      // פיקסל מסך הוא 1.414 פיקסלי תמונה. אם גם המפה הייתה זזה, המספרים היו אחרים.
-      expect(position(tester), 'x 557, y 447');
+      expect(before, 'x 750, y 607');
+      // הפוליגון ברוחב 630 נכנס ב-327 פיקסלים, כלומר זום -1 אחרי ה-snap.
+      // פיקסל מסך הוא 2 פיקסלי תמונה. אם גם המפה הייתה זזה, המספרים היו אחרים.
+      expect(position(tester), 'x 830, y 667');
     });
 
     testWidgets('גרירה מחוץ לפוליגון מציגה אזהרה', (tester) async {
@@ -129,7 +129,7 @@ void main() {
 
       await fingerDrag(tester, const Offset(40, 30));
       await tester.pump(const Duration(seconds: 1));
-      expect(position(tester), 'x 557, y 447');
+      expect(position(tester), 'x 830, y 667');
     });
 
     // נמצא בטלפון: שינוי גודל ואז בנייה מחדש הפילו את ה-assert של flutter_map.

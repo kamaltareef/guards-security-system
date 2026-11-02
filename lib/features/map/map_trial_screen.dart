@@ -13,18 +13,18 @@ import 'map_coords.dart';
 // ניסיון מפה (שלב 3 בחלק 10 במפרט): תמונה, פוליגון, סיכה וגרירה.
 // ההתנהגות לפי PlaceOnMap בסעיף 5.9, והמפה לפי סעיף 5.5. הנתונים מדומים.
 
-const _imageWidth = 1600;
-const _imageHeight = 1200;
+const _imageWidth = 2400;
+const _imageHeight = 1800;
 const _imageAsset = 'assets/mock/site-mock.jpg';
 
 const _areaName = 'מבנה 1';
 const _pointName = 'שער ניסיון';
 const _area = [
-  XY(290, 240),
-  XY(710, 240),
-  XY(710, 455),
-  XY(630, 570),
-  XY(290, 570),
+  XY(435, 360),
+  XY(1065, 360),
+  XY(1065, 682),
+  XY(945, 855),
+  XY(435, 855),
 ];
 
 const _layerColor = Color(0xFF2B74D0);

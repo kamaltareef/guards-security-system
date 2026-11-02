@@ -1,0 +1,198 @@
+rules_version = '2';
+
+// ניהול משתמשים (users, userPrivate, audit): רק קב"ט פעיל כותב, מהאפליקציה (src/lib/api.ts). אין Cloud Functions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isActive() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().active == true;
+    }
+    // לשימוש בכל אוספי הנתונים (מפה, דיווחים, צ'ק ליסט).
+    function canUseApp() {
+      return isActive();
+    }
+    function isOfficer() {
+      return canUseApp() && me().role == 'officer';
+    }
+
+    match /users/{uid} {
+      // כל משתמש קורא את המסמך של עצמו גם כשהוא לא פעיל, כדי שהאפליקציה תדע לנתק אותו.
+      allow read: if (signedIn() && request.auth.uid == uid) || isOfficer();
+      // רישום: נכתב יחד עם userPrivate (הת.ז) באותה פעולה.
+      allow create: if isOfficer()
+        && request.resource.data.keys().hasOnly(['name', 'role', 'active', 'createdAt', 'createdBy'])
+        && validProfile(request.resource.data)
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/userPrivate/$(uid));
+      // עריכה והשבתה. את התפקיד וההשבתה של עצמו הקב"ט לא משנה.
+      allow update: if isOfficer()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'role', 'active'])
+        && validProfile(request.resource.data)
+        && request.resource.data.active is bool
+        && (uid != request.auth.uid
+          || (request.resource.data.role == resource.data.role && request.resource.data.active == resource.data.active));
+    }
+
+    function validProfile(u) {
+      return u.name is string && u.name.size() >= 2 && u.name.size() <= 60
+        && u.role in ['guard', 'officer'];
+    }
+
+    // ת.ז וטלפון – רק הקב"ט. הת.ז לא משתנה אחרי הרישום.
+    match /userPrivate/{uid} {
+      allow read: if isOfficer();
+      allow create: if isOfficer()
+        && request.resource.data.keys().hasOnly(['idNumber', 'phone'])
+        && request.resource.data.idNumber is string && request.resource.data.idNumber.matches('^[0-9]{9}$')
+        && validPhone(request.resource.data);
+      allow update: if isOfficer()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone'])
+        && validPhone(request.resource.data);
+    }
+
+    function validPhone(p) {
+      return !('phone' in p) || (p.phone is string && p.phone.matches('^05[0-9]{8}$'));
+    }
+
+    // יומן פעולות הניהול: נכתב יחד עם כל פעולה, בשם הקב"ט שביצע אותה. אין עריכה או מחיקה.
+    match /audit/{entryId} {
+      allow read: if isOfficer();
+      allow create: if isOfficer()
+        && request.resource.data.keys().hasOnly(['action', 'actorUid', 'actorName', 'targetUid', 'targetName', 'at'])
+        && request.resource.data.action in ['user.create', 'user.update', 'user.deactivate', 'user.activate']
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorName == me().name
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetName is string
+        && request.resource.data.at == request.time;
+    }
+
+    // מפה: כל משתמש פעיל קורא. נקודות – הקב"ט כותב מלשונית השכבות. כל השאר רק דרך scripts/seed-map.mjs.
+    match /maps/{id} {
+      allow read: if canUseApp();
+    }
+    // תמונות המפה (התוכנית החינמית לא כוללת Storage).
+    match /mapImages/{id} {
+      allow read: if canUseApp();
+    }
+    match /areas/{id} {
+      allow read: if canUseApp();
+    }
+    match /layers/{id} {
+      allow read: if canUseApp();
+    }
+    match /points/{id} {
+      allow read: if canUseApp();
+      allow create, update: if isOfficer() && validPoint(request.resource.data);
+      allow delete: if isOfficer();
+    }
+
+    function validPoint(p) {
+      return p.keys().hasOnly(['areaId', 'layerId', 'subId', 'x', 'y', 'name', 'desc', 'details', 'updatedBy', 'updatedAt'])
+        && exists(/databases/$(database)/documents/areas/$(p.areaId))
+        && exists(/databases/$(database)/documents/layers/$(p.layerId))
+        && (!('subId' in p) || p.subId is string)
+        && p.x is number && p.x >= 0 && p.x <= 10000
+        && p.y is number && p.y >= 0 && p.y <= 10000
+        && p.name is string && p.name.matches('(?s).*\\S.*') && p.name.size() <= 100
+        && p.desc is string && p.desc.size() <= 1000
+        && p.details is list && p.details.size() <= 30
+        && p.updatedBy == request.auth.uid
+        && p.updatedAt == request.time;
+    }
+
+    // דיווחים: יומן משותף – כל משתמש פעיל רואה את כל הדיווחים. כל שומר כותב רק בשמו. אין עריכה או מחיקה.
+    match /reports/{id} {
+      allow read: if canUseApp();
+      allow create: if canUseApp() && validReport(request.resource.data);
+    }
+
+    // תמונות דיווחים (מסמך לכל תמונה, reportId-n): כולם רואים (יומן משותף); השומר כותב רק לדיווח שלו.
+    // כתיבה חוזרת (שליחה שנקטעה באמצע) מותרת רק כל עוד הדיווח עצמו לא נשלח. אחרי זה התמונה נעולה. אין מחיקה.
+    match /reportPhotos/{id} {
+      allow read: if canUseApp();
+      allow create: if validPhoto(id, request.resource.data);
+      allow update: if validPhoto(id, request.resource.data) && resource.data.guardUid == request.auth.uid;
+    }
+
+    function validPhoto(id, p) {
+      return canUseApp()
+        && p.keys().hasOnly(['reportId', 'guardUid', 'data'])
+        && p.guardUid == request.auth.uid
+        && p.reportId is string && p.reportId.matches('^[A-Za-z0-9]{20}$')
+        && id.matches('^' + p.reportId + '-[0-9]{1,2}$')
+        && p.data is bytes && p.data.size() < 1000000
+        && !exists(/databases/$(database)/documents/reports/$(p.reportId));
+    }
+
+    function validShift(s) {
+      return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // צ'ק ליסט: רשימת המשימות – כולם קוראים, הקב"ט עורך.
+    match /checklist/{id} {
+      allow read: if canUseApp();
+      allow write: if isOfficer()
+        && request.resource.data.keys().hasOnly(['items', 'updatedBy', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // סימוני "בוצע": כל השומרים במשמרת רואים אותם (כדי לא לעשות פעמיים). אי אפשר לערוך או למחוק.
+    match /checks/{id} {
+      allow read: if canUseApp();
+      allow create: if canUseApp() && validCheck(request.resource.data);
+    }
+
+    function validCheck(c) {
+      return c.keys().hasOnly(['shift', 'itemId', 'title', 'guardUid', 'guardName', 'clientTime', 'at', 'reportId'])
+        && validShift(c.shift)
+        && c.itemId is string && c.itemId.size() <= 60
+        && c.title is string && c.title.size() <= 200
+        && c.guardUid == request.auth.uid
+        && c.guardName == me().name
+        && c.at == request.time
+        && c.clientTime is timestamp
+        && c.clientTime < request.time + duration.value(5, 'm')
+        // סימון דרך דיווח – הדיווח נכתב באותה פעולה, על ידי אותו שומר.
+        && (!('reportId' in c)
+          || getAfter(/databases/$(database)/documents/reports/$(c.reportId)).data.guardUid == request.auth.uid);
+    }
+
+    // הכללים של הטופס (כמו validateDraft באפליקציה).
+    function validReport(r) {
+      return r.keys().hasOnly(['type', 'guardUid', 'guardName', 'note', 'alarm', 'alarmMode', 'photos', 'shift', 'clientTime', 'createdAt'])
+        && validShift(r.shift)
+        && r.guardUid == request.auth.uid
+        && r.guardName == me().name
+        && r.createdAt == request.time
+        && r.clientTime is timestamp
+        && r.clientTime < request.time + duration.value(5, 'm')
+        && r.note is string && r.note.size() <= 2000
+        && r.photos is list && r.photos.size() <= 20
+        && (
+          (r.type == 'close' && r.photos.size() >= 1 && r.alarm is bool
+            && (r.alarm ? r.get('alarmMode', null) in ['full', 'house2', 'house1'] : r.get('alarmMode', null) == null))
+          || (r.type == 'open' && r.photos.size() >= 1 && r.alarm is bool && r.get('alarmMode', null) == null)
+          || (r.type == 'patrol' && r.photos.size() == 0 && r.alarm == null && r.get('alarmMode', null) == null)
+          || (r.type in ['incident', 'problem'] && r.note.matches('(?s).*\\S.*') && r.alarm == null && r.get('alarmMode', null) == null)
+        );
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

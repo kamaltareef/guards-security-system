@@ -946,7 +946,49 @@ sequenceDiagram
 |---|---|---|---|
 | <img src="screens/report-light.jpg" width="170"> | <img src="screens/log-light.jpg" width="170"> | <img src="screens/checklist-light.jpg" width="170"> | <img src="screens/layers-light.jpg" width="170"> |
 
-מסך המפה לא צולם בכוונה, כי הוא מציג את הצילום האמיתי של האתר. כדי לראות אותו, מריצים את האפליקציה (`npm run emulators`, `npm run seed-dev`, `npm run dev`).
+מפה, כהה:
+
+| כל האתר | מערך עם שכבות | כרטיס נקודה |
+|---|---|---|
+| <img src="screens/map-overview-dark.jpg" width="170"> | <img src="screens/map-area-dark.jpg" width="170"> | <img src="screens/map-point-card-dark.jpg" width="170"> |
+
+| רשימת נקודות | מעבר למערך | שטח חיצוני |
+|---|---|---|
+| <img src="screens/map-list-dark.jpg" width="170"> | <img src="screens/map-areas-dark.jpg" width="170"> | <img src="screens/map-outdoor-dark.jpg" width="170"> |
+
+מפה, בהיר:
+
+| כל האתר | מערך עם שכבות | כרטיס נקודה |
+|---|---|---|
+| <img src="screens/map-overview-light.jpg" width="170"> | <img src="screens/map-area-light.jpg" width="170"> | <img src="screens/map-point-card-light.jpg" width="170"> |
+
+| רשימת נקודות | שטח חיצוני, כל השכבות | מיקום נקודה |
+|---|---|---|
+| <img src="screens/map-list-light.jpg" width="170"> | <img src="screens/map-outdoor-light.jpg" width="170"> | <img src="screens/place-on-map-light.jpg" width="170"> |
+
+**מסכים נוספים, כהה:**
+
+| מיקום נקודה | עריכת נקודה (תחתית הטופס) | כרטיס דיווח |
+|---|---|---|
+| <img src="screens/place-on-map-dark.jpg" width="170"> | <img src="screens/point-edit-dark.jpg" width="170"> | <img src="screens/report-card-dark.jpg" width="170"> |
+
+| עריכת צ'ק ליסט | כרטיס שומר | רישום שומר |
+|---|---|---|
+| <img src="screens/template-editor-dark.jpg" width="170"> | <img src="screens/user-card-dark.jpg" width="170"> | <img src="screens/add-user-dark.jpg" width="170"> |
+
+**מסכים נוספים, בהיר:**
+
+| כניסה | טופס נקודה | כרטיס דיווח |
+|---|---|---|
+| <img src="screens/login-light.jpg" width="170"> | <img src="screens/point-form-light.jpg" width="170"> | <img src="screens/report-card-light.jpg" width="170"> |
+
+| עריכת צ'ק ליסט | שומרים |
+|---|---|
+| <img src="screens/template-editor-light.jpg" width="170"> | <img src="screens/users-light.jpg" width="170"> |
+
+> ⚠️ צילומי המפה (`map-*`, `place-on-map-*`) מציגים את הצילום האמיתי של האתר ואת מערכת ה-Web. הם רפרנס לעיצוב בלבד: באפליקציה משתמשים בתמונה מדומה. מומלץ לא להעביר אותם הלאה בלי אישור הקב"ט. הנקודות בצילומים הן לדוגמה.
+
+**שני דברים לשים לב:** בבנייה של ה-Web, בפתיחה חוזרת של מסך המיקום, התמונה הופיעה אצלנו בסביבת הבדיקה רק אחרי כמה שניות. לא נבדק בטלפון, ולא ידוע אם זו תקלה באפליקציה. המסגרת הכהה מעל ומתחת למפה בצילומים היא רקע המפה (`#2b3238`), כי התמונה רחבה יותר מגובהה.
 
 ### טוקנים של צבע
 

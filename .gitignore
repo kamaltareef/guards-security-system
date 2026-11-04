@@ -55,3 +55,7 @@ ios/firebase_app_id_file.json
 .env*
 .emulator-data/
 *-debug.log
+
+# Real aerial photo of the site: reference only, never committed.
+docs/spec/screens/map-*
+docs/spec/screens/place-on-map-*

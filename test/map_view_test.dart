@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guards_security_system/core/theme/app_theme.dart';
+import 'package:guards_security_system/features/map/map_view.dart';
+import 'package:guards_security_system/features/map/mock_map_data.dart';
+import 'package:guards_security_system/features/map/models.dart';
+import 'package:guards_security_system/features/map/sub_chips.dart';
+
+void main() {
+  Future<void> pumpMap(
+    WidgetTester tester, {
+    Size size = const Size(375, 812),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(body: MapView(data: mockMapData)),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  int pinCount() => find
+      .byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('pin-'),
+      )
+      .evaluate()
+      .length;
+
+  // הצ'יפים בשורה שגוללת לרוחב, ולכן קודם מביאים אותם למסך.
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openArea(WidgetTester tester, String id) async {
+    await tester.ensureVisible(find.byKey(Key('area-chip-$id')));
+    await tapKey(tester, 'area-chip-$id');
+  }
+
+  testWidgets('כל האתר: צ\'יפים של מערכים עם מספר נקודות, בלי סיכות', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+    expect(find.text('כל האתר'), findsOneWidget);
+    expect(find.text('לחצו על מבנה במפה או בחרו מערך'), findsOneWidget);
+    expect(find.text('מבנה 1'), findsOneWidget);
+    expect(find.text('9'), findsOneWidget);
+    expect(pinCount(), 0);
+  });
+
+  testWidgets('לחיצה על מבנה במפה פותחת את המערך', (tester) async {
+    await pumpMap(tester);
+    // מרכז ה-focus נמצא בתוך מבנה 1.
+    await tester.tapAt(tester.getCenter(find.byType(FlutterMap)));
+    // flutter_map מחכה ללחיצה כפולה לפני שהוא מדווח על לחיצה.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('רשימה · 9'), findsOneWidget);
+    expect(pinCount(), 9);
+  });
+
+  testWidgets('שכבות: הסתרה, בחירה מחדש, ו"הכול"', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b1');
+    expect(pinCount(), 9);
+
+    await tapKey(tester, 'layer-chip-equip');
+    expect(pinCount(), 6);
+    expect(find.text('רשימה · 6'), findsOneWidget);
+
+    // תת-שכבה מוסתרת, ואז בחירה מחדש של השכבה מציגה אותה שלמה.
+    await tapKey(tester, 'layer-chip-equip');
+    await tester.tap(find.text('ארונות אדומים'));
+    await tester.pumpAndSettle();
+    expect(pinCount(), 7);
+    await tapKey(tester, 'layer-chip-equip');
+    await tapKey(tester, 'layer-chip-equip');
+    expect(pinCount(), 9);
+
+    await tester.tap(find.text('ארונות אדומים'));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'all-chip');
+    expect(pinCount(), 9);
+  });
+
+  testWidgets('בלי שכבות נבחרות מוצגת הודעה', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'chill');
+    await tapKey(tester, 'layer-chip-alarm');
+    expect(find.text('בחרו שכבה כדי להציג אותה על המפה'), findsOneWidget);
+    expect(find.byKey(const Key('list-button')), findsNothing);
+  });
+
+  testWidgets('רשימה ← כרטיס נקודה', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b1');
+    await tapKey(tester, 'list-button');
+    expect(
+      find.text('9 נקודות בשכבות שנבחרו. לחיצה מראה את הנקודה במפה.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('גלגלון 1-א'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('point-card')), findsOneWidget);
+    expect(find.text('גלגלון כיבוי אש, מבנה 1'), findsOneWidget);
+    expect(find.textContaining('נקודה לדוגמה.'), findsOneWidget);
+    expect(find.text('בדיקה אחרונה'), findsOneWidget);
+  });
+
+  testWidgets('לחיצה על סיכה פותחת את הכרטיס שלה', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b2');
+    final pin = find.byKey(Key('pin-${_pointNamed('מצלמה 2-א').id}'));
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expect(find.text('מצלמה 2-א'), findsWidgets);
+    expect(find.text('מצלמות ושופרים, מבנה 2'), findsOneWidget);
+  });
+
+  testWidgets('מעבר למערך, שטח חיצוני, וחזרה לכל האתר', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b1');
+    await tapKey(tester, 'area-switch');
+    expect(find.text('מעבר למערך'), findsOneWidget);
+    expect(find.text('12 נקודות'), findsOneWidget);
+    await tester.tap(find.text('שטח חיצוני').last);
+    await tester.pumpAndSettle();
+    expect(find.text('רשימה · 12'), findsOneWidget);
+    expect(pinCount(), 12);
+
+    await tapKey(tester, 'back-to-site');
+    expect(find.text('כל האתר'), findsOneWidget);
+    expect(pinCount(), 0);
+  });
+
+  testWidgets('השכבות שנבחרו נשמרות במעבר בין מערכים', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b1');
+    await tapKey(tester, 'layer-chip-smoke');
+    await tapKey(tester, 'back-to-site');
+    await openArea(tester, 'b2');
+    expect(find.text('רשימה · 5'), findsOneWidget);
+  });
+
+  testWidgets('פריים ראשון בלי גודל לא מפיל את המפה', (tester) async {
+    await pumpMap(tester, size: Size.zero);
+    expect(tester.takeException(), isNull);
+    tester.view.physicalSize = const Size(375, 812);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    await openArea(tester, 'b1');
+    expect(tester.takeException(), isNull);
+    expect(pinCount(), 9);
+  });
+
+  test('ארון וגלגלון הם קבוצה אחת עם שני סימונים', () {
+    final equip = mockMapData.layer('equip');
+    final groups = subGroups(
+      equip,
+      mockMapData.points.where((p) => p.areaId == 'b1'),
+    );
+    expect(groups.map((g) => g.name), ['ארונות אדומים', 'עגלות צהובות']);
+    expect(groups.first.count, 2);
+    final hose = markerOf(equip, 'hose');
+    expect(hose.fill, const Color(0xFF111111));
+    expect(markerOf(equip, 'cart').icon, 'cart');
+  });
+
+  test('toggleHidden מסתיר קבוצה שלמה, ואז מציג אותה', () {
+    final subs = mockMapData.layer('equip').subs.take(2).toList();
+    final hidden = toggleHidden({}, subs);
+    expect(hidden, {'cabinet', 'hose'});
+    expect(toggleHidden({'hose'}, subs), isEmpty);
+  });
+}
+
+MapPoint _pointNamed(String name) =>
+    mockMapData.points.firstWhere((p) => p.name == name);

@@ -34,11 +34,9 @@ void main() {
 
   testWidgets('מעבר לשונית שומר את מצב המפה', (tester) async {
     await pumpApp(tester);
-    final pin = find.byKey(const Key('trial-pin'));
-    await tester.tapAt(tester.getCenter(pin) + const Offset(60, -80));
-    await tester.pump(const Duration(milliseconds: 400));
-    final position = find.byKey(const Key('pin-position'));
-    final moved = tester.widget<Text>(position).data;
+    await tester.tap(find.byKey(const Key('area-chip-b1')));
+    await tester.pumpAndSettle();
+    expect(find.text('רשימה · 9'), findsOneWidget);
 
     await tester.tap(find.text('דיווח'));
     await tester.pump();
@@ -46,7 +44,7 @@ void main() {
 
     await tester.tap(find.text('מפה'));
     await tester.pump();
-    expect(tester.widget<Text>(position).data, moved);
+    expect(find.text('רשימה · 9'), findsOneWidget);
   });
 
   testWidgets('כפתור המצב מחליף בין בהיר לכהה', (tester) async {

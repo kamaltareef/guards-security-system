@@ -6,7 +6,8 @@ import '../core/theme/tokens.dart';
 import '../core/widgets/brand_mark.dart';
 import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
-import '../features/map/map_trial_screen.dart';
+import '../features/map/map_view.dart';
+import '../features/map/mock_map_data.dart';
 import '../features/reports/report_sample.dart';
 
 class _Tab {
@@ -21,8 +22,8 @@ const _soon = _NotBuiltYet();
 
 /// כל המסכים נשארים בנויים (`IndexedStack`), כדי שהמצב שלהם יישמר במעבר בין
 /// לשוניות. בינתיים עם משתמש מדומה ובלי כניסה.
-const _tabs = <_Tab>[
-  _Tab('מפה', ShellIcons.map, MapTrialScreen()),
+final _tabs = <_Tab>[
+  _Tab('מפה', ShellIcons.map, MapView(data: mockMapData)),
   _Tab('דיווח', ShellIcons.report, ReportSample()),
   _Tab('יומן משמרת', ShellIcons.log, _soon),
   _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),

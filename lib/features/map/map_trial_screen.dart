@@ -3,11 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/pin.dart';
+import 'map_camera.dart';
+import 'map_controls.dart';
 import 'map_coords.dart';
 
 // ניסיון מפה (שלב 3 בחלק 10 במפרט): תמונה, פוליגון, סיכה וגרירה.
@@ -31,72 +32,13 @@ const _area = [
 ];
 
 const _layerColor = Color(0xFF2B74D0);
-const _fitIcon =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
 const _mask = Color(0x9E081018); // #081018 בשקיפות 62%
 
 LatLng _toLatLng(XY p) => xyToLatLng(p, _imageHeight);
 
-LatLngBounds _boundsOf(List<XY> points) =>
-    LatLngBounds.fromPoints(points.map(_toLatLng).toList());
-
-/// גבולות התמונה, עם [margin] פיקסלים נוספים מכל צד.
-LatLngBounds _imageBounds([num margin = 0]) => _boundsOf([
-  XY(-margin, -margin),
-  XY(_imageWidth + margin, _imageHeight + margin),
-]);
-
-/// כמו `maxBounds` של Leaflet: בציר שהתמונה גדולה מהמסך לא יוצאים מהגבולות,
-/// ובציר שהיא קטנה ממנו היא ממורכזת. `CameraConstraint.contain` לא מתאים,
-/// כי הוא חוסם את המצלמה ברגע שהגבולות קטנים מהמסך.
-class _MaxBounds extends CameraConstraint {
-  const _MaxBounds(this.bounds);
-
-  final LatLngBounds bounds;
-
-  static double _limit(double center, double a, double b, double half) {
-    final lo = math.min(a, b);
-    final hi = math.max(a, b);
-    if (hi - lo <= half * 2) return (lo + hi) / 2;
-    return center.clamp(lo + half, hi - half);
-  }
-
-  @override
-  MapCamera constrain(MapCamera camera) {
-    final ne = camera.projectAtZoom(bounds.northEast);
-    final sw = camera.projectAtZoom(bounds.southWest);
-    final center = camera.projectAtZoom(camera.center);
-    final limited = Offset(
-      _limit(center.dx, sw.dx, ne.dx, camera.size.width / 2),
-      _limit(center.dy, ne.dy, sw.dy, camera.size.height / 2),
-    );
-    // ההמרה הלוך ושוב מזיזה את המרכז בשגיאת עיגול. בלי הסף הזה, החלה שנייה של
-    // המגבלה מחזירה מצלמה אחרת, וה-assert של flutter_map נופל.
-    if ((limited - center).distance < 0.01) return camera;
-    return camera.withPosition(
-      center: camera.unprojectAtZoom(limited, camera.zoom),
-    );
-  }
-}
-
-/// `fitBounds` עם `zoomSnap: 0.25`.
-class _SnappedFit extends CameraFit {
-  const _SnappedFit(this.bounds, this.padding);
-
-  final LatLngBounds bounds;
-  final double padding;
-
-  @override
-  MapCamera fit(MapCamera camera) {
-    final fitted = CameraFit.bounds(
-      bounds: bounds,
-      padding: EdgeInsets.all(padding),
-      minZoom: -8, // ברירת המחדל 0 חוסמת תמונה רחבה מהמסך
-    ).fit(camera);
-    return fitted.withPosition(zoom: snapZoom(fitted.zoom));
-  }
-}
+LatLngBounds _imageBounds([num margin = 0]) =>
+    imageBounds(_imageWidth, _imageHeight, margin);
 
 class MapTrialScreen extends StatefulWidget {
   const MapTrialScreen({super.key});
@@ -108,8 +50,8 @@ class MapTrialScreen extends StatefulWidget {
 class _MapTrialScreenState extends State<MapTrialScreen> {
   final _controller = MapController();
   final _mapKey = GlobalKey();
-  final _constraint = _MaxBounds(_imageBounds(200));
-  final _areaFit = _SnappedFit(_boundsOf(_area), 24);
+  final _constraint = MaxBounds(_imageBounds(200));
+  final _areaFit = SnappedFit(boundsOf(_area, _imageHeight), 24);
 
   late XY _pin = _boxCenter(_area);
   bool _moved = false;
@@ -159,10 +101,7 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
 
   /// `minZoom` = הקטן מבין התאמת כל התמונה והתאמת המערך, פחות 0.5.
   void _updateMinZoom() {
-    final camera = _controller.camera;
-    final whole = _SnappedFit(_imageBounds(), 0).fit(camera).zoom;
-    final fitted = _areaFit.fit(camera).zoom;
-    final minZoom = math.min(whole, fitted) - 0.5;
+    final minZoom = minZoomFor(_controller.camera, _imageWidth, _imageHeight);
     if (minZoom == _minZoom) return;
     setState(() {
       _minZoom = minZoom;
@@ -342,30 +281,10 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
               ),
             ],
           ),
-          Positioned(
-            left: 10,
-            bottom: 10,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _MapButton(
-                  tooltip: 'התאמה למסך',
-                  onPressed: _fit,
-                  child: SvgPicture.string(_fitIcon, width: 16, height: 16),
-                ),
-                const SizedBox(height: 10),
-                _MapButton(
-                  tooltip: 'הגדלה',
-                  onPressed: () => _zoomBy(1),
-                  child: const Text('+', style: _zoomGlyph),
-                ),
-                _MapButton(
-                  tooltip: 'הקטנה',
-                  onPressed: () => _zoomBy(-1),
-                  child: const Text('−', style: _zoomGlyph),
-                ),
-              ],
-            ),
+          MapControls(
+            onFit: _fit,
+            onZoomIn: () => _zoomBy(1),
+            onZoomOut: () => _zoomBy(-1),
           ),
         ],
       ),
@@ -376,37 +295,4 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
     final b = _imageBounds(5000);
     return [b.northWest, b.northEast, b.southEast, b.southWest];
   }();
-
-  static const _zoomGlyph = TextStyle(
-    color: Colors.black,
-    fontSize: 22,
-    fontWeight: FontWeight.w700,
-    height: 1,
-  );
-}
-
-class _MapButton extends StatelessWidget {
-  const _MapButton({
-    required this.tooltip,
-    required this.onPressed,
-    required this.child,
-  });
-
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.white,
-        child: InkWell(
-          onTap: onPressed,
-          child: SizedBox(width: 34, height: 34, child: Center(child: child)),
-        ),
-      ),
-    );
-  }
 }

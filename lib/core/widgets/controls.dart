@@ -151,6 +151,7 @@ class AppChip extends StatelessWidget {
     required this.selected,
     this.onPressed,
     this.dotColor,
+    this.dots = const [],
     this.count,
     this.small = false,
   });
@@ -159,6 +160,9 @@ class AppChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onPressed;
   final Color? dotColor;
+
+  /// כמה נקודות צבע, לקבוצה של תתי-שכבה. `fill` מצייר טבעת (`.dot.ring`).
+  final List<({Color color, Color? fill})> dots;
   final int? count;
 
   /// `.chips.subs .chip`.
@@ -184,14 +188,22 @@ class AppChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 7,
           children: [
-            if (dotColor != null)
+            for (final d in [
+              if (dotColor != null) (color: dotColor!, fill: null),
+              ...dots,
+            ])
               Container(
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: dotColor,
+                  color: d.fill ?? d.color,
                   shape: BoxShape.circle,
-                  boxShadow: selected
+                  border: d.fill == null
+                      ? null
+                      : Border.all(color: d.color, width: 2.5),
+                  boxShadow: d.fill != null
+                      ? [BoxShadow(color: t.surface, spreadRadius: 1)]
+                      : selected
                       ? [BoxShadow(color: t.surface, spreadRadius: 2)]
                       : null,
                 ),

@@ -29,12 +29,7 @@ Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
     builder: (context) => Directionality(
       textDirection: TextDirection.rtl,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          8,
-          20,
-          24 + bottomInset,
-        ),
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + bottomInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

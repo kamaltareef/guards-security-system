@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/theme/app_theme.dart';
+import 'package:guards_security_system/core/widgets/controls.dart';
+import 'package:guards_security_system/features/map/map_camera.dart';
 import 'package:guards_security_system/features/map/map_view.dart';
 import 'package:guards_security_system/features/map/mock_map_data.dart';
 import 'package:guards_security_system/features/map/models.dart';
@@ -44,6 +46,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  bool chipSelected(WidgetTester tester, String key) =>
+      tester.widget<AppChip>(find.byKey(Key(key))).selected;
+
   Future<void> openArea(WidgetTester tester, String id) async {
     await tester.ensureVisible(find.byKey(Key('area-chip-$id')));
     await tapKey(tester, 'area-chip-$id');
@@ -67,6 +72,10 @@ void main() {
     // flutter_map מחכה ללחיצה כפולה לפני שהוא מדווח על לחיצה.
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
+    // בכניסה אף שכבה לא נבחרת: רק הפוליגון.
+    expect(find.text('בחרו שכבה כדי להציג אותה על המפה'), findsOneWidget);
+    expect(pinCount(), 0);
+    await tapKey(tester, 'all-chip');
     expect(find.text('רשימה · 9'), findsOneWidget);
     expect(pinCount(), 9);
   });
@@ -74,6 +83,7 @@ void main() {
   testWidgets('שכבות: הסתרה, בחירה מחדש, ו"הכול"', (tester) async {
     await pumpMap(tester);
     await openArea(tester, 'b1');
+    await tapKey(tester, 'all-chip');
     expect(pinCount(), 9);
 
     await tapKey(tester, 'layer-chip-equip');
@@ -89,15 +99,36 @@ void main() {
     await tapKey(tester, 'layer-chip-equip');
     expect(pinCount(), 9);
 
+    // "הכול" כשהכול בחור: מבטל את כל השכבות ומאפס הסתרות.
     await tester.tap(find.text('ארונות אדומים'));
     await tester.pumpAndSettle();
+    expect(pinCount(), 7);
+    expect(chipSelected(tester, 'all-chip'), isTrue);
+    await tapKey(tester, 'all-chip');
+    expect(pinCount(), 0);
     await tapKey(tester, 'all-chip');
     expect(pinCount(), 9);
+  });
+
+  testWidgets('"הכול" משפיע רק על השכבות שבמערך', (tester) async {
+    await pumpMap(tester);
+    await openArea(tester, 'b1');
+    await tapKey(tester, 'layer-chip-smoke');
+    await tapKey(tester, 'back-to-site');
+    await openArea(tester, 'chill');
+    // השכבה שנבחרה במבנה 1 נשמרת, גם כש"הכול" מבטל את שכבות המערך.
+    await tapKey(tester, 'all-chip');
+    await tapKey(tester, 'all-chip');
+    await tapKey(tester, 'back-to-site');
+    await openArea(tester, 'b1');
+    expect(chipSelected(tester, 'layer-chip-smoke'), isTrue);
+    expect(chipSelected(tester, 'all-chip'), isFalse);
   });
 
   testWidgets('בלי שכבות נבחרות מוצגת הודעה', (tester) async {
     await pumpMap(tester);
     await openArea(tester, 'chill');
+    await tapKey(tester, 'all-chip');
     await tapKey(tester, 'layer-chip-alarm');
     expect(find.text('בחרו שכבה כדי להציג אותה על המפה'), findsOneWidget);
     expect(find.byKey(const Key('list-button')), findsNothing);
@@ -106,6 +137,7 @@ void main() {
   testWidgets('רשימה ← כרטיס נקודה', (tester) async {
     await pumpMap(tester);
     await openArea(tester, 'b1');
+    await tapKey(tester, 'all-chip');
     await tapKey(tester, 'list-button');
     expect(
       find.text('9 נקודות בשכבות שנבחרו. לחיצה מראה את הנקודה במפה.'),
@@ -122,6 +154,7 @@ void main() {
   testWidgets('לחיצה על סיכה פותחת את הכרטיס שלה', (tester) async {
     await pumpMap(tester);
     await openArea(tester, 'b2');
+    await tapKey(tester, 'all-chip');
     final pin = find.byKey(Key('pin-${_pointNamed('מצלמה 2-א').id}'));
     await tester.tap(pin);
     await tester.pumpAndSettle();
@@ -132,11 +165,13 @@ void main() {
   testWidgets('מעבר למערך, שטח חיצוני, וחזרה לכל האתר', (tester) async {
     await pumpMap(tester);
     await openArea(tester, 'b1');
+    await tapKey(tester, 'all-chip');
     await tapKey(tester, 'area-switch');
     expect(find.text('מעבר למערך'), findsOneWidget);
     expect(find.text('12 נקודות'), findsOneWidget);
     await tester.tap(find.text('שטח חיצוני').last);
     await tester.pumpAndSettle();
+    await tapKey(tester, 'all-chip');
     expect(find.text('רשימה · 12'), findsOneWidget);
     expect(pinCount(), 12);
 
@@ -151,7 +186,7 @@ void main() {
     await tapKey(tester, 'layer-chip-smoke');
     await tapKey(tester, 'back-to-site');
     await openArea(tester, 'b2');
-    expect(find.text('רשימה · 5'), findsOneWidget);
+    expect(find.text('רשימה · 1'), findsOneWidget);
   });
 
   testWidgets('פריים ראשון בלי גודל לא מפיל את המפה', (tester) async {
@@ -162,8 +197,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
     await openArea(tester, 'b1');
+    await tapKey(tester, 'all-chip');
     expect(tester.takeException(), isNull);
     expect(pinCount(), 9);
+  });
+
+  testWidgets('גרירה מעבר לקצה: המפה חוזרת לגבולות והזום מתעגל לרבע', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+    final map = find.byType(FlutterMap);
+    MapCamera camera() =>
+        MapCamera.of(tester.element(find.byType(PolygonLayer)));
+    await tester.timedDrag(
+      map,
+      const Offset(-1500, 0),
+      const Duration(seconds: 2),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final site = mockMapData.site;
+    final inside = MaxBounds(imageBounds(site.width, site.height, 200))
+        .constrain(camera());
+    expect(identical(inside, camera()), isTrue);
+    expect(camera().zoom % 0.25, 0);
   });
 
   test('ארון וגלגלון הם קבוצה אחת עם שני סימונים', () {

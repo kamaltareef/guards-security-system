@@ -36,6 +36,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('area-chip-b1')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('all-chip')));
+    await tester.pumpAndSettle();
     expect(find.text('רשימה · 9'), findsOneWidget);
 
     await tester.tap(find.text('דיווח'));

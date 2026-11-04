@@ -30,13 +30,26 @@ class MapView extends StatefulWidget {
   State<MapView> createState() => _MapViewState();
 }
 
-class _MapViewState extends State<MapView> {
+class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   final _controller = MapController();
   bool _ready = false;
+  late final _bounds = ViscousBounds(
+    imageBounds(_site.width, _site.height, 200),
+  );
+
+  /// אנימציה של 0.25 שנייה, כמו הזום וההזזה של Leaflet.
+  late final _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
+  )..addListener(_onAnimTick);
+  LatLngTween? _animCenter;
+  Tween<double>? _animZoom;
 
   /// `null` = כל האתר.
   String? _areaId;
-  late Set<String> _selLayers = {for (final l in widget.data.layers) l.id};
+
+  /// בכניסה אף שכבה לא נבחרת, והבחירה נשמרת במעבר בין מערכים.
+  Set<String> _selLayers = {};
   Set<String> _hiddenSubs = {};
   String? _pointId;
 
@@ -87,15 +100,89 @@ class _MapViewState extends State<MapView> {
     ),
     initialZoom: 0,
     initialCameraFit: _fitFor(null),
-    cameraConstraint: MaxBounds(imageBounds(_site.width, _site.height, 200)),
-    minZoom: _minZoom,
-    maxZoom: 3,
+    cameraConstraint: _bounds,
+    // `bounceAtZoomLimits`: בצביטה אפשר לעבור את `minZoom`, ובשחרור המפה חוזרת.
+    minZoom: _minZoom - 1,
+    maxZoom: _maxZoom,
     interactionOptions: const InteractionOptions(
       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
     ),
     onMapReady: _onMapReady,
+    onMapEvent: _onMapEvent,
     onTap: _onMapTap,
   );
+
+  static const _maxZoom = 3.0;
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  void _onMapEvent(MapEvent e) {
+    if (e is MapEventMoveStart &&
+        (e.source == MapEventSource.dragStart ||
+            e.source == MapEventSource.multiFingerGestureStart)) {
+      _anim.stop();
+      _bounds.mode = BoundsMode.viscous;
+    } else if (e is MapEventFlingAnimationEnd ||
+        e is MapEventFlingAnimationNotStarted ||
+        e is MapEventDoubleTapZoomEnd) {
+      _settle();
+    }
+    _syncButtons(e.camera.zoom);
+  }
+
+  /// סוף מחווה: הזום מתעגל לרבע ונחתך לטווח (`_limitZoom`), והמפה גולשת
+  /// חזרה לתוך הגבולות (`_panInsideMaxBounds`).
+  void _settle() {
+    final camera = _controller.camera;
+    final zoom = limitZoom(camera.zoom, _minZoom, _maxZoom);
+    final target = _bounds.inside(camera.withPosition(zoom: zoom));
+    final offset =
+        camera.projectAtZoom(target.center, zoom) -
+        camera.projectAtZoom(camera.center, zoom);
+    if (zoom == camera.zoom && offset.distance < 0.5) {
+      _bounds.mode = BoundsMode.hard;
+      return;
+    }
+    _animateTo(target.center, zoom, free: true);
+  }
+
+  void _animateTo(LatLng center, double zoom, {required bool free}) {
+    final camera = _controller.camera;
+    _animCenter = LatLngTween(begin: camera.center, end: center);
+    _animZoom = Tween(begin: camera.zoom, end: zoom);
+    _bounds.mode = free ? BoundsMode.free : BoundsMode.hard;
+    _anim.forward(from: 0).whenCompleteOrCancel(() {
+      if (_bounds.mode == BoundsMode.free) _bounds.mode = BoundsMode.hard;
+    });
+  }
+
+  void _onAnimTick() {
+    final t = Curves.easeOut.transform(_anim.value);
+    _controller.move(_animCenter!.transform(t), _animZoom!.transform(t));
+  }
+
+  void _stopAnim() {
+    _anim.stop();
+    _bounds.mode = BoundsMode.hard;
+  }
+
+  // מצב הכפתורים בגבולות הזום (`leaflet-disabled`).
+  bool _canZoomIn = true;
+  bool _canZoomOut = true;
+
+  void _syncButtons(double zoom) {
+    final canIn = zoom < _maxZoom;
+    final canOut = zoom > _minZoom;
+    if (canIn == _canZoomIn && canOut == _canZoomOut) return;
+    setState(() {
+      _canZoomIn = canIn;
+      _canZoomOut = canOut;
+    });
+  }
 
   /// `fitTo`: מערך עם padding של 24, כל האתר (או שטח בלי פוליגון) אל `focus` עם 6.
   SnappedFit _fitFor(Area? area) {
@@ -115,28 +202,36 @@ class _MapViewState extends State<MapView> {
 
   void _fit() {
     if (!_ready) return;
+    _stopAnim();
     _controller.fitCamera(_fitFor(_area));
     _updateMinZoom();
   }
 
   void _updateMinZoom() {
     final minZoom = minZoomFor(_controller.camera, _site.width, _site.height);
-    if (minZoom == _minZoom) return;
-    setState(() {
-      _minZoom = minZoom;
-      _options = _buildOptions();
-    });
+    if (minZoom != _minZoom) {
+      setState(() {
+        _minZoom = minZoom;
+        _options = _buildOptions();
+      });
+    }
+    _syncButtons(_controller.camera.zoom);
   }
 
+  /// `zoomIn` / `zoomOut`: צעד של 1, דרך `_limitZoom`, באנימציה סביב המרכז.
   void _zoomBy(double delta) {
+    if (!_ready) return;
     final camera = _controller.camera;
-    _controller.move(camera.center, camera.zoom + delta);
+    final zoom = limitZoom(camera.zoom + delta, _minZoom, _maxZoom);
+    if (zoom == camera.zoom) return;
+    _animateTo(camera.center, zoom, free: false);
   }
 
   /// `focusPoint`: זום של לפחות 1, ואז הזזה של 22% מגובה המפה, כדי שהנקודה
   /// תישאר גלויה מעל הכרטיס.
   void _focusPoint(MapPoint p) {
     if (!_ready) return;
+    _stopAnim();
     final camera = _controller.camera;
     final zoom = math.max(camera.zoom, 1.0);
     final projected = camera.projectAtZoom(_ll(p.xy), zoom);
@@ -173,22 +268,29 @@ class _MapViewState extends State<MapView> {
 
   void _toggleLayer(Layer layer) {
     setState(() {
-      if (_selLayers.contains(layer.id)) {
-        _selLayers = {..._selLayers}..remove(layer.id);
-      } else {
-        // בחירה מחדש מציגה את השכבה שלמה.
-        _selLayers = {..._selLayers, layer.id};
-        _hiddenSubs = showWhole(_hiddenSubs, layer);
-      }
+      _selLayers = _selLayers.contains(layer.id)
+          ? ({..._selLayers}..remove(layer.id))
+          : {..._selLayers, layer.id};
+      // בשני הכיוונים: שכבה שנבחרת מחדש מופיעה שלמה.
+      _hiddenSubs = showWhole(_hiddenSubs, layer);
     });
   }
 
-  void _showAll() {
+  /// "הכול" משפיע רק על השכבות שיש להן נקודות במערך, ומאפס את כל ההסתרות.
+  void _toggleAll(List<Layer> present) {
+    final allOn = _allOn(present);
     setState(() {
-      _selLayers = {for (final l in _data.layers) l.id};
+      final next = {..._selLayers};
+      for (final l in present) {
+        allOn ? next.remove(l.id) : next.add(l.id);
+      }
+      _selLayers = next;
       _hiddenSubs = {};
     });
   }
+
+  bool _allOn(List<Layer> present) =>
+      present.isNotEmpty && present.every((l) => _selLayers.contains(l.id));
 
   Future<void> _openPoint(MapPoint p) async {
     setState(() => _pointId = p.id);
@@ -382,8 +484,8 @@ class _MapViewState extends State<MapView> {
                 AppChip(
                   key: const Key('all-chip'),
                   text: 'הכול',
-                  selected: _hiddenSubs.isEmpty,
-                  onPressed: _showAll,
+                  selected: _allOn(layers),
+                  onPressed: () => _toggleAll(layers),
                 ),
                 for (final l in layers)
                   AppChip(
@@ -461,7 +563,8 @@ class _MapViewState extends State<MapView> {
         );
       }
     } else if (poly != null) {
-      final b = imageBounds(_site.width, _site.height);
+      // המסכה נמשכת 2000 פיקסלים מעבר לתמונה, ומחשיכה גם את הרקע סביבה.
+      final b = imageBounds(_site.width, _site.height, 2000);
       polygons
         ..add(
           Polygon(
@@ -528,6 +631,8 @@ class _MapViewState extends State<MapView> {
             ],
           ),
           MapControls(
+            canZoomIn: _canZoomIn,
+            canZoomOut: _canZoomOut,
             onFit: _fit,
             onZoomIn: () => _zoomBy(1),
             onZoomOut: () => _zoomBy(-1),

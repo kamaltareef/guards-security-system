@@ -2,7 +2,7 @@ import 'map_coords.dart';
 import 'models.dart';
 
 // נתוני מפה מדומים, עד שיהיה Firestore. השכבות כמו בטבלה בחלק 4 של המפרט.
-// הפוליגונים תואמים לתמונה ב-tool/gen_mock_map.dart. הנקודות והשערים מומצאים.
+// הפוליגונים והשערים תואמים לתמונה ב-tool/gen_mock_map.dart. שאר הנקודות מומצאות.
 
 const _site = SiteMap(
   name: 'בית האריזה',
@@ -262,11 +262,12 @@ final mockMapData = MapData(
     _p('out', 'equip', 'cannon', 1000, 620, 'תותח מים צפוני'),
     _p('out', 'cam', null, 520, 560, 'מצלמה חצר צפונית'),
     _p('out', 'cam', null, 1500, 600, 'מצלמה חצר מזרחית'),
-    _p('out', 'cam', null, 1650, 1500, 'מצלמה דרומית'),
-    _p('out', 'gate', null, 900, 330, 'שער לדוגמה א'),
-    _p('out', 'gate', null, 1560, 470, 'שער לדוגמה ב'),
-    _p('out', 'gate', null, 1990, 560, 'שער לדוגמה ג'),
-    _p('out', 'gate', null, 1990, 1000, 'שער לדוגמה ד'),
-    _p('out', 'gate', null, 1180, 1600, 'שער לדוגמה ה'),
+    _p('out', 'cam', null, 1650, 1460, 'מצלמה דרומית'),
+    // השערים במקומם בתמונה המדומה (`gates` ב-tool/gen_mock_map.dart).
+    _p('out', 'gate', null, 1978, 431, 'שער ראשי'),
+    _p('out', 'gate', null, 1966, 1048, 'שער אושרה'),
+    _p('out', 'gate', null, 1493, 571, 'שער 1'),
+    _p('out', 'gate', null, 1467, 376, 'שער 2'),
+    _p('out', 'gate', null, 422, 1539, 'שער 3'),
   ],
 );

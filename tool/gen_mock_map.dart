@@ -1,7 +1,7 @@
 // מייצר את תמונת המפה המדומה: dart run tool/gen_mock_map.dart
 // קודם: flutter test tool/render_map_labels.dart (מייצר את התוויות בעברית).
-// התמונה מצוירת כולה כאן. הפריסה דומה לאתר בקירוב, בלי פיקסלים מהצילום האמיתי,
-// בלי שערים ובלי קואורדינטות אמיתיות (ראו CLAUDE.md).
+// התמונה מצוירת כולה כאן. הפריסה, הדרכים והשערים דומים לאתר בקירוב, בלי
+// פיקסלים מהצילום האמיתי ובלי קואורדינטות אמיתיות (ראו CLAUDE.md).
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -257,7 +257,19 @@ Rgb concrete(int x, int y) {
   return (v + 2, v, v - 4);
 }
 
-void road(List<List<int>> points, int radius) {
+Rgb dirt(int x, int y) {
+  final rut = (fbm(x / 30, y / 30) - 0.5) * 26;
+  final fine = (fbm(x / 4, y / 4, 2) - 0.5) * 16;
+  final v = rut + fine;
+  return (170 + v, 150 + v, 116 + v);
+}
+
+void road(
+  List<List<int>> points,
+  int radius, {
+  Rgb Function(int x, int y) surface = asphalt,
+  bool dashed = true,
+}) {
   final line = smooth(points);
   final mask = <int>{};
   var travelled = 0.0;
@@ -284,14 +296,14 @@ void road(List<List<int>> points, int radius) {
           }
         }
       }
-      if ((travelled + d) % 60 < 30) dashes.add((cx, cy));
+      if (dashed && (travelled + d) % 60 < 30) dashes.add((cx, cy));
     }
     travelled += length;
   }
   for (final i in mask) {
     final x = i % width;
     final y = i ~/ width;
-    put(x, y, asphalt(x, y));
+    put(x, y, surface(x, y));
     occupied[i] = 1;
   }
   for (final (x, y) in dashes) {
@@ -306,10 +318,10 @@ void road(List<List<int>> points, int radius) {
 void drawLayout() {
   // חצרות
   fillPoly(const [
-    [465, 480],
-    [1450, 375],
-    [1460, 780],
-    [465, 790],
+    [470, 430],
+    [1460, 380],
+    [1470, 780],
+    [470, 790],
   ], concrete);
   fillPoly(const [
     [465, 700],
@@ -323,37 +335,125 @@ void drawLayout() {
     [1950, 880],
     [1480, 880],
   ], concrete);
+  // מגרש עפר ממזרח לכביש הגישה
+  fillPoly(const [
+    [2020, 610],
+    [2150, 572],
+    [2400, 588],
+    [2400, 905],
+    [2290, 958],
+    [2120, 930],
+    [2025, 860],
+  ], dirt);
   // כביש ראשי צפוני, והסתעפות צפונה
   road(const [
-    [0, 360],
-    [306, 286],
-    [735, 191],
+    [0, 395],
+    [330, 315],
+    [754, 170],
     [1300, 205],
-    [2094, 226],
-    [2400, 235],
+    [1978, 236],
+    [2400, 246],
   ], 25);
   road(const [
-    [723, 0],
-    [735, 191],
+    [737, 0],
+    [754, 170],
   ], 17);
-  // כביש היקפי
+  // כביש הגישה: מהכביש הראשי דרומה, דרך השער הראשי ושער אושרה
   road(const [
-    [1951, 226],
-    [1951, 1121],
-    [1832, 1431],
-    [1260, 1538],
-    [449, 1598],
-    [150, 1800],
+    [1978, 236],
+    [1978, 431],
+    [1972, 700],
+    [1966, 1048],
+    [1961, 1116],
   ], 19);
+  // הכביש ההיקפי הדרומי, מסביב למסדרון ומתחת למבנים, עד הצומת המערבי
   road(const [
-    [449, 1598],
-    [437, 477],
-    [616, 346],
-    [1450, 358],
-    [1474, 548],
-    [1951, 536],
+    [1961, 1116],
+    [1948, 1219],
+    [1914, 1338],
+    [1837, 1437],
+    [1692, 1495],
+    [1368, 1517],
+    [857, 1522],
+    [515, 1531],
+    [430, 1517],
+  ], 19);
+  // הכביש המערבי והצפוני, עד שער 2
+  road(const [
+    [430, 1517],
+    [420, 1200],
+    [417, 673],
+    [439, 503],
+    [516, 414],
+    [686, 370],
+    [1027, 344],
+    [1334, 352],
+    [1467, 376],
   ], 18);
+  // יציאה דרום-מערבית דרך שער 3
+  road(const [
+    [430, 1517],
+    [422, 1539],
+    [380, 1620],
+    [320, 1710],
+    [260, 1800],
+  ], 17);
+  // משער 1 אל כביש הגישה
+  road(const [
+    [1430, 585],
+    [1493, 571],
+    [1539, 554],
+    [1641, 533],
+    [1794, 523],
+    [1914, 511],
+    [1978, 494],
+  ], 17);
+  // דרך עפר משער 2 מזרחה
+  road(
+    const [
+      [1467, 376],
+      [1538, 400],
+      [1743, 426],
+      [1978, 440],
+    ],
+    13,
+    surface: dirt,
+    dashed: false,
+  );
+  // מכביש הגישה מזרחה
+  road(const [
+    [1978, 505],
+    [2220, 520],
+    [2400, 537],
+  ], 16);
 }
+
+/// שער על כביש: שני עמודים ומחסום אדום-לבן ביניהם. [across] = המחסום אופקי.
+void gate(int cx, int cy, {required bool across, int half = 26}) {
+  for (var t = -half; t <= half; t++) {
+    final stripe = ((t + half) ~/ 9).isEven
+        ? (196.0, 38.0, 32.0)
+        : (236.0, 234.0, 228.0);
+    for (var w = -3; w <= 3; w++) {
+      final x = across ? cx + t : cx + w;
+      final y = across ? cy + w : cy + t;
+      put(x, y, stripe);
+    }
+  }
+  for (final end in [-half - 5, half + 5]) {
+    final px = across ? cx + end : cx;
+    final py = across ? cy : cy + end;
+    rect(px - 6, py - 6, px + 7, py + 7, (_, _) => (48, 50, 54));
+  }
+}
+
+const gates = [
+  (1978, 431, true), // ראשי
+  (1966, 1048, true), // אושרה
+  (1493, 571, false), // 1
+  (1467, 376, false), // 2
+  (422, 1539, true), // 3
+];
 
 // ---- גגות ----
 
@@ -612,7 +712,19 @@ void main() {
   metalRoof(eastWing, (216, 208, 184));
   plantRoom(1350, 1400, 1465, 1474);
   outbuildings();
+  metalRoof(
+    const [
+      [2300, 760],
+      [2385, 760],
+      [2385, 830],
+      [2300, 830],
+    ],
+    (210, 206, 194),
+  );
   drawTrees();
+  for (final (x, y, across) in gates) {
+    gate(x, y, across: across);
+  }
   areas.forEach(outline);
 
   final image = img.Image(width: width, height: height);

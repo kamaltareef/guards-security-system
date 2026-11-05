@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
+import '../features/checklist/models.dart';
 import '../features/map/models.dart';
+import '../features/reports/models.dart';
 import 'profile.dart';
 
 // הממשקים שהמסכים מדברים איתם. בינתיים יש להם מימוש מדומה (`mock/`), ובהמשך
@@ -34,4 +38,60 @@ abstract interface class UsersRepository {
 /// `maps/site`, `mapImages`, `areas`, `layers` ו-`points`.
 abstract interface class MapRepository {
   Stream<MapData> watchMap();
+}
+
+/// שגיאה של Firestore, עם הקוד שלו (`permission-denied`, `unavailable`,
+/// `not-found`).
+class DataFailure implements Exception {
+  const DataFailure(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'DataFailure($code)';
+}
+
+/// `reports` ו-`reportPhotos`. מתנהג כמו Firestore עם המטמון בטלפון: כתיבה
+/// נראית מיד אצל המאזינים (`pending`), ובלי קליטה ממתינה עד שהיא חוזרת.
+abstract interface class ReportsRepository {
+  /// `doc(collection(db, 'reports')).id`: 20 אותיות וספרות, בלי רשת.
+  String newReportId();
+
+  /// `useShiftReports`: כל הדיווחים בטווח לילות (כולל), ממוינים לפי `shift`.
+  Stream<List<Report>> watchShiftReports(String from, String to);
+
+  /// `setDoc(reportPhotos/{reportId}-{n})`. בלי קליטה ממתין בלי סוף.
+  Future<void> setPhoto(
+    String path, {
+    required String reportId,
+    required String guardUid,
+    required Uint8List data,
+  });
+
+  /// `getDocFromServer(reports/{id}).exists`. בלי קליטה נכשל (`unavailable`).
+  Future<bool> reportExistsOnServer(String id);
+
+  /// batch של הדיווח והסימון, עם `createdAt` / `at` של השרת. מסתיים כשהשרת
+  /// אישר; בלי קליטה ממתין. דחייה של השרת מבטלת את הכתיבה המקומית.
+  Future<void> commitReport(ReportWrite report, {CheckWrite? check});
+
+  /// הבתים של `reportPhotos/...` (`loadPhoto`).
+  Future<Uint8List> loadPhoto(String path);
+}
+
+/// `checklist/main` ו-`checks`. בינתיים רק קריאה; העריכה בשלב 7.
+abstract interface class ChecklistRepository {
+  /// הרשימה, או ברירת המחדל כל עוד הקב"ט לא שמר (וגם בשגיאה).
+  Stream<ChecklistTemplate> watchTemplate();
+
+  /// `useChecks`: הסימונים של משמרת, מכל השומרים, ממוינים לפי זמן.
+  Stream<List<Check>> watchChecks(String shift);
+}
+
+/// `online.ts`: האם יש רשת במכשיר.
+abstract interface class NetworkStatus {
+  bool get online;
+
+  /// משדר את המצב הנוכחי, ואחר כך כל שינוי.
+  Stream<bool> onlineChanges();
 }

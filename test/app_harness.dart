@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/ids.dart';
 import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
+import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/providers.dart';
 import 'package:guards_security_system/main.dart';
 
@@ -13,10 +14,14 @@ Future<MockBackend> pumpApp(WidgetTester tester, {String? idNumber}) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(() => themeMode.value = ThemeMode.system);
-  final backend = MockBackend(latency: Duration.zero);
+  final network = MockNetwork();
+  final backend = MockBackend(latency: Duration.zero, network: network);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [mockBackendProvider.overrideWithValue(backend)],
+      overrides: [
+        networkProvider.overrideWithValue(network),
+        mockBackendProvider.overrideWithValue(backend),
+      ],
       child: const GuardsApp(),
     ),
   );

@@ -1,14 +1,23 @@
 import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
 
 import '../../core/ids.dart';
+import '../../features/checklist/models.dart';
 import '../../features/map/mock_map_data.dart';
 import '../../features/map/models.dart';
+import '../../features/reports/models.dart';
 import '../profile.dart';
 import '../repositories.dart';
+import 'mock_network.dart';
 
 // שרת מדומה בזיכרון, במקום Firebase. מתנהג כמו Firestore מבחינת המסכים:
 // מאזינים מקבלים מיד את המצב הנוכחי, ואחר כך כל שינוי.
 // הנתונים מתאפסים בכל הפעלה של האפליקציה.
+//
+// הדיווחים מחקים גם את המטמון של Firestore בטלפון: כתיבה נראית מיד כ-pending,
+// ומגיעה ל"שרת" רק כשיש רשת ([network]). שם נבדקים הכללים של `firestore.rules`
+// (`validReport`, `validCheck`, `validPhoto`), ודחייה מבטלת את הכתיבה המקומית.
 
 /// משתמש מדומה. תעודות הזהות מומצאות, עם ספרת ביקורת תקינה.
 typedef MockUser = ({
@@ -58,17 +67,28 @@ class _Live<T> {
     _changes.add(v);
   }
 
-  Stream<T> watch() async* {
-    yield _value;
-    yield* _changes.stream;
-  }
+  /// נרשם לשינויים מיד ב-listen, כדי ששינוי בין הערך הנוכחי להרשמה לא יאבד.
+  Stream<T> watch() => Stream.multi((c) {
+    c.add(_value);
+    final sub = _changes.stream.listen(c.add);
+    c.onCancel = sub.cancel;
+  });
 }
 
-class MockBackend implements AuthRepository, UsersRepository, MapRepository {
+class MockBackend
+    implements
+        AuthRepository,
+        UsersRepository,
+        MapRepository,
+        ReportsRepository,
+        ChecklistRepository {
   MockBackend({
     List<MockUser> users = mockUsers,
     this.latency = const Duration(milliseconds: 400),
-  }) {
+    NetworkStatus? network,
+    DateTime Function()? clock,
+  }) : network = network ?? MockNetwork(),
+       _now = clock ?? DateTime.now {
     for (final u in users) {
       _accounts[idToEmail(u.idNumber)] = (
         password: idToPassword(u.idNumber),
@@ -82,6 +102,12 @@ class MockBackend implements AuthRepository, UsersRepository, MapRepository {
 
   /// השהיה של פעולות "רשת", כדי לראות מצבי טעינה.
   final Duration latency;
+
+  /// בלי רשת השרת לא זמין: כתיבות ממתינות, וקריאה מהשרת נכשלת.
+  final NetworkStatus network;
+
+  /// שעת השרת, לכלל של `clientTime` (עד 5 דקות קדימה).
+  final DateTime Function() _now;
 
   final _uid = _Live<String?>(null);
   final _accounts = <String, ({String password, String uid})>{};
@@ -124,4 +150,291 @@ class MockBackend implements AuthRepository, UsersRepository, MapRepository {
 
   @override
   Stream<MapData> watchMap() => Stream.value(mockMapData);
+
+  // ---- reports, reportPhotos, checks ----
+
+  // מה שבשרת, ומה שנכתב בטלפון ועוד לא הגיע (המטמון של Firestore).
+  final _reports = <String, Map<String, Object?>>{};
+  final _pendingReports = <String, Map<String, Object?>>{};
+  final _checks = <String, Map<String, Object?>>{};
+  final _pendingChecks = <String, Map<String, Object?>>{};
+  final _photos = <String, ({String guardUid, Uint8List data})>{};
+  final _template = _Live<ChecklistTemplate>(defaultTemplate);
+
+  /// כל שינוי בדיווחים או בסימונים מקדם את המונה, והמאזינים מחשבים מחדש.
+  final _rev = _Live<int>(0);
+  final _queue = <_Batch>[];
+  bool _draining = false;
+  final _random = Random.secure();
+
+  static const _idChars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+  String _autoId() => String.fromCharCodes(
+    List.generate(20, (_) => _idChars.codeUnitAt(_random.nextInt(62))),
+  );
+
+  /// הדיווחים שבשרת, לבדיקות.
+  Map<String, Map<String, Object?>> get reportsOnServer =>
+      Map.unmodifiable(_reports);
+
+  /// הסימונים שבשרת, לבדיקות.
+  Map<String, Map<String, Object?>> get checksOnServer =>
+      Map.unmodifiable(_checks);
+
+  /// מזהי המסמכים ב-`reportPhotos` שבשרת, לבדיקות.
+  Set<String> get photosOnServer => Set.unmodifiable(_photos.keys);
+
+  /// כמו קב"ט ששומר רשימה. לבדיקות, עד שיהיה העורך.
+  void setTemplate(ChecklistTemplate t) => _template.value = t;
+
+  @override
+  String newReportId() => _autoId();
+
+  @override
+  Stream<List<Report>> watchShiftReports(String from, String to) =>
+      _rev.watch().map((_) {
+        bool inRange(Map<String, Object?> d) {
+          final s = d['shift'] as String;
+          return s.compareTo(from) >= 0 && s.compareTo(to) <= 0;
+        }
+
+        final list = [
+          for (final e in _reports.entries)
+            if (!_pendingReports.containsKey(e.key) && inRange(e.value))
+              Report.fromDoc(e.key, e.value, pending: false),
+          for (final e in _pendingReports.entries)
+            if (inRange(e.value)) Report.fromDoc(e.key, e.value, pending: true),
+        ];
+        // `orderBy('shift')`, ובתוך משמרת לפי מזהה כמו Firestore.
+        list.sort((a, b) {
+          final s = a.shift.compareTo(b.shift);
+          return s != 0 ? s : a.id.compareTo(b.id);
+        });
+        return list;
+      });
+
+  @override
+  Future<void> setPhoto(
+    String path, {
+    required String reportId,
+    required String guardUid,
+    required Uint8List data,
+  }) async {
+    await _reachServer();
+    final id = path.substring('reportPhotos/'.length);
+    final existing = _photos[id];
+    final ok =
+        path.startsWith('reportPhotos/') &&
+        _canUseApp &&
+        guardUid == _uid.value &&
+        RegExp(r'^[A-Za-z0-9]{20}$').hasMatch(reportId) &&
+        RegExp('^$reportId-[0-9]{1,2}\$').hasMatch(id) &&
+        data.length < 1000000 &&
+        !_reports.containsKey(reportId) &&
+        (existing == null || existing.guardUid == _uid.value);
+    if (!ok) throw const DataFailure('permission-denied');
+    _photos[id] = (guardUid: guardUid, data: data);
+  }
+
+  @override
+  Future<bool> reportExistsOnServer(String id) async {
+    if (!network.online) throw const DataFailure('unavailable');
+    await Future<void>.delayed(latency);
+    if (!network.online) throw const DataFailure('unavailable');
+    if (!_canUseApp) throw const DataFailure('permission-denied');
+    return _reports.containsKey(id);
+  }
+
+  @override
+  Future<Uint8List> loadPhoto(String path) async {
+    await Future<void>.delayed(latency);
+    final photo = _photos[path.substring('reportPhotos/'.length)];
+    if (photo == null) throw const DataFailure('not-found');
+    return photo.data;
+  }
+
+  @override
+  Future<void> commitReport(ReportWrite report, {CheckWrite? check}) {
+    final batch = _Batch(
+      reportId: report.id,
+      report: report.toDoc(),
+      checkId: check == null ? null : _autoId(),
+      check: check?.toDoc(),
+    );
+    _pendingReports[batch.reportId] = batch.report;
+    if (batch.checkId != null) _pendingChecks[batch.checkId!] = batch.check!;
+    _queue.add(batch);
+    _rev.value++;
+    _drain();
+    return batch.done.future;
+  }
+
+  /// מחכה שתהיה רשת, ואז עוד [latency]. אם הרשת נפלה בינתיים, מחכה שוב.
+  Future<void> _reachServer() async {
+    while (true) {
+      if (!network.online) {
+        await network.onlineChanges().firstWhere((on) => on);
+      }
+      await Future<void>.delayed(latency);
+      if (network.online) return;
+    }
+  }
+
+  /// שולח את הכתיבות שממתינות, לפי הסדר.
+  Future<void> _drain() async {
+    if (_draining) return;
+    _draining = true;
+    try {
+      while (_queue.isNotEmpty) {
+        await _reachServer();
+        _apply(_queue.removeAt(0));
+      }
+    } finally {
+      _draining = false;
+    }
+  }
+
+  void _apply(_Batch b) {
+    final now = _now();
+    final report = {...b.report, 'createdAt': now};
+    final check = b.check == null ? null : {...b.check!, 'at': now};
+    _pendingReports.remove(b.reportId);
+    if (b.checkId != null) _pendingChecks.remove(b.checkId);
+    // `allow create` בלבד: דיווח שכבר קיים הוא עדכון, והוא נדחה.
+    final ok =
+        _canUseApp &&
+        !_reports.containsKey(b.reportId) &&
+        _validReport(report, now) &&
+        (check == null || _validCheck(check, now, reportAfter: report));
+    if (ok) {
+      _reports[b.reportId] = report;
+      if (check != null) _checks[b.checkId!] = check;
+    }
+    _rev.value++;
+    if (ok) {
+      b.done.complete();
+    } else {
+      b.done.completeError(const DataFailure('permission-denied'));
+    }
+  }
+
+  Profile? get _me {
+    final uid = _uid.value;
+    return uid == null ? null : _profiles[uid]?.value;
+  }
+
+  bool get _canUseApp => _me?.active == true;
+
+  static bool _hasOnly(Map<String, Object?> d, Set<String> keys) =>
+      keys.containsAll(d.keys);
+
+  static bool _validShift(Object? s) =>
+      s is String && RegExp(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$').hasMatch(s);
+
+  static bool _fresh(Object? t, DateTime now) =>
+      t is DateTime && t.isBefore(now.add(const Duration(minutes: 5)));
+
+  /// `validReport` ב-`firestore.rules`.
+  bool _validReport(Map<String, Object?> r, DateTime now) {
+    final note = r['note'];
+    final photos = r['photos'];
+    final alarm = r['alarm'];
+    final mode = r['alarmMode'];
+    if (!_hasOnly(r, const {
+          'type',
+          'guardUid',
+          'guardName',
+          'note',
+          'alarm',
+          'alarmMode',
+          'photos',
+          'shift',
+          'clientTime',
+          'createdAt',
+        }) ||
+        !_validShift(r['shift']) ||
+        r['guardUid'] != _uid.value ||
+        r['guardName'] != _me?.name ||
+        !_fresh(r['clientTime'], now) ||
+        note is! String ||
+        note.length > 2000 ||
+        photos is! List ||
+        photos.length > 20) {
+      return false;
+    }
+    return switch (r['type']) {
+      'close' =>
+        photos.isNotEmpty &&
+            alarm is bool &&
+            (alarm
+                ? const ['full', 'house2', 'house1'].contains(mode)
+                : mode == null),
+      'open' => photos.isNotEmpty && alarm is bool && mode == null,
+      'patrol' => photos.isEmpty && alarm == null && mode == null,
+      'incident' || 'problem' =>
+        RegExp(r'\S').hasMatch(note) && alarm == null && mode == null,
+      _ => false,
+    };
+  }
+
+  /// `validCheck` ב-`firestore.rules`. [reportAfter] הוא הדיווח מאותו batch.
+  bool _validCheck(
+    Map<String, Object?> c,
+    DateTime now, {
+    Map<String, Object?>? reportAfter,
+  }) {
+    final itemId = c['itemId'];
+    final title = c['title'];
+    final reportId = c['reportId'];
+    return _hasOnly(c, const {
+          'shift',
+          'itemId',
+          'title',
+          'guardUid',
+          'guardName',
+          'clientTime',
+          'at',
+          'reportId',
+        }) &&
+        _validShift(c['shift']) &&
+        itemId is String &&
+        itemId.length <= 60 &&
+        title is String &&
+        title.length <= 200 &&
+        c['guardUid'] == _uid.value &&
+        c['guardName'] == _me?.name &&
+        _fresh(c['clientTime'], now) &&
+        (reportId == null ||
+            (reportAfter ?? _reports[reportId])?['guardUid'] == _uid.value);
+  }
+
+  @override
+  Stream<ChecklistTemplate> watchTemplate() => _template.watch();
+
+  @override
+  Stream<List<Check>> watchChecks(String shift) => _rev.watch().map((_) {
+    final list = [
+      for (final e in {..._checks, ..._pendingChecks}.entries)
+        if (e.value['shift'] == shift) Check.fromDoc(e.key, e.value),
+    ];
+    list.sort((a, b) => a.time.compareTo(b.time));
+    return list;
+  });
+}
+
+/// כתיבה של דיווח וסימון שממתינה לשרת.
+class _Batch {
+  _Batch({
+    required this.reportId,
+    required this.report,
+    required this.checkId,
+    required this.check,
+  });
+
+  final String reportId;
+  final Map<String, Object?> report;
+  final String? checkId;
+  final Map<String, Object?>? check;
+  final done = Completer<void>();
 }

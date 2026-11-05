@@ -239,11 +239,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    await _tap(tester, find.byKey(const Key('logout-cancel')));
+    await _tap(tester, find.byKey(const Key('confirm-cancel')));
     expect(find.text('דיווח חדש'), findsOneWidget);
 
     await _tap(tester, find.byKey(const Key('sign-out')));
-    await _tap(tester, find.byKey(const Key('logout-confirm')));
+    await _tap(tester, find.byKey(const Key('confirm-ok')));
     expect(find.text('דיווח חדש'), findsNothing);
 
     // הדיווח נמחק מהטלפון, ולא יישלח גם כשהקליטה חוזרת.
@@ -255,7 +255,7 @@ void main() {
   testWidgets('signing out with an empty queue does not ask', (tester) async {
     await _open(tester);
     await _tap(tester, find.byKey(const Key('sign-out')));
-    expect(find.byKey(const Key('logout-confirm')), findsNothing);
+    expect(find.byKey(const Key('confirm-ok')), findsNothing);
     expect(find.text('דיווח חדש'), findsNothing);
   });
 

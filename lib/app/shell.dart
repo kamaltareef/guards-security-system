@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/brand_mark.dart';
+import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
 import '../data/profile.dart';
@@ -205,31 +206,15 @@ class _Header extends ConsumerWidget {
   Future<void> _logout(BuildContext context, WidgetRef ref, int waiting) async {
     if (waiting > 0) {
       final what = waiting == 1 ? 'דיווח אחד' : '$waiting דיווחים';
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: AlertDialog(
-            content: Text(
-              'יש $what עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
-              'לצאת בכל זאת?',
-            ),
-            actions: [
-              TextButton(
-                key: const Key('logout-cancel'),
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('ביטול'),
-              ),
-              TextButton(
-                key: const Key('logout-confirm'),
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('יציאה'),
-              ),
-            ],
-          ),
-        ),
+      final ok = await showConfirmDialog(
+        context,
+        text:
+            'יש $what עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
+            'לצאת בכל זאת?',
+        confirm: 'יציאה',
+        danger: true,
       );
-      if (ok != true) return;
+      if (!ok) return;
     }
     await ref.read(signOutProvider)();
   }

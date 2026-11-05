@@ -112,6 +112,15 @@ class MockBackend
   /// שעת השרת, לכלל של `clientTime` (עד 5 דקות קדימה).
   final DateTime Function() _now;
 
+  final _reachable = _Live<bool>(true);
+
+  /// כמו Wi-Fi בלי אינטרנט: לטלפון יש רשת, אבל השרת לא עונה, והכתיבות ממתינות
+  /// בלי סוף. לבדיקות של המגבלה של דקה ושל הניסיון החוזר.
+  bool get serverReachable => _reachable.value;
+  set serverReachable(bool v) {
+    if (v != _reachable.value) _reachable.value = v;
+  }
+
   final _uid = _Live<String?>(null);
   final _accounts = <String, ({String password, String uid})>{};
   final _profiles = <String, _Live<Profile?>>{};
@@ -242,9 +251,9 @@ class MockBackend
 
   @override
   Future<bool> reportExistsOnServer(String id) async {
-    if (!network.online) throw const DataFailure('unavailable');
+    if (!_up) throw const DataFailure('unavailable');
     await Future<void>.delayed(latency);
-    if (!network.online) throw const DataFailure('unavailable');
+    if (!_up) throw const DataFailure('unavailable');
     if (!_canUseApp) throw const DataFailure('permission-denied');
     return _reports.containsKey(id);
   }
@@ -273,14 +282,20 @@ class MockBackend
     return batch.done.future;
   }
 
-  /// מחכה שתהיה רשת, ואז עוד [latency]. אם הרשת נפלה בינתיים, מחכה שוב.
+  /// השרת זמין: יש רשת, ו-[serverReachable].
+  bool get _up => network.online && _reachable.value;
+
+  /// מחכה שהשרת יהיה זמין, ואז עוד [latency]. אם נפל בינתיים, מחכה שוב.
   Future<void> _reachServer() async {
     while (true) {
-      if (!network.online) {
-        await network.onlineChanges().firstWhere((on) => on);
+      if (!_up) {
+        await Future.any([
+          network.onlineChanges().firstWhere((_) => _up),
+          _reachable.watch().firstWhere((_) => _up),
+        ]);
       }
       await Future<void>.delayed(latency);
-      if (network.online) return;
+      if (_up) return;
     }
   }
 

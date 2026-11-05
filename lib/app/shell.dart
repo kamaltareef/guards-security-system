@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +10,10 @@ import '../core/widgets/brand_mark.dart';
 import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
 import '../data/profile.dart';
+import '../data/providers.dart';
 import '../features/auth/session.dart';
 import '../features/map/map_page.dart';
+import '../features/reports/report_data.dart';
 import '../features/reports/report_view.dart';
 
 class _Tab {
@@ -36,18 +40,48 @@ List<_Tab> _tabsFor(Profile profile) => [
 
 /// כל המסכים נשארים בנויים (`IndexedStack`), כדי שהמצב שלהם יישמר במעבר בין
 /// לשוניות.
-class Shell extends StatefulWidget {
+class Shell extends ConsumerStatefulWidget {
   const Shell({super.key, required this.profile});
 
   final Profile profile;
 
   @override
-  State<Shell> createState() => _ShellState();
+  ConsumerState<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends ConsumerState<Shell> {
   int _tab = 0;
   late final List<_Tab> _tabs = _tabsFor(widget.profile);
+
+  // שליחת דיווחים שממתינים בטלפון: בפתיחה, כשחוזרת קליטה, כשחוזרים
+  // לאפליקציה, וכל דקה.
+  StreamSubscription<bool>? _online;
+  AppLifecycleListener? _lifecycle;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    final outbox = ref.read(outboxProvider);
+    void flush() => outbox.flush(widget.profile);
+    // בפתיחה: אחרי שהתור נטען מהטלפון.
+    outbox.ready.then((_) {
+      if (mounted) flush();
+    });
+    _online = ref.read(networkProvider).onlineChanges().skip(1).listen((on) {
+      if (on) flush();
+    });
+    _lifecycle = AppLifecycleListener(onResume: flush);
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => flush());
+  }
+
+  @override
+  void dispose() {
+    _online?.cancel();
+    _lifecycle?.dispose();
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +129,10 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
+    final online = ref.watch(onlineProvider).value ?? true;
+    final waiting = (ref.watch(outboxEntriesProvider).value ?? const [])
+        .where((e) => e.guardUid == profile.uid)
+        .length;
     return Container(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -128,7 +166,9 @@ class _Header extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${profile.name}, ${profile.role.label}',
+                        '${profile.name}, ${profile.role.label}'
+                        '${online ? '' : ' · אין קליטה'}',
+                        key: const Key('header-user'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13, color: t.muted),
@@ -152,12 +192,46 @@ class _Header extends ConsumerWidget {
           ),
           GhostButton(
             key: const Key('sign-out'),
-            onPressed: () => ref.read(signOutProvider)(),
+            onPressed: () => _logout(context, ref, waiting),
             child: const Text('יציאה'),
           ),
         ],
       ),
     );
+  }
+
+  /// `logout`: אם יש דיווחים עם תמונות בתור, היציאה תמחק אותם, ושואלים קודם.
+  /// במקור `window.confirm`.
+  Future<void> _logout(BuildContext context, WidgetRef ref, int waiting) async {
+    if (waiting > 0) {
+      final what = waiting == 1 ? 'דיווח אחד' : '$waiting דיווחים';
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            content: Text(
+              'יש $what עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
+              'לצאת בכל זאת?',
+            ),
+            actions: [
+              TextButton(
+                key: const Key('logout-cancel'),
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('ביטול'),
+              ),
+              TextButton(
+                key: const Key('logout-confirm'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('יציאה'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (ok != true) return;
+    }
+    await ref.read(signOutProvider)();
   }
 }
 

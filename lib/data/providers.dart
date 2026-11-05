@@ -15,6 +15,11 @@ final networkProvider = Provider<NetworkStatus>((ref) {
   return network;
 });
 
+/// `useOnline()`.
+final onlineProvider = StreamProvider<bool>(
+  (ref) => ref.watch(networkProvider).onlineChanges(),
+);
+
 final mockBackendProvider = Provider<MockBackend>(
   (ref) => MockBackend(network: ref.watch(networkProvider)),
 );

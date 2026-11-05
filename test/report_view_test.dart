@@ -186,7 +186,77 @@ void main() {
       find.text('אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור'),
       findsOneWidget,
     );
+    expect(find.textContaining('· אין קליטה'), findsOneWidget);
     expect(app.backend.reportsOnServer, isEmpty);
+
+    // כשהקליטה חוזרת, המעטפת שולחת את התור לבד.
+    app.network.online = true;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('· אין קליטה'), findsNothing);
+    expect(app.backend.reportsOnServer, hasLength(1));
+    expect(app.backend.photosOnServer, hasLength(1));
+  });
+
+  testWidgets('the queue is retried every minute', (tester) async {
+    final app = await _open(tester);
+    await _type(tester, 'open');
+    await _addFromGallery(tester);
+    // יש רשת אבל השרת לא עונה: הכתיבה נתקעת, ואחרי דקה מוותרים.
+    app.backend.serverReachable = false;
+    await tester.tap(find.byKey(const Key('report-send')));
+    await tester.pump();
+    expect(find.text('שולח…'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור'),
+      findsOneWidget,
+    );
+
+    // השרת חוזר, ובלי שום אירוע של רשת, הניסיון של כל דקה שולח.
+    app.backend.serverReachable = true;
+    await tester.pumpAndSettle();
+    expect(app.backend.reportsOnServer, isEmpty);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(app.backend.reportsOnServer, hasLength(1));
+  });
+
+  testWidgets('signing out with queued reports asks first, then clears', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    app.network.online = false;
+    await _type(tester, 'open');
+    await _addFromGallery(tester);
+    await _send(tester);
+
+    await _tap(tester, find.byKey(const Key('sign-out')));
+    expect(
+      find.text(
+        'יש דיווח אחד עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
+        'לצאת בכל זאת?',
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, find.byKey(const Key('logout-cancel')));
+    expect(find.text('דיווח חדש'), findsOneWidget);
+
+    await _tap(tester, find.byKey(const Key('sign-out')));
+    await _tap(tester, find.byKey(const Key('logout-confirm')));
+    expect(find.text('דיווח חדש'), findsNothing);
+
+    // הדיווח נמחק מהטלפון, ולא יישלח גם כשהקליטה חוזרת.
+    app.network.online = true;
+    await tester.pumpAndSettle();
+    expect(app.backend.reportsOnServer, isEmpty);
+  });
+
+  testWidgets('signing out with an empty queue does not ask', (tester) async {
+    await _open(tester);
+    await _tap(tester, find.byKey(const Key('sign-out')));
+    expect(find.byKey(const Key('logout-confirm')), findsNothing);
+    expect(find.text('דיווח חדש'), findsNothing);
   });
 
   testWidgets('offline without photos: queued by the cache, sent later', (

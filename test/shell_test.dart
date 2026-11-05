@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/core/theme/tokens.dart';
-import 'package:guards_security_system/main.dart';
+
+import 'app_harness.dart';
+
+const officer = '000000018';
 
 void main() {
-  Future<void> pumpApp(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(375, 812);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    addTearDown(() => themeMode.value = ThemeMode.system);
-    await tester.pumpWidget(const GuardsApp());
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-
   testWidgets('שש לשוניות, בלי גלישה ברוחב טלפון', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, idNumber: officer);
     for (final label in const [
       'מפה',
       'דיווח',
@@ -33,7 +26,7 @@ void main() {
   });
 
   testWidgets('מעבר לשונית שומר את מצב המפה', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, idNumber: officer);
     await tester.tap(find.byKey(const Key('area-chip-b1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('all-chip')));
@@ -50,7 +43,7 @@ void main() {
   });
 
   testWidgets('כפתור המצב מחליף בין בהיר לכהה', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, idNumber: officer);
     final toggle = find.byKey(const Key('theme-toggle'));
     Color background() =>
         Theme.of(tester.element(toggle)).extension<AppTokens>()!.bg;

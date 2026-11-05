@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/brand_mark.dart';
 import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
-import '../features/map/map_view.dart';
-import '../features/map/mock_map_data.dart';
+import '../data/profile.dart';
+import '../features/auth/session.dart';
+import '../features/map/map_page.dart';
 import '../features/reports/report_sample.dart';
 
 class _Tab {
@@ -20,19 +22,24 @@ class _Tab {
 
 const _soon = _NotBuiltYet();
 
-/// כל המסכים נשארים בנויים (`IndexedStack`), כדי שהמצב שלהם יישמר במעבר בין
-/// לשוניות. בינתיים עם משתמש מדומה ובלי כניסה.
-final _tabs = <_Tab>[
-  _Tab('מפה', ShellIcons.map, MapView(data: mockMapData)),
+/// הלשוניות לפי הסדר. "שכבות" ו"שומרים" רק לקב"ט.
+List<_Tab> _tabsFor(Profile profile) => [
+  const _Tab('מפה', ShellIcons.map, MapPage()),
   _Tab('דיווח', ShellIcons.report, ReportSample()),
-  _Tab('יומן משמרת', ShellIcons.log, _soon),
-  _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),
-  _Tab('שכבות', ShellIcons.records, _soon),
-  _Tab('שומרים', ShellIcons.users, _soon),
+  const _Tab('יומן משמרת', ShellIcons.log, _soon),
+  const _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),
+  if (profile.isOfficer) ...const [
+    _Tab('שכבות', ShellIcons.records, _soon),
+    _Tab('שומרים', ShellIcons.users, _soon),
+  ],
 ];
 
+/// כל המסכים נשארים בנויים (`IndexedStack`), כדי שהמצב שלהם יישמר במעבר בין
+/// לשוניות.
 class Shell extends StatefulWidget {
-  const Shell({super.key});
+  const Shell({super.key, required this.profile});
+
+  final Profile profile;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -40,6 +47,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _tab = 0;
+  late final List<_Tab> _tabs = _tabsFor(widget.profile);
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +64,7 @@ class _ShellState extends State<Shell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(dark: dark),
+                _Header(dark: dark, profile: widget.profile),
                 Expanded(
                   child: IndexedStack(
                     index: _tab,
@@ -65,6 +73,7 @@ class _ShellState extends State<Shell> {
                   ),
                 ),
                 _TabBar(
+                  tabs: _tabs,
                   selected: _tab,
                   onSelect: (i) => setState(() => _tab = i),
                 ),
@@ -77,13 +86,14 @@ class _ShellState extends State<Shell> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.dark});
+class _Header extends ConsumerWidget {
+  const _Header({required this.dark, required this.profile});
 
   final bool dark;
+  final Profile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -118,7 +128,7 @@ class _Header extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'קב"ט לדוגמה, קב"ט',
+                        '${profile.name}, ${profile.role.label}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13, color: t.muted),
@@ -140,7 +150,11 @@ class _Header extends StatelessWidget {
               color: t.ink,
             ),
           ),
-          GhostButton(onPressed: () {}, child: const Text('יציאה')),
+          GhostButton(
+            key: const Key('sign-out'),
+            onPressed: () => ref.read(signOutProvider)(),
+            child: const Text('יציאה'),
+          ),
         ],
       ),
     );
@@ -148,8 +162,13 @@ class _Header extends StatelessWidget {
 }
 
 class _TabBar extends StatelessWidget {
-  const _TabBar({required this.selected, required this.onSelect});
+  const _TabBar({
+    required this.tabs,
+    required this.selected,
+    required this.onSelect,
+  });
 
+  final List<_Tab> tabs;
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -164,10 +183,11 @@ class _TabBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (var i = 0; i < _tabs.length; i++)
+          for (var i = 0; i < tabs.length; i++)
             Expanded(
               child: _TabButton(
-                tab: _tabs[i],
+                tab: tabs[i],
+                crowded: tabs.length == 6,
                 selected: i == selected,
                 onTap: () => onSelect(i),
               ),
@@ -181,11 +201,15 @@ class _TabBar extends StatelessWidget {
 class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.tab,
+    required this.crowded,
     required this.selected,
     required this.onTap,
   });
 
   final _Tab tab;
+
+  /// שש לשוניות: גופן 11.5 בלי שבירת שורה, ופחות ריווח.
+  final bool crowded;
   final bool selected;
   final VoidCallback onTap;
 
@@ -204,7 +228,12 @@ class _TabButton extends StatelessWidget {
           alignment: Alignment.topCenter,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(2, 10, 2, 12),
+              padding: EdgeInsets.fromLTRB(
+                crowded ? 2 : 4,
+                10,
+                crowded ? 2 : 4,
+                12,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -216,7 +245,7 @@ class _TabButton extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: TextStyle(
-                      fontSize: 11.5, // 13 כשיש פחות משש לשוניות
+                      fontSize: crowded ? 11.5 : 13,
                       color: color,
                       fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
                     ),

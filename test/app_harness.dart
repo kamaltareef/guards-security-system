@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guards_security_system/core/ids.dart';
+import 'package:guards_security_system/core/theme/app_theme.dart';
+import 'package:guards_security_system/data/mock/mock_backend.dart';
+import 'package:guards_security_system/data/providers.dart';
+import 'package:guards_security_system/main.dart';
+
+/// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
+Future<MockBackend> pumpApp(WidgetTester tester, {String? idNumber}) async {
+  tester.view.physicalSize = const Size(375, 812);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  addTearDown(() => themeMode.value = ThemeMode.system);
+  final backend = MockBackend(latency: Duration.zero);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [mockBackendProvider.overrideWithValue(backend)],
+      child: const GuardsApp(),
+    ),
+  );
+  await tester.pump();
+  if (idNumber != null) {
+    // ההשהיה של השרת המדומה היא טיימר, והוא מתקדם רק עם pump.
+    final signIn = backend.signIn(idToEmail(idNumber), idToPassword(idNumber));
+    await tester.pump(const Duration(milliseconds: 1));
+    await signIn;
+    await tester.pump();
+  }
+  await tester.pump(const Duration(milliseconds: 100));
+  return backend;
+}

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/shell.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/tokens.dart';
+import 'core/widgets/brand_mark.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/session.dart';
 
 void main() {
-  runApp(const GuardsApp());
+  runApp(const ProviderScope(child: GuardsApp()));
 }
 
 class GuardsApp extends StatelessWidget {
@@ -22,8 +27,39 @@ class GuardsApp extends StatelessWidget {
         themeMode: mode,
         builder: (context, child) =>
             Directionality(textDirection: TextDirection.rtl, child: child!),
-        home: const Shell(),
+        home: const _Root(),
       ),
+    );
+  }
+}
+
+/// `App.tsx`: טעינה, כניסה, או המעטפת.
+class _Root extends ConsumerWidget {
+  const _Root();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return switch (ref.watch(sessionProvider).value) {
+      null => const _Splash(),
+      SignedOut() => const LoginScreen(),
+      // מפתח לפי משתמש: כניסה מחדש בונה מעטפת חדשה, כמו טעינת הדף ב-Web.
+      SessionReady(:final profile) => Shell(
+        key: ValueKey(profile.uid),
+        profile: profile,
+      ),
+    };
+  }
+}
+
+/// `.brand-mark` של 56×56 במרכז.
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.tokens.bg,
+      body: const Center(child: BrandMark.large()),
     );
   }
 }

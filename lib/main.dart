@@ -5,6 +5,7 @@ import 'app/shell.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
 import 'core/widgets/brand_mark.dart';
+import 'core/widgets/toast.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/session.dart';
 
@@ -25,8 +26,10 @@ class GuardsApp extends StatelessWidget {
         theme: lightTheme,
         darkTheme: darkTheme,
         themeMode: mode,
-        builder: (context, child) =>
-            Directionality(textDirection: TextDirection.rtl, child: child!),
+        builder: (context, child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: Toaster(child: child!),
+        ),
         home: const _Root(),
       ),
     );

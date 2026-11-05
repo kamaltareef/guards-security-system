@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/ids.dart';
 import 'package:guards_security_system/core/theme/app_theme.dart';
@@ -11,7 +12,12 @@ import 'package:guards_security_system/features/reports/report_data.dart';
 import 'package:guards_security_system/main.dart';
 
 /// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
-Future<MockBackend> pumpApp(WidgetTester tester, {String? idNumber}) async {
+/// הרשת היא [MockNetwork] (`backend.network`), והתור בזיכרון.
+Future<MockBackend> pumpApp(
+  WidgetTester tester, {
+  String? idNumber,
+  List<Override> overrides = const [],
+}) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -24,6 +30,7 @@ Future<MockBackend> pumpApp(WidgetTester tester, {String? idNumber}) async {
         networkProvider.overrideWithValue(network),
         mockBackendProvider.overrideWithValue(backend),
         outboxStoreProvider.overrideWithValue(MemoryOutboxStore()),
+        ...overrides,
       ],
       child: const GuardsApp(),
     ),

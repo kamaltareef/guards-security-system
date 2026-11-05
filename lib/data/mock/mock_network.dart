@@ -22,6 +22,9 @@ class MockNetwork implements NetworkStatus {
   Stream<bool> onlineChanges() => Stream.multi((c) {
     c.add(_online);
     final sub = _changes.stream.listen(c.add);
-    c.onCancel = sub.cancel;
+    // בלי להחזיר את ה-Future של cancel: firstWhere מחכה לו, והוא מגיע מה-root zone.
+    c.onCancel = () {
+      sub.cancel();
+    };
   });
 }

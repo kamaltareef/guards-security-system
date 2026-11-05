@@ -42,7 +42,10 @@ class Outbox {
   Stream<List<OutboxEntry>> watch() => Stream.multi((c) {
     c.add(_entries);
     final sub = _changes.stream.listen(c.add);
-    c.onCancel = sub.cancel;
+    // בלי להחזיר את ה-Future של cancel: firstWhere מחכה לו, והוא מגיע מה-root zone.
+    c.onCancel = () {
+      sub.cancel();
+    };
   });
 
   Future<void> _refresh() async {

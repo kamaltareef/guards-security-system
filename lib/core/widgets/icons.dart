@@ -71,4 +71,8 @@ abstract final class ShellIcons {
       '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
   static const camera =
       '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+
+  /// הבחירה מהגלריה. לא במקור: שם הדפדפן מציג חלון בחירה משלו.
+  static const gallery =
+      '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>';
 }

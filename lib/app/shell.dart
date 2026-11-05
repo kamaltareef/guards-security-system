@@ -10,7 +10,7 @@ import '../core/widgets/icons.dart';
 import '../data/profile.dart';
 import '../features/auth/session.dart';
 import '../features/map/map_page.dart';
-import '../features/reports/report_sample.dart';
+import '../features/reports/report_view.dart';
 
 class _Tab {
   const _Tab(this.label, this.icon, this.body);
@@ -25,7 +25,7 @@ const _soon = _NotBuiltYet();
 /// הלשוניות לפי הסדר. "שכבות" ו"שומרים" רק לקב"ט.
 List<_Tab> _tabsFor(Profile profile) => [
   const _Tab('מפה', ShellIcons.map, MapPage()),
-  _Tab('דיווח', ShellIcons.report, ReportSample()),
+  _Tab('דיווח', ShellIcons.report, ReportView(profile: profile)),
   const _Tab('יומן משמרת', ShellIcons.log, _soon),
   const _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),
   if (profile.isOfficer) ...const [

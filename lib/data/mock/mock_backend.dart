@@ -71,7 +71,10 @@ class _Live<T> {
   Stream<T> watch() => Stream.multi((c) {
     c.add(_value);
     final sub = _changes.stream.listen(c.add);
-    c.onCancel = sub.cancel;
+    // בלי להחזיר את ה-Future של cancel: firstWhere מחכה לו, והוא מגיע מה-root zone.
+    c.onCancel = () {
+      sub.cancel();
+    };
   });
 }
 

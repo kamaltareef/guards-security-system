@@ -33,9 +33,16 @@ class MapView extends StatefulWidget {
 class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   final _controller = MapController();
   bool _ready = false;
+
+  /// הגבולות: ההתנגדות מתחילה [_edge] פיקסלים לפני קצה התמונה, והמצלמה לא
+  /// עוברת את הקצה עצמו. כך לא רואים את רקע המפה מסביב לתמונה (בקשת המשתמש;
+  /// במקור `maxBounds` של התמונה ועוד 200, ו-`minZoom` מתחת להתאמה לכל התמונה).
   late final _bounds = ViscousBounds(
-    imageBounds(_site.width, _site.height, 200),
+    imageBounds(_site.width, _site.height, -_edge),
+    limit: imageBounds(_site.width, _site.height),
   );
+  static const _edge = 150;
+  Size? _size;
 
   /// אנימציה של 0.25 שנייה, כמו הזום וההזזה של Leaflet.
   late final _anim = AnimationController(
@@ -53,8 +60,12 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   Set<String> _hiddenSubs = {};
   String? _pointId;
 
-  double _minZoom = -8;
-  late MapOptions _options = _buildOptions();
+  /// הזום הכי רחוק: הגבולות מכסים את כל המפה. תלוי בגודל המפה במסך.
+  double get _minZoom =>
+      _ready ? snapZoomUp(_bounds.coverZoomOf(_controller.camera)) : -8;
+
+  /// אותו מופע בין בניות: MapOptions חדש נחשב שינוי אפשרויות.
+  late final MapOptions _options = _buildOptions();
 
   MapData get _data => widget.data;
   SiteMap get _site => _data.site;
@@ -101,8 +112,9 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
     initialZoom: 0,
     initialCameraFit: _fitFor(null),
     cameraConstraint: _bounds,
-    // `bounceAtZoomLimits`: בצביטה אפשר לעבור את `minZoom`, ובשחרור המפה חוזרת.
-    minZoom: _minZoom - 1,
+    // הגבול האמיתי ב-`_bounds`. בצביטה אפשר לעבור את `_minZoom` עד קצה
+    // התמונה (`bounceAtZoomLimits`), ובשחרור המפה חוזרת.
+    minZoom: -8,
     maxZoom: _maxZoom,
     interactionOptions: const InteractionOptions(
       flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
@@ -187,35 +199,39 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   /// `fitTo`: מערך עם padding של 24, כל האתר (או שטח בלי פוליגון) אל `focus` עם 6.
   SnappedFit _fitFor(Area? area) {
     final poly = area?.poly;
-    if (poly != null) return SnappedFit(boundsOf(poly, _site.height), 24);
+    if (poly != null) {
+      return SnappedFit(boundsOf(poly, _site.height), 24, minZoom: _minZoom);
+    }
     final f = _site.focus;
     return SnappedFit(
       boundsOf([XY(f.x1, f.y1), XY(f.x2, f.y2)], _site.height),
       6,
+      minZoom: _minZoom,
     );
   }
 
   void _onMapReady() {
     _ready = true;
-    _updateMinZoom();
+    // ההתאמה הראשונה נעשתה בלי `_minZoom`, כי עוד לא היה גודל.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
   }
 
   void _fit() {
     if (!_ready) return;
     _stopAnim();
     _controller.fitCamera(_fitFor(_area));
-    _updateMinZoom();
+    _syncButtons(_controller.camera.zoom);
   }
 
-  void _updateMinZoom() {
-    final minZoom = minZoomFor(_controller.camera, _site.width, _site.height);
-    if (minZoom != _minZoom) {
-      setState(() {
-        _minZoom = minZoom;
-        _options = _buildOptions();
-      });
-    }
-    _syncButtons(_controller.camera.zoom);
+  /// המפה גדלה או קטנה (למשל עוד שורת תתי-שכבה): הזום הכי רחוק משתנה.
+  void _onResize(Size size) {
+    if (size == _size) return;
+    _size = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_ready) return;
+      _settle();
+      _syncButtons(_controller.camera.zoom);
+    });
   }
 
   /// `zoomIn` / `zoomOut`: צעד של 1, דרך `_limitZoom`, באנימציה סביב המרכז.
@@ -337,8 +353,9 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
         // סעיף 5.5: המפה נוצרת רק כשיש למיכל גודל. בטלפון הפריים הראשון בלי גודל.
         Expanded(
           child: LayoutBuilder(
-            builder: (context, box) =>
-                box.biggest.isEmpty ? const SizedBox.shrink() : _map(context),
+            builder: (context, box) => box.biggest.isEmpty
+                ? const SizedBox.shrink()
+                : _map(context, box.biggest),
           ),
         ),
       ],
@@ -546,7 +563,8 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
 
   static int? _nonZero(int n) => n == 0 ? null : n;
 
-  Widget _map(BuildContext context) {
+  Widget _map(BuildContext context, Size size) {
+    _onResize(size);
     final area = _area;
     final poly = area?.poly;
     final polygons = <Polygon>[];

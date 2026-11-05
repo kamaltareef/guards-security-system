@@ -202,25 +202,54 @@ void main() {
     expect(pinCount(), 9);
   });
 
-  testWidgets('גרירה מעבר לקצה: המפה חוזרת לגבולות והזום מתעגל לרבע', (
+  // בקשת המשתמש: לא רואים את רקע המפה מסביב לתמונה, בשום מצב.
+  void expectInsideImage(MapCamera camera) {
+    final site = mockMapData.site;
+    final image = imageBounds(site.width, site.height);
+    final view = camera.visibleBounds;
+    const eps = 1e-6;
+    expect(view.west, greaterThanOrEqualTo(image.west - eps));
+    expect(view.east, lessThanOrEqualTo(image.east + eps));
+    expect(view.south, greaterThanOrEqualTo(image.south - eps));
+    expect(view.north, lessThanOrEqualTo(image.north + eps));
+  }
+
+  MapCamera cameraOf(WidgetTester tester) =>
+      MapCamera.of(tester.element(find.byType(PolygonLayer)));
+
+  testWidgets('גרירה מעבר לקצה: לא רואים מה שמחוץ לתמונה, והמפה חוזרת', (
     tester,
   ) async {
     await pumpMap(tester);
     final map = find.byType(FlutterMap);
-    MapCamera camera() =>
-        MapCamera.of(tester.element(find.byType(PolygonLayer)));
-    await tester.timedDrag(
-      map,
-      const Offset(-1500, 0),
-      const Duration(seconds: 2),
-    );
+    final gesture = await tester.startGesture(tester.getCenter(map));
+    for (var i = 0; i < 40; i++) {
+      await gesture.moveBy(const Offset(-60, 40));
+      await tester.pump(const Duration(milliseconds: 16));
+      expectInsideImage(cameraOf(tester));
+    }
+    final stretched = cameraOf(tester).center;
+    await gesture.up();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    final site = mockMapData.site;
-    final inside = MaxBounds(imageBounds(site.width, site.height, 200))
-        .constrain(camera());
-    expect(identical(inside, camera()), isTrue);
-    expect(camera().zoom % 0.25, 0);
+    expectInsideImage(cameraOf(tester));
+    expect(cameraOf(tester).center, isNot(stretched)); // חזרה מההתנגדות
+    expect(cameraOf(tester).zoom % 0.25, 0);
+  });
+
+  testWidgets('הקטנה עד הסוף: התמונה עדיין מכסה את כל המפה', (tester) async {
+    await pumpMap(tester);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      await tester.tap(find.bySemanticsLabel('הקטנה'));
+      await tester.pumpAndSettle();
+    }
+    expectInsideImage(cameraOf(tester));
+    // בגבול הכפתור כבוי: לחיצה נוספת לא משנה כלום.
+    final zoom = cameraOf(tester).zoom;
+    await tester.tap(find.bySemanticsLabel('הקטנה'));
+    await tester.pumpAndSettle();
+    expect(cameraOf(tester).zoom, zoom);
   });
 
   test('ארון וגלגלון הם קבוצה אחת עם שני סימונים', () {

@@ -39,6 +39,9 @@ bool insidePolygon(XY p, List<XY> poly) {
 /// עיגול כלפי מטה לכפולה של `zoomSnap: 0.25`, כמו ב-`fitBounds` של Leaflet.
 double snapZoom(double zoom) => (zoom / 0.25).floorToDouble() * 0.25;
 
+/// עיגול כלפי מעלה לכפולה של 0.25.
+double snapZoomUp(double zoom) => (zoom / 0.25).ceilToDouble() * 0.25;
+
 /// `_limitZoom` של Leaflet: עיגול לרבע הקרוב, ואז חיתוך לטווח.
 double limitZoom(double zoom, double min, double max) =>
     ((zoom / 0.25).roundToDouble() * 0.25).clamp(min, max);

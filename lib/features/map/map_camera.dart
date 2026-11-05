@@ -66,29 +66,59 @@ enum BoundsMode {
 /// `maxBounds` עם `maxBoundsViscosity`. ב-Leaflet ההתנגדות מחושבת על כל
 /// הגרירה מתחילתה, ו-flutter_map מזיז את המצלמה בצעדים קטנים מהמיקום המוגבל.
 /// לכן שומרים את המרכז "בלי מגבלה" ומוסיפים לו כל צעד.
+///
+/// עם [limit] (גבול רחב יותר, למשל קצה התמונה) המצלמה לא עוברת אותו בשום מצב,
+/// גם לא בהתנגדות, בצביטה ובאנימציה שחוזרת פנימה: הזום לא יורד מתחת לזום שבו
+/// [limit] מכסה את כל המסך, והמרכז נשאר כך שהמסך כולו בתוכו.
 class ViscousBounds extends CameraConstraint {
-  ViscousBounds(LatLngBounds bounds) : _hard = MaxBounds(bounds);
+  ViscousBounds(LatLngBounds bounds, {LatLngBounds? limit})
+    : _hard = MaxBounds(bounds),
+      _limit = limit == null ? null : MaxBounds(limit);
 
   static const viscosity = 0.8;
 
   final MaxBounds _hard;
+  final MaxBounds? _limit;
   final _state = _ViscousState();
 
   BoundsMode get mode => _state.mode;
   set mode(BoundsMode mode) => _state.mode = mode;
 
   /// המצלמה עם המרכז בתוך הגבולות, כמו `_panInsideMaxBounds`.
-  MapCamera inside(MapCamera camera) => _hard.constrain(camera);
+  MapCamera inside(MapCamera camera) => _hard.constrain(_inLimit(camera));
+
+  /// הזום שבו הגבולות מכסים את כל המסך. מתחת לו רואים מה שמסביב להם.
+  double coverZoomOf(MapCamera camera) {
+    final (w, h) = _sizeAtZoom0(camera, _hard.bounds);
+    return coverZoom(camera.size, w, h);
+  }
+
+  MapCamera _inLimit(MapCamera camera) {
+    final limit = _limit;
+    if (limit == null || camera.size.isEmpty) return camera;
+    final (w, h) = _sizeAtZoom0(camera, limit.bounds);
+    final min = coverZoom(camera.size, w, h);
+    final zoomed = camera.zoom < min ? camera.withPosition(zoom: min) : camera;
+    return limit.constrain(zoomed);
+  }
+
+  static (double, double) _sizeAtZoom0(MapCamera camera, LatLngBounds b) {
+    final size =
+        camera.projectAtZoom(b.southEast, 0) -
+        camera.projectAtZoom(b.northWest, 0);
+    return (size.dx.abs(), size.dy.abs());
+  }
 
   @override
   MapCamera constrain(MapCamera camera) {
+    camera = _inLimit(camera);
     final s = _state;
     switch (s.mode) {
       case BoundsMode.free:
         s.raw = s.last = camera.center;
         return camera;
       case BoundsMode.hard:
-        final out = _hard.constrain(camera);
+        final out = _inLimit(_hard.constrain(camera));
         s.raw = s.last = out.center;
         return out;
       case BoundsMode.viscous:
@@ -100,10 +130,23 @@ class ViscousBounds extends CameraConstraint {
             camera.projectAtZoom(s.last ?? camera.center, zoom);
         final ne = camera.projectAtZoom(_hard.bounds.northEast, zoom);
         final sw = camera.projectAtZoom(_hard.bounds.southWest, zoom);
-        final limited = Offset(
+        var limited = Offset(
           _viscous(raw.dx, sw.dx, ne.dx, camera.size.width / 2),
           _viscous(raw.dy, ne.dy, sw.dy, camera.size.height / 2),
         );
+        if (_limit case final limit?) {
+          final lne = camera.projectAtZoom(limit.bounds.northEast, zoom);
+          final lsw = camera.projectAtZoom(limit.bounds.southWest, zoom);
+          limited = Offset(
+            MaxBounds._limit(limited.dx, lsw.dx, lne.dx, camera.size.width / 2),
+            MaxBounds._limit(
+              limited.dy,
+              lne.dy,
+              lsw.dy,
+              camera.size.height / 2,
+            ),
+          );
+        }
         s.raw = camera.unprojectAtZoom(raw, zoom);
         if ((limited - incoming).distance < 0.01) {
           s.last = camera.center;
@@ -134,23 +177,31 @@ class _ViscousState {
   LatLng? last;
 }
 
-/// `fitBounds` עם `zoomSnap: 0.25`.
+/// `fitBounds` עם `zoomSnap: 0.25`, ולא מתחת ל-[minZoom].
 class SnappedFit extends CameraFit {
-  const SnappedFit(this.bounds, this.padding);
+  const SnappedFit(this.bounds, this.padding, {this.minZoom = -8});
 
   final LatLngBounds bounds;
   final double padding;
+
+  /// ברירת המחדל של flutter_map היא 0, והיא חוסמת תמונה רחבה מהמסך.
+  final double minZoom;
 
   @override
   MapCamera fit(MapCamera camera) {
     final fitted = CameraFit.bounds(
       bounds: bounds,
       padding: EdgeInsets.all(padding),
-      minZoom: -8, // ברירת המחדל 0 חוסמת תמונה רחבה מהמסך
+      minZoom: -8,
     ).fit(camera);
-    return fitted.withPosition(zoom: snapZoom(fitted.zoom));
+    return fitted.withPosition(zoom: math.max(snapZoom(fitted.zoom), minZoom));
   }
 }
+
+/// הזום שבו מלבן של [width]×[height] פיקסלים מכסה את כל [size], בלי שוליים.
+/// ב-`CrsSimple` עם החלוקה ב-256, בזום 0 פיקסל תמונה הוא פיקסל מסך.
+double coverZoom(Size size, num width, num height) =>
+    math.log(math.max(size.width / width, size.height / height)) / math.ln2;
 
 /// `minZoom` = הקטן מבין התאמת כל התמונה והזום הנוכחי, פחות 0.5.
 double minZoomFor(MapCamera camera, num width, num height) {

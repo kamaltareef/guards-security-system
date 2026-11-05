@@ -10,26 +10,18 @@ import '../../core/widgets/pin.dart';
 import 'map_camera.dart';
 import 'map_controls.dart';
 import 'map_coords.dart';
+import 'mock_map_data.dart';
 
 // ניסיון מפה (שלב 3 בחלק 10 במפרט): תמונה, פוליגון, סיכה וגרירה.
 // ההתנהגות לפי PlaceOnMap בסעיף 5.9, והמפה לפי סעיף 5.5. הנתונים מדומים.
 
-const _imageWidth = 2400;
-const _imageHeight = 1800;
-const _imageAsset = 'assets/mock/site-mock.jpg';
+final _imageWidth = mockMapData.site.width;
+final _imageHeight = mockMapData.site.height;
+final _imageAsset = mockMapData.site.image;
 
 const _areaName = 'מבנה 1';
 const _pointName = 'שער ניסיון';
-const _area = [
-  XY(835, 846),
-  XY(986, 830),
-  XY(1009, 744),
-  XY(1327, 744),
-  XY(1331, 823),
-  XY(1474, 823),
-  XY(1474, 1049),
-  XY(835, 1068),
-];
+final _area = mockMapData.area('b1')!.poly!;
 
 const _layerColor = Color(0xFF2B74D0);
 
@@ -232,7 +224,7 @@ class _MapTrialScreenState extends State<MapTrialScreen> {
                 overlayImages: [
                   OverlayImage(
                     bounds: _imageBounds(),
-                    imageProvider: const AssetImage(_imageAsset),
+                    imageProvider: AssetImage(_imageAsset),
                   ),
                 ],
               ),

@@ -8,8 +8,22 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
-const width = 2400;
-const height = 1800;
+// האתר מצויר בקואורדינטות של 2400×1800, וסביבו שוליים של שטח פתוח, כדי שבטלפון
+// צר ובזום הכי רחוק לא ייראה רקע ריק מסביב לתמונה. כל הציור הוא בקואורדינטות
+// של האתר, והשוליים הם ערכים שליליים או מעבר ל-2400×1800.
+const innerWidth = 2400;
+const innerHeight = 1800;
+const marginX = 400;
+const marginY = 600;
+const width = innerWidth + 2 * marginX;
+const height = innerHeight + 2 * marginY;
+const left = -marginX;
+const top = -marginY;
+const right = innerWidth + marginX;
+const bottom = innerHeight + marginY;
+
+int idx(int x, int y) => (y + marginY) * width + x + marginX;
+bool outside(int x, int y) => x < left || y < top || x >= right || y >= bottom;
 
 typedef Rgb = (double, double, double);
 typedef Corners = List<List<int>>;
@@ -55,24 +69,24 @@ double fbm(double x, double y, [int octaves = 4]) {
 // ---- ציור ----
 
 void put(int x, int y, Rgb c) {
-  if (x < 0 || y < 0 || x >= width || y >= height) return;
-  final i = (y * width + x) * 3;
+  if (outside(x, y)) return;
+  final i = idx(x, y) * 3;
   buffer[i] = c.$1;
   buffer[i + 1] = c.$2;
   buffer[i + 2] = c.$3;
 }
 
 void blendPixel(int x, int y, Rgb c, double a) {
-  if (x < 0 || y < 0 || x >= width || y >= height) return;
-  final i = (y * width + x) * 3;
+  if (outside(x, y)) return;
+  final i = idx(x, y) * 3;
   buffer[i] = buffer[i] * (1 - a) + c.$1 * a;
   buffer[i + 1] = buffer[i + 1] * (1 - a) + c.$2 * a;
   buffer[i + 2] = buffer[i + 2] * (1 - a) + c.$3 * a;
 }
 
 void rect(int x1, int y1, int x2, int y2, Rgb Function(int x, int y) color) {
-  for (var y = max(y1, 0); y < min(y2, height); y++) {
-    for (var x = max(x1, 0); x < min(x2, width); x++) {
+  for (var y = max(y1, top); y < min(y2, bottom); y++) {
+    for (var x = max(x1, left); x < min(x2, right); x++) {
       put(x, y, color(x, y));
     }
   }
@@ -92,9 +106,9 @@ bool inside(int x, int y, Corners poly) {
 }
 
 void castShadow(int x1, int y1, int x2, int y2, bool Function(int, int) hit) {
-  for (var y = max(y1, 0); y < min(y2, height); y++) {
-    for (var x = max(x1, 0); x < min(x2, width); x++) {
-      if (hit(x, y)) shadow[y * width + x] = 1;
+  for (var y = max(y1, top); y < min(y2, bottom); y++) {
+    for (var x = max(x1, left); x < min(x2, right); x++) {
+      if (hit(x, y)) shadow[idx(x, y)] = 1;
     }
   }
 }
@@ -187,9 +201,9 @@ const areas = [
 final occupied = Uint8List(width * height);
 
 void markOccupied(int x1, int y1, int x2, int y2) {
-  for (var y = max(y1, 0); y < min(y2, height); y++) {
-    for (var x = max(x1, 0); x < min(x2, width); x++) {
-      occupied[y * width + x] = 1;
+  for (var y = max(y1, top); y < min(y2, bottom); y++) {
+    for (var x = max(x1, left); x < min(x2, right); x++) {
+      occupied[idx(x, y)] = 1;
     }
   }
 }
@@ -213,7 +227,7 @@ void fillPoly(Corners c, Rgb Function(int x, int y) color) {
 // ---- קרקע, דרכים וחצרות ----
 
 void drawGround() {
-  rect(0, 0, width, height, (x, y) {
+  rect(left, top, right, bottom, (x, y) {
     final patch = fbm(x / 240, y / 240);
     final detail = fbm(x / 9, y / 9, 3) - 0.5;
     final green = ((patch - 0.46) * 3.4).clamp(0.0, 1.0);
@@ -287,12 +301,8 @@ void road(
         for (var x = cx - radius; x <= cx + radius; x++) {
           final dx = x - cx;
           final dy = y - cy;
-          if (dx * dx + dy * dy <= radius * radius &&
-              x >= 0 &&
-              y >= 0 &&
-              x < width &&
-              y < height) {
-            mask.add(y * width + x);
+          if (dx * dx + dy * dy <= radius * radius && !outside(x, y)) {
+            mask.add(idx(x, y));
           }
         }
       }
@@ -301,8 +311,8 @@ void road(
     travelled += length;
   }
   for (final i in mask) {
-    final x = i % width;
-    final y = i ~/ width;
+    final x = i % width - marginX;
+    final y = i ~/ width - marginY;
     put(x, y, surface(x, y));
     occupied[i] = 1;
   }
@@ -347,14 +357,17 @@ void drawLayout() {
   ], dirt);
   // כביש ראשי צפוני, והסתעפות צפונה
   road(const [
+    [left, 492],
     [0, 395],
     [330, 315],
     [754, 170],
     [1300, 205],
     [1978, 236],
     [2400, 246],
+    [right, 254],
   ], 25);
   road(const [
+    [725, top],
     [737, 0],
     [754, 170],
   ], 17);
@@ -397,6 +410,7 @@ void drawLayout() {
     [380, 1620],
     [320, 1710],
     [260, 1800],
+    [-140, bottom],
   ], 17);
   // משער 1 אל כביש הגישה
   road(const [
@@ -425,6 +439,7 @@ void drawLayout() {
     [1978, 505],
     [2220, 520],
     [2400, 537],
+    [right, 570],
   ], 16);
 }
 
@@ -609,14 +624,14 @@ class Tree {
 final trees = <Tree>[];
 
 bool freeAt(int x, int y) {
-  if (x < 0 || y < 0 || x >= width || y >= height) return false;
-  return occupied[y * width + x] == 0;
+  if (outside(x, y)) return false;
+  return occupied[idx(x, y)] == 0;
 }
 
 void plantTrees() {
   // מטעים צפופים מצפון לכביש הראשי
   for (final (x1, x2) in const [(866, 1460), (1500, 2340)]) {
-    for (var y = 12; y < 160; y += 30) {
+    for (var y = 12 - 30 * 12; y < 160; y += 30) {
       for (var x = x1; x < x2; x += 18) {
         final px = x + random.nextInt(5) - 2;
         if (freeAt(px, y)) trees.add(Tree(px, y, 12));
@@ -624,12 +639,12 @@ void plantTrees() {
     }
   }
   // מטע זיתים דליל בדרום, על קרקע חרושה
-  rect(1120, 1570, 1680, 1800, (x, y) {
+  rect(1120, 1570, 1680, 2080, (x, y) {
     final furrow = (x + y) % 18 < 7 ? 16.0 : -6.0;
     final v = (fbm(x / 12, y / 12, 2) - 0.5) * 22 + furrow;
     return (148 + v, 124 + v, 90 + v);
   });
-  for (var y = 1590; y < height; y += 46) {
+  for (var y = 1590; y < 2070; y += 46) {
     for (var x = 1140; x < 1670; x += 46) {
       trees.add(Tree(x + random.nextInt(9) - 4, y + random.nextInt(9) - 4, 13));
     }
@@ -640,12 +655,16 @@ void plantTrees() {
     if (freeAt(x, y)) trees.add(Tree(x, y, 18 + random.nextInt(5)));
   }
   // צמחייה מפוזרת, רק איפה שאין כביש או מבנה
-  for (var i = 0; i < 1400; i++) {
-    final x = random.nextInt(width);
-    final y = random.nextInt(height);
+  for (
+    var i = 0;
+    i < 1400 * width * height ~/ (innerWidth * innerHeight);
+    i++
+  ) {
+    final x = left + random.nextInt(width);
+    final y = top + random.nextInt(height);
     if (!freeAt(x, y)) continue;
-    if (y < 170 && x > 860) continue;
-    if (x > 1110 && x < 1690 && y > 1560) continue;
+    if (y < 170 && y > -370 && x > 860) continue; // המטעים
+    if (x > 1110 && x < 1690 && y > 1560 && y < 2080) continue;
     if (fbm(x / 170 + 5, y / 170) < 0.5) continue;
     trees.add(Tree(x, y, 13 + random.nextInt(11)));
   }
@@ -689,6 +708,9 @@ void buildingShadows() {
 }
 
 // ---- תוצאה ----
+
+/// `mapImages/{id}.data` חייב להיות פחות מ-1MB (חלק 4 במפרט).
+const quality = 64;
 
 void main() {
   drawGround();
@@ -739,7 +761,7 @@ void main() {
   final soft = img.gaussianBlur(image, radius: 1);
 
   final labels = img.decodePng(File('tool/map_labels.png').readAsBytesSync())!;
-  img.compositeImage(soft, labels);
+  img.compositeImage(soft, labels, dstX: marginX, dstY: marginY);
   img.drawString(
     soft,
     'MOCK MAP',
@@ -749,7 +771,7 @@ void main() {
     color: img.ColorRgb8(235, 235, 235),
   );
 
-  final bytes = img.encodeJpg(soft, quality: 68);
+  final bytes = img.encodeJpg(soft, quality: quality);
   File('assets/mock/site-mock.jpg').writeAsBytesSync(bytes);
   stdout.writeln('assets/mock/site-mock.jpg: ${bytes.length} bytes');
 }

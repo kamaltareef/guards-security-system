@@ -4,15 +4,22 @@ import 'models.dart';
 // נתוני מפה מדומים, עד שיהיה Firestore. השכבות כמו בטבלה בחלק 4 של המפרט.
 // הפוליגונים והשערים תואמים לתמונה ב-tool/gen_mock_map.dart. שאר הנקודות מומצאות.
 
+// הקואורדינטות למטה הן של האתר (2400×1800), כמו ב-tool/gen_mock_map.dart.
+// התמונה גדולה יותר, עם שוליים של שטח פתוח מכל צד (`marginX`, `marginY` שם).
+const _dx = 400;
+const _dy = 600;
+
 const _site = SiteMap(
   name: 'בית האריזה',
   image: 'assets/mock/site-mock.jpg',
-  width: 2400,
-  height: 1800,
-  focus: (x1: 420, y1: 320, x2: 2010, y2: 1650),
+  width: 2400 + 2 * _dx,
+  height: 1800 + 2 * _dy,
+  focus: (x1: 420 + _dx, y1: 320 + _dy, x2: 2010 + _dx, y2: 1650 + _dy),
 );
 
-List<XY> _poly(List<List<int>> c) => [for (final p in c) XY(p[0], p[1])];
+List<XY> _poly(List<List<int>> c) => [
+  for (final p in c) XY(p[0] + _dx, p[1] + _dy),
+];
 
 final _areas = [
   const Area(id: 'out', name: 'שטח חיצוני', order: 0),
@@ -204,8 +211,8 @@ MapPoint _p(String area, String layer, String? sub, int x, int y, String name) {
     areaId: area,
     layerId: layer,
     subId: sub,
-    x: x,
-    y: y,
+    x: x + _dx,
+    y: y + _dy,
     name: name,
     desc: _descs[key] ?? '',
     details: _details(key),

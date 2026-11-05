@@ -6,6 +6,8 @@ import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/providers.dart';
+import 'package:guards_security_system/features/reports/outbox_store.dart';
+import 'package:guards_security_system/features/reports/report_data.dart';
 import 'package:guards_security_system/main.dart';
 
 /// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
@@ -21,6 +23,7 @@ Future<MockBackend> pumpApp(WidgetTester tester, {String? idNumber}) async {
       overrides: [
         networkProvider.overrideWithValue(network),
         mockBackendProvider.overrideWithValue(backend),
+        outboxStoreProvider.overrideWithValue(MemoryOutboxStore()),
       ],
       child: const GuardsApp(),
     ),

@@ -13,6 +13,7 @@ import '../core/widgets/icons.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
 import '../features/auth/session.dart';
+import '../features/log/log_view.dart';
 import '../features/map/map_page.dart';
 import '../features/reports/report_data.dart';
 import '../features/reports/report_view.dart';
@@ -31,7 +32,7 @@ const _soon = _NotBuiltYet();
 List<_Tab> _tabsFor(Profile profile) => [
   const _Tab('מפה', ShellIcons.map, MapPage()),
   _Tab('דיווח', ShellIcons.report, ReportView(profile: profile)),
-  const _Tab('יומן משמרת', ShellIcons.log, _soon),
+  _Tab('יומן משמרת', ShellIcons.log, LogView(profile: profile)),
   const _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),
   if (profile.isOfficer) ...const [
     _Tab('שכבות', ShellIcons.records, _soon),

@@ -165,4 +165,6 @@ final weekReportsProvider = StreamProvider.autoDispose
 final reportPhotoProvider = FutureProvider.autoDispose
     .family<Uint8List, String>(
       (ref, path) => ref.watch(reportsRepositoryProvider).loadPhoto(path),
+      // בלי ניסיון חוזר אוטומטי: את הניסיון החוזר עושה השומר בלחיצה.
+      retry: (_, _) => null,
     );

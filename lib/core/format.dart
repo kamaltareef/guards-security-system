@@ -15,3 +15,6 @@ String initials(String name) => name
     .take(2)
     .map((w) => String.fromCharCode(w.runes.first))
     .join();
+
+/// `<bdi dir="ltr">`: טווח כמו `7.10–8.10` בתוך טקסט עברי, בלי שיתהפך.
+String ltr(String s) => '\u2066$s\u2069';

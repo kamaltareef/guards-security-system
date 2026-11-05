@@ -197,6 +197,19 @@ class MockBackend
   /// מזהי המסמכים ב-`reportPhotos` שבשרת, לבדיקות.
   Set<String> get photosOnServer => Set.unmodifiable(_photos.keys);
 
+  /// דיווח שכבר בשרת, בלי הכללים (למשל של שומר אחר). לבדיקות.
+  void seedReport(ReportWrite r) {
+    _reports[r.id] = {...r.toDoc(), 'createdAt': r.clientTime};
+    _rev.value++;
+  }
+
+  /// תמונה שכבר בשרת. לבדיקות.
+  void seedPhoto(String path, String guardUid, Uint8List data) =>
+      _photos[path.substring('reportPhotos/'.length)] = (
+        guardUid: guardUid,
+        data: data,
+      );
+
   /// כמו קב"ט ששומר רשימה. לבדיקות, עד שיהיה העורך.
   void setTemplate(ChecklistTemplate t) => _template.value = t;
 

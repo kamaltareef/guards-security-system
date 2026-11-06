@@ -296,10 +296,17 @@ class _Field extends StatelessWidget {
       controller: controller,
       textAlign: time ? TextAlign.center : TextAlign.start,
       maxLength: time ? 5 : null,
-      // מקלדת עם נקודתיים, שאפשר להקליד 21:30.
-      keyboardType: time ? TextInputType.datetime : TextInputType.text,
+      keyboardType: time ? TextInputType.number : TextInputType.text,
       inputFormatters: time
-          ? [FilteringTextInputFormatter.allow(RegExp('[0-9:]'))]
+          ? [
+              TextInputFormatter.withFunction((_, v) {
+                final text = formatTimeInput(v.text);
+                return TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(offset: text.length),
+                );
+              }),
+            ]
           : null,
       style: TextStyle(
         color: t.ink,

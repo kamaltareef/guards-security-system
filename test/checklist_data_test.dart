@@ -132,6 +132,35 @@ void main() {
     });
   });
 
+  test('the time field adds the colon while typing', () {
+    final steps = {
+      '2': '2',
+      '22': '22',
+      '223': '22:3',
+      '2230': '22:30',
+      '93': '93',
+      '930': '9:30',
+      '0930': '09:30',
+      '21:30': '21:30',
+      '22:': '22',
+      '223012': '22:30',
+      '': '',
+    };
+    steps.forEach((typed, shown) {
+      expect(formatTimeInput(typed), shown, reason: typed);
+      // מה שמוצג עובר את הבדיקה של השמירה כשהוא שלם.
+      if (shown.contains(':') && shown.split(':')[1].length == 2) {
+        expect(
+          validateTemplate([
+            ChecklistItem(id: 'x', title: 'a', time: shown, link: null),
+          ]).error,
+          '',
+          reason: shown,
+        );
+      }
+    });
+  });
+
   test('new item ids look like the original', () {
     expect(newItemId(), matches(RegExp(r'^item-[0-9a-z]+$')));
     expect(newItemId(), isNot(newItemId()));

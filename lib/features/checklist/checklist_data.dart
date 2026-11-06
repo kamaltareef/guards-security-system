@@ -153,6 +153,19 @@ final _time = RegExp(r'^([01]?\d|2[0-3]):[0-5]\d$');
   return (items: cleaned, error: '');
 }
 
+/// מקלדת המספרים של הטלפון (סמסונג, למשל) בלי נקודתיים, ולכן הן נוספות לבד:
+/// `2230` → `22:30`, ו-`930` → `9:30` (כש-`93` לא יכול להיות שעה). גם הדבקה
+/// של `21:30` עובדת. הבדיקה של הפורמט עצמו נשארת ב-[validateTemplate].
+String formatTimeInput(String raw) {
+  final d = raw.replaceAll(RegExp(r'\D'), '');
+  final digits = d.length > 4 ? d.substring(0, 4) : d;
+  if (digits.length <= 2) return digits;
+  if (digits.length == 3 && int.parse(digits.substring(0, 2)) > 23) {
+    return '${digits[0]}:${digits.substring(1)}';
+  }
+  return '${digits.substring(0, 2)}:${digits.substring(2)}';
+}
+
 final _random = Random();
 
 /// `item-{time}{random}`, כמו במקור.

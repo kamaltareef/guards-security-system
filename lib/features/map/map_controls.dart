@@ -12,14 +12,15 @@ const _pressed = Color(0xFFF4F4F4);
 class MapControls extends StatelessWidget {
   const MapControls({
     super.key,
-    required this.onFit,
+    this.onFit,
     required this.onZoomIn,
     required this.onZoomOut,
     this.canZoomIn = true,
     this.canZoomOut = true,
   });
 
-  final VoidCallback onFit;
+  /// בלי זה רק כפתורי הזום, כמו ב-`PlaceOnMap`.
+  final VoidCallback? onFit;
   final VoidCallback onZoomIn;
   final VoidCallback onZoomOut;
   final bool canZoomIn;
@@ -35,16 +36,18 @@ class MapControls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Bar(
-            children: [
-              _MapButton(
-                tooltip: 'התאמה למסך',
-                onPressed: onFit,
-                child: SvgPicture.string(_fitIcon, width: 16, height: 16),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
+          if (onFit != null) ...[
+            _Bar(
+              children: [
+                _MapButton(
+                  tooltip: 'התאמה למסך',
+                  onPressed: onFit,
+                  child: SvgPicture.string(_fitIcon, width: 16, height: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           _Bar(
             children: [
               _MapButton(

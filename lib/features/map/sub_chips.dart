@@ -47,6 +47,7 @@ class SubChips extends StatelessWidget {
     required this.points,
     required this.hidden,
     required this.onToggle,
+    this.wrap = false,
   });
 
   final Layer layer;
@@ -54,25 +55,28 @@ class SubChips extends StatelessWidget {
   final Set<String> hidden;
   final ValueChanged<List<SubLayer>> onToggle;
 
+  /// `.chips.wrap`: כמה שורות במקום גלילה לרוחב (בלשונית "שכבות").
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     final groups = subGroups(layer, points);
     if (groups.length < 2) return const SizedBox.shrink();
+    final chips = [
+      for (final g in groups)
+        AppChip(
+          key: Key('sub-${g.name}'),
+          text: g.name,
+          small: true,
+          count: g.count,
+          selected: g.subs.every((s) => !hidden.contains(s.id)),
+          dots: [for (final s in g.subs) _dotOf(layer, s)],
+          onPressed: () => onToggle(g.subs),
+        ),
+    ];
     return Semantics(
       label: 'תתי-שכבה של ${layer.name}',
-      child: ChipRow(
-        children: [
-          for (final g in groups)
-            AppChip(
-              text: g.name,
-              small: true,
-              count: g.count,
-              selected: g.subs.every((s) => !hidden.contains(s.id)),
-              dots: [for (final s in g.subs) _dotOf(layer, s)],
-              onPressed: () => onToggle(g.subs),
-            ),
-        ],
-      ),
+      child: wrap ? ChipWrap(children: chips) : ChipRow(children: chips),
     );
   }
 
@@ -98,4 +102,17 @@ class ChipRow extends StatelessWidget {
       child: Row(spacing: 8, children: children),
     );
   }
+}
+
+/// `.chips.wrap`: הצ'יפים גולשים לשורות.
+class ChipWrap extends StatelessWidget {
+  const ChipWrap({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(2),
+    child: Wrap(spacing: 8, runSpacing: 8, children: children),
+  );
 }

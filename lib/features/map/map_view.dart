@@ -13,6 +13,7 @@ import 'map_camera.dart';
 import 'map_controls.dart';
 import 'map_coords.dart';
 import 'models.dart';
+import 'site_camera.dart';
 import 'sub_chips.dart';
 
 // מסך המפה, לפי סעיף 5.5 במפרט (MapView ו-SiteMapView).
@@ -30,28 +31,8 @@ class MapView extends StatefulWidget {
   State<MapView> createState() => _MapViewState();
 }
 
-class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
-  final _controller = MapController();
-  bool _ready = false;
-
-  /// הגבולות: ההתנגדות מתחילה [_edge] פיקסלים לפני קצה התמונה, והמצלמה לא
-  /// עוברת את הקצה עצמו. כך לא רואים את רקע המפה מסביב לתמונה (בקשת המשתמש;
-  /// במקור `maxBounds` של התמונה ועוד 200, ו-`minZoom` מתחת להתאמה לכל התמונה).
-  late final _bounds = ViscousBounds(
-    imageBounds(_site.width, _site.height, -_edge),
-    limit: imageBounds(_site.width, _site.height),
-  );
-  static const _edge = 150;
-  Size? _size;
-
-  /// אנימציה של 0.25 שנייה, כמו הזום וההזזה של Leaflet.
-  late final _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 250),
-  )..addListener(_onAnimTick);
-  LatLngTween? _animCenter;
-  Tween<double>? _animZoom;
-
+class _MapViewState extends State<MapView>
+    with SingleTickerProviderStateMixin, SiteCamera {
   /// `null` = כל האתר.
   String? _areaId;
 
@@ -59,13 +40,6 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   Set<String> _selLayers = {};
   Set<String> _hiddenSubs = {};
   String? _pointId;
-
-  /// הזום הכי רחוק: הגבולות מכסים את כל המפה. תלוי בגודל המפה במסך.
-  double get _minZoom =>
-      _ready ? snapZoomUp(_bounds.coverZoomOf(_controller.camera)) : -8;
-
-  /// אותו מופע בין בניות: MapOptions חדש נחשב שינוי אפשרויות.
-  late final MapOptions _options = _buildOptions();
 
   MapData get _data => widget.data;
   SiteMap get _site => _data.site;
@@ -100,162 +74,25 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
 
   // ---- מצלמה ----
 
-  MapOptions _buildOptions() => MapOptions(
-    crs: const CrsSimple(),
-    backgroundColor: AppTokens.mapBackground,
-    initialCenter: _ll(
-      XY(
-        (_site.focus.x1 + _site.focus.x2) / 2,
-        (_site.focus.y1 + _site.focus.y2) / 2,
-      ),
-    ),
-    initialZoom: 0,
-    initialCameraFit: _fitFor(null),
-    cameraConstraint: _bounds,
-    // הגבול האמיתי ב-`_bounds`. בצביטה אפשר לעבור את `_minZoom` עד קצה
-    // התמונה (`bounceAtZoomLimits`), ובשחרור המפה חוזרת.
-    minZoom: -8,
-    maxZoom: _maxZoom,
-    interactionOptions: const InteractionOptions(
-      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-    ),
-    onMapReady: _onMapReady,
-    onMapEvent: _onMapEvent,
-    onTap: _onMapTap,
-  );
-
-  static const _maxZoom = 3.0;
+  @override
+  SiteMap get cameraSite => _site;
 
   @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
-
-  void _onMapEvent(MapEvent e) {
-    if (e is MapEventMoveStart &&
-        (e.source == MapEventSource.dragStart ||
-            e.source == MapEventSource.multiFingerGestureStart)) {
-      _anim.stop();
-      _bounds.mode = BoundsMode.viscous;
-    } else if (e is MapEventFlingAnimationEnd ||
-        e is MapEventFlingAnimationNotStarted ||
-        e is MapEventDoubleTapZoomEnd) {
-      _settle();
-    }
-    _syncButtons(e.camera.zoom);
-  }
-
-  /// סוף מחווה: הזום מתעגל לרבע ונחתך לטווח (`_limitZoom`), והמפה גולשת
-  /// חזרה לתוך הגבולות (`_panInsideMaxBounds`).
-  void _settle() {
-    final camera = _controller.camera;
-    final zoom = limitZoom(camera.zoom, _minZoom, _maxZoom);
-    final target = _bounds.inside(camera.withPosition(zoom: zoom));
-    final offset =
-        camera.projectAtZoom(target.center, zoom) -
-        camera.projectAtZoom(camera.center, zoom);
-    if (zoom == camera.zoom && offset.distance < 0.5) {
-      _bounds.mode = BoundsMode.hard;
-      return;
-    }
-    _animateTo(target.center, zoom, free: true);
-  }
-
-  void _animateTo(LatLng center, double zoom, {required bool free}) {
-    final camera = _controller.camera;
-    _animCenter = LatLngTween(begin: camera.center, end: center);
-    _animZoom = Tween(begin: camera.zoom, end: zoom);
-    _bounds.mode = free ? BoundsMode.free : BoundsMode.hard;
-    _anim.forward(from: 0).whenCompleteOrCancel(() {
-      if (_bounds.mode == BoundsMode.free) _bounds.mode = BoundsMode.hard;
-    });
-  }
-
-  void _onAnimTick() {
-    final t = Curves.easeOut.transform(_anim.value);
-    _controller.move(_animCenter!.transform(t), _animZoom!.transform(t));
-  }
-
-  void _stopAnim() {
-    _anim.stop();
-    _bounds.mode = BoundsMode.hard;
-  }
-
-  // מצב הכפתורים בגבולות הזום (`leaflet-disabled`).
-  bool _canZoomIn = true;
-  bool _canZoomOut = true;
-
-  void _syncButtons(double zoom) {
-    final canIn = zoom < _maxZoom;
-    final canOut = zoom > _minZoom;
-    if (canIn == _canZoomIn && canOut == _canZoomOut) return;
-    setState(() {
-      _canZoomIn = canIn;
-      _canZoomOut = canOut;
-    });
-  }
-
-  /// `fitTo`: מערך עם padding של 24, כל האתר (או שטח בלי פוליגון) אל `focus` עם 6.
-  SnappedFit _fitFor(Area? area) {
-    final poly = area?.poly;
-    if (poly != null) {
-      return SnappedFit(boundsOf(poly, _site.height), 24, minZoom: _minZoom);
-    }
-    final f = _site.focus;
-    return SnappedFit(
-      boundsOf([XY(f.x1, f.y1), XY(f.x2, f.y2)], _site.height),
-      6,
-      minZoom: _minZoom,
-    );
-  }
-
-  void _onMapReady() {
-    _ready = true;
-    // ההתאמה הראשונה נעשתה בלי `_minZoom`, כי עוד לא היה גודל.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
-  }
-
-  void _fit() {
-    if (!_ready) return;
-    _stopAnim();
-    _controller.fitCamera(_fitFor(_area));
-    _syncButtons(_controller.camera.zoom);
-  }
-
-  /// המפה גדלה או קטנה (למשל עוד שורת תתי-שכבה): הזום הכי רחוק משתנה.
-  void _onResize(Size size) {
-    if (size == _size) return;
-    _size = size;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_ready) return;
-      _settle();
-      _syncButtons(_controller.camera.zoom);
-    });
-  }
-
-  /// `zoomIn` / `zoomOut`: צעד של 1, דרך `_limitZoom`, באנימציה סביב המרכז.
-  void _zoomBy(double delta) {
-    if (!_ready) return;
-    final camera = _controller.camera;
-    final zoom = limitZoom(camera.zoom + delta, _minZoom, _maxZoom);
-    if (zoom == camera.zoom) return;
-    _animateTo(camera.center, zoom, free: false);
-  }
+  Area? get fitArea => _area;
 
   /// `focusPoint`: זום של לפחות 1, ואז הזזה של 22% מגובה המפה, כדי שהנקודה
   /// תישאר גלויה מעל הכרטיס.
   void _focusPoint(MapPoint p) {
-    if (!_ready) return;
-    _stopAnim();
-    final camera = _controller.camera;
+    if (!cameraReady) return;
+    stopCameraAnimation();
+    final camera = mapController.camera;
     final zoom = math.max(camera.zoom, 1.0);
     final projected = camera.projectAtZoom(_ll(p.xy), zoom);
     final center = camera.unprojectAtZoom(
       projected + Offset(0, camera.size.height * 0.22),
       zoom,
     );
-    _controller.move(center, zoom);
+    mapController.move(center, zoom);
   }
 
   // ---- פעולות ----
@@ -265,10 +102,11 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
       _areaId = id;
       _pointId = null;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
+    WidgetsBinding.instance.addPostFrameCallback((_) => fitCamera());
   }
 
-  void _onMapTap(TapPosition _, LatLng latLng) {
+  @override
+  void onMapTap(TapPosition tap, LatLng latLng) {
     final area = _area;
     // בכל האתר המבנים לחיצים, וכך גם בשטח החיצוני (מקווקווים).
     if (area != null && area.poly != null) return;
@@ -564,7 +402,7 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
   static int? _nonZero(int n) => n == 0 ? null : n;
 
   Widget _map(BuildContext context, Size size) {
-    _onResize(size);
+    onMapResize(size);
     final area = _area;
     final poly = area?.poly;
     final polygons = <Polygon>[];
@@ -618,8 +456,8 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
       child: Stack(
         children: [
           FlutterMap(
-            mapController: _controller,
-            options: _options,
+            mapController: mapController,
+            options: mapOptions,
             children: [
               OverlayImageLayer(
                 overlayImages: [
@@ -649,11 +487,11 @@ class _MapViewState extends State<MapView> with SingleTickerProviderStateMixin {
             ],
           ),
           MapControls(
-            canZoomIn: _canZoomIn,
-            canZoomOut: _canZoomOut,
-            onFit: _fit,
-            onZoomIn: () => _zoomBy(1),
-            onZoomOut: () => _zoomBy(-1),
+            canZoomIn: canZoomIn,
+            canZoomOut: canZoomOut,
+            onFit: fitCamera,
+            onZoomIn: () => zoomBy(1),
+            onZoomOut: () => zoomBy(-1),
           ),
         ],
       ),

@@ -815,7 +815,8 @@ class _UserCardState extends ConsumerState<UserCard> {
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Align(alignment: AlignmentDirectional.centerStart, child: value),
+        // `dd.digits` עם `text-align: start` משמאל לימין: צמוד לשמאל.
+        child: Align(alignment: Alignment.centerLeft, child: value),
       ),
     ],
   );

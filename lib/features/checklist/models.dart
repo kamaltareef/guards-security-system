@@ -76,6 +76,7 @@ class Check {
     required this.guardName,
     required this.time,
     this.reportId,
+    this.pending = false,
   });
 
   final String id;
@@ -86,7 +87,14 @@ class Check {
   final DateTime time;
   final String? reportId;
 
-  factory Check.fromDoc(String id, Map<String, Object?> d) => Check(
+  /// נשמר במכשיר ועוד לא הגיע לשרת (`hasPendingWrites`, פער 28).
+  final bool pending;
+
+  factory Check.fromDoc(
+    String id,
+    Map<String, Object?> d, {
+    bool pending = false,
+  }) => Check(
     id: id,
     shift: d['shift'] as String? ?? '',
     itemId: d['itemId'] as String? ?? '',
@@ -94,6 +102,7 @@ class Check {
     guardName: d['guardName'] as String? ?? '',
     time: d['clientTime'] as DateTime,
     reportId: d['reportId'] as String?,
+    pending: pending,
   );
 }
 

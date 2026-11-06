@@ -287,7 +287,7 @@ class MockBackend
       checkId: check == null ? null : _autoId(),
       check: check?.toDoc(),
     );
-    _pendingReports[batch.reportId] = batch.report;
+    _pendingReports[batch.reportId!] = batch.report!;
     if (batch.checkId != null) _pendingChecks[batch.checkId!] = batch.check!;
     _queue.add(batch);
     _rev.value++;
@@ -328,18 +328,18 @@ class MockBackend
 
   void _apply(_Batch b) {
     final now = _now();
-    final report = {...b.report, 'createdAt': now};
+    final report = b.report == null ? null : {...b.report!, 'createdAt': now};
     final check = b.check == null ? null : {...b.check!, 'at': now};
-    _pendingReports.remove(b.reportId);
+    if (b.reportId != null) _pendingReports.remove(b.reportId);
     if (b.checkId != null) _pendingChecks.remove(b.checkId);
     // `allow create` בלבד: דיווח שכבר קיים הוא עדכון, והוא נדחה.
     final ok =
         _canUseApp &&
-        !_reports.containsKey(b.reportId) &&
-        _validReport(report, now) &&
+        (report == null ||
+            (!_reports.containsKey(b.reportId) && _validReport(report, now))) &&
         (check == null || _validCheck(check, now, reportAfter: report));
     if (ok) {
-      _reports[b.reportId] = report;
+      if (report != null) _reports[b.reportId!] = report;
       if (check != null) _checks[b.checkId!] = check;
     }
     _rev.value++;
@@ -443,15 +443,58 @@ class MockBackend
   @override
   Stream<ChecklistTemplate> watchTemplate() => _template.watch();
 
+  /// הרשימה שבשרת, לבדיקות (`null` עד שקב"ט שומר).
+  Map<String, Object?>? templateOnServer;
+
+  @override
+  Future<void> saveTemplate(
+    List<ChecklistItem> items, {
+    required String by,
+  }) async {
+    await _reachServer();
+    // הכלל של `checklist/{id}` ב-`firestore.rules`.
+    final ok =
+        _canUseApp &&
+        _me?.role == Role.officer &&
+        by == _uid.value &&
+        items.length <= 50;
+    if (!ok) throw const DataFailure('permission-denied');
+    templateOnServer = {
+      'items': [for (final i in items) i.toDoc()],
+      'updatedBy': by,
+      'updatedAt': _now(),
+    };
+    _template.value = ChecklistTemplate(List.unmodifiable(items));
+  }
+
   @override
   Stream<List<Check>> watchChecks(String shift) => _rev.watch().map((_) {
     final list = [
-      for (final e in {..._checks, ..._pendingChecks}.entries)
-        if (e.value['shift'] == shift) Check.fromDoc(e.key, e.value),
+      for (final e in _checks.entries)
+        if (!_pendingChecks.containsKey(e.key) && e.value['shift'] == shift)
+          Check.fromDoc(e.key, e.value),
+      for (final e in _pendingChecks.entries)
+        if (e.value['shift'] == shift)
+          Check.fromDoc(e.key, e.value, pending: true),
     ];
     list.sort((a, b) => a.time.compareTo(b.time));
     return list;
   });
+
+  @override
+  Future<void> commitCheck(CheckWrite check) {
+    final batch = _Batch(
+      reportId: null,
+      report: null,
+      checkId: _autoId(),
+      check: check.toDoc(),
+    );
+    _pendingChecks[batch.checkId!] = batch.check!;
+    _queue.add(batch);
+    _rev.value++;
+    _drain();
+    return batch.done.future;
+  }
 }
 
 /// כתיבה של דיווח וסימון שממתינה לשרת.
@@ -463,8 +506,8 @@ class _Batch {
     required this.check,
   });
 
-  final String reportId;
-  final Map<String, Object?> report;
+  final String? reportId;
+  final Map<String, Object?>? report;
   final String? checkId;
   final Map<String, Object?>? check;
   final done = Completer<void>();

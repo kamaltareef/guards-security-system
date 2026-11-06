@@ -79,13 +79,22 @@ abstract interface class ReportsRepository {
   Future<Uint8List> loadPhoto(String path);
 }
 
-/// `checklist/main` ו-`checks`. בינתיים רק קריאה; העריכה בשלב 7.
+/// `checklist/main` ו-`checks`.
 abstract interface class ChecklistRepository {
   /// הרשימה, או ברירת המחדל כל עוד הקב"ט לא שמר (וגם בשגיאה).
   Stream<ChecklistTemplate> watchTemplate();
 
-  /// `useChecks`: הסימונים של משמרת, מכל השומרים, ממוינים לפי זמן.
+  /// `saveTemplate`: `setDoc(checklist/main)` עם `updatedBy` ו-`updatedAt` של
+  /// השרת. רק קב"ט. בלי קליטה ממתין בלי סוף, כמו Firestore.
+  Future<void> saveTemplate(List<ChecklistItem> items, {required String by});
+
+  /// `useChecks`: הסימונים של משמרת, מכל השומרים, ממוינים לפי זמן. סימון
+  /// שעוד לא הגיע לשרת מסומן `pending`.
   Stream<List<Check>> watchChecks(String shift);
+
+  /// `markDone`: סימון בלי דיווח, עם `at` של השרת. נראה מיד אצל המאזינים,
+  /// ומסתיים כשהשרת אישר; בלי קליטה ממתין.
+  Future<void> commitCheck(CheckWrite check);
 }
 
 /// `online.ts`: האם יש רשת במכשיר.

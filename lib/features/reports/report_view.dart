@@ -11,6 +11,7 @@ import '../../core/widgets/pin.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../../data/providers.dart';
+import '../checklist/checklist_data.dart';
 import '../checklist/models.dart';
 import '../checklist/shift.dart';
 import 'models.dart';
@@ -139,6 +140,13 @@ class _ReportViewState extends ConsumerState<ReportView> {
 
   @override
   Widget build(BuildContext context) {
+    // בקשה מהצ'ק ליסט לפתוח על סוג: רק `withType`, ושגיאה קודמת לא מתנקה
+    // (סעיף 12 בהשלמות).
+    ref.listen(reportPresetProvider, (_, preset) {
+      if (preset != null) {
+        setState(() => _draft = _draft.withType(preset.type));
+      }
+    });
     // מאזינים כבר עכשיו, כדי שבשליחה יהיו נתונים לחישוב המשימה.
     ref.watch(templateProvider);
     ref.watch(checksProvider(shiftKey()));

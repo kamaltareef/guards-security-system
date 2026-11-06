@@ -13,8 +13,11 @@ import '../core/widgets/icons.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
 import '../features/auth/session.dart';
+import '../features/checklist/checklist_data.dart';
+import '../features/checklist/checklist_view.dart';
 import '../features/log/log_view.dart';
 import '../features/map/map_page.dart';
+import '../features/reports/models.dart';
 import '../features/reports/report_data.dart';
 import '../features/reports/report_view.dart';
 
@@ -29,11 +32,15 @@ class _Tab {
 const _soon = _NotBuiltYet();
 
 /// הלשוניות לפי הסדר. "שכבות" ו"שומרים" רק לקב"ט.
-List<_Tab> _tabsFor(Profile profile) => [
+List<_Tab> _tabsFor(Profile profile, ValueChanged<ReportType> onReport) => [
   const _Tab('מפה', ShellIcons.map, MapPage()),
   _Tab('דיווח', ShellIcons.report, ReportView(profile: profile)),
   _Tab('יומן משמרת', ShellIcons.log, LogView(profile: profile)),
-  const _Tab("צ'ק ליסט", ShellIcons.checklist, _soon),
+  _Tab(
+    "צ'ק ליסט",
+    ShellIcons.checklist,
+    ChecklistView(profile: profile, onReport: onReport),
+  ),
   if (profile.isOfficer) ...const [
     _Tab('שכבות', ShellIcons.records, _soon),
     _Tab('שומרים', ShellIcons.users, _soon),
@@ -53,7 +60,13 @@ class Shell extends ConsumerStatefulWidget {
 
 class _ShellState extends ConsumerState<Shell> {
   int _tab = 0;
-  late final List<_Tab> _tabs = _tabsFor(widget.profile);
+  late final List<_Tab> _tabs = _tabsFor(widget.profile, _openReport);
+
+  /// `openReport` מהצ'ק ליסט: פותח את לשונית "דיווח" על הסוג.
+  void _openReport(ReportType type) {
+    ref.read(reportPresetProvider.notifier).request(type);
+    setState(() => _tab = 1);
+  }
 
   // שליחת דיווחים שממתינים בטלפון: בפתיחה, כשחוזרת קליטה, כשחוזרים
   // לאפליקציה, וכל דקה.

@@ -37,7 +37,19 @@ abstract interface class UsersRepository {
 
 /// `maps/site`, `mapImages`, `areas`, `layers` ו-`points`.
 abstract interface class MapRepository {
+  /// כל נתוני המפה בזמן אמת. כתיבה של נקודה נראית מיד (המטמון של Firestore).
   Stream<MapData> watchMap();
+
+  /// `doc(collection(db, 'points')).id`: 20 אותיות וספרות, בלי רשת.
+  String newPointId();
+
+  /// `setDoc(points/{id})`: `set` מלא, עם `updatedAt` של השרת. רק קב"ט.
+  /// נראה מיד אצל המאזינים, ומסתיים כשהשרת אישר; בלי קליטה ממתין. דחייה של
+  /// השרת מבטלת את הכתיבה המקומית ונכשלת עם [DataFailure].
+  Future<void> setPoint(String id, PointWrite point);
+
+  /// `deleteDoc(points/{id})`. רק קב"ט. כמו [setPoint].
+  Future<void> deletePoint(String id);
 }
 
 /// שגיאה של Firestore, עם הקוד שלו (`permission-denied`, `unavailable`,

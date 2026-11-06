@@ -160,8 +160,135 @@ class MockBackend
 
   // ---- map ----
 
+  // הנקודות שבשרת, ומה שנכתב בטלפון ועוד לא הגיע (`null` = מחיקה).
+  late final _points = {for (final p in mockMapData.points) p.id: p};
+  final _pendingPoints = <String, MapPoint?>{};
+  // הכתיבה האחרונה לכל נקודה. רק היא מורידה את העותק המקומי כשהיא מגיעה.
+  final _pointWrites = <String, int>{};
+  var _writeSeq = 0;
+  final _mapRev = _Live<int>(0);
+
+  /// שומר את הכתיבה המקומית, ומחזיר פונקציה שמורידה אותה כשהכתיבה מגיעה לשרת.
+  void Function() _localPoint(String id, MapPoint? p) {
+    final seq = ++_writeSeq;
+    _pointWrites[id] = seq;
+    _pendingPoints[id] = p;
+    _mapRev.value++;
+    return () {
+      if (_pointWrites[id] != seq) return;
+      _pointWrites.remove(id);
+      _pendingPoints.remove(id);
+    };
+  }
+
+  /// הנקודות שבשרת, לבדיקות.
+  Map<String, MapPoint> get pointsOnServer => Map.unmodifiable(_points);
+
+  /// `updatedBy` ו-`updatedAt` של מה שקב"ט שמר, לבדיקות.
+  final pointStamps = <String, ({String by, DateTime at})>{};
+
   @override
-  Stream<MapData> watchMap() => Stream.value(mockMapData);
+  Stream<MapData> watchMap() => _mapRev.watch().map((_) {
+    final merged = {..._points};
+    _pendingPoints.forEach((id, p) {
+      if (p == null) {
+        merged.remove(id);
+      } else {
+        merged[id] = p;
+      }
+    });
+    return MapData(
+      site: mockMapData.site,
+      areas: mockMapData.areas,
+      layers: mockMapData.layers,
+      points: List.unmodifiable(merged.values),
+    );
+  });
+
+  @override
+  String newPointId() => _autoId();
+
+  @override
+  Future<void> setPoint(String id, PointWrite point) {
+    final doc = point.toDoc();
+    // כמו Firestore: הכתיבה המקומית נראית מיד, גם לפני הבדיקה של השרת.
+    final arrived = _localPoint(id, _pointOf(id, doc));
+    return _enqueue((now) {
+      arrived();
+      final ok =
+          _isOfficer && _validPoint({...doc, 'updatedAt': now}, now: now);
+      if (ok) {
+        _points[id] = _pointOf(id, doc);
+        pointStamps[id] = (by: point.updatedBy, at: now);
+      }
+      _mapRev.value++;
+      return ok;
+    });
+  }
+
+  @override
+  Future<void> deletePoint(String id) {
+    final arrived = _localPoint(id, null);
+    return _enqueue((now) {
+      arrived();
+      final ok = _isOfficer;
+      if (ok) _points.remove(id);
+      _mapRev.value++;
+      return ok;
+    });
+  }
+
+  static MapPoint _pointOf(String id, Map<String, Object?> d) => MapPoint(
+    id: id,
+    areaId: d['areaId']! as String,
+    layerId: d['layerId']! as String,
+    subId: d['subId'] as String?,
+    x: d['x']! as int,
+    y: d['y']! as int,
+    name: d['name']! as String,
+    desc: d['desc']! as String,
+    details: [
+      for (final e in d['details']! as List)
+        (k: (e as Map<String, Object?>)['k']! as String, v: e['v']! as String),
+    ],
+  );
+
+  bool get _isOfficer => _canUseApp && _me?.role == Role.officer;
+
+  /// `validPoint` ב-`firestore.rules`. כמו שם, `subId` לא נבדק מול השכבה
+  /// (תקלה 8; האפליקציה מציעה רק את תתי-השכבה של השכבה).
+  bool _validPoint(Map<String, Object?> p, {required DateTime now}) {
+    bool coord(Object? v) => v is num && v >= 0 && v <= 10000;
+    final name = p['name'];
+    final desc = p['desc'];
+    final details = p['details'];
+    return _hasOnly(p, const {
+          'areaId',
+          'layerId',
+          'subId',
+          'x',
+          'y',
+          'name',
+          'desc',
+          'details',
+          'updatedBy',
+          'updatedAt',
+        }) &&
+        mockMapData.area(p['areaId'] as String?) != null &&
+        mockMapData.layers.any((l) => l.id == p['layerId']) &&
+        (!p.containsKey('subId') || p['subId'] is String) &&
+        coord(p['x']) &&
+        coord(p['y']) &&
+        name is String &&
+        RegExp(r'\S').hasMatch(name) &&
+        name.length <= 100 &&
+        desc is String &&
+        desc.length <= 1000 &&
+        details is List &&
+        details.length <= 30 &&
+        p['updatedBy'] == _uid.value &&
+        p['updatedAt'] == now;
+  }
 
   // ---- reports, reportPhotos, checks ----
 
@@ -175,7 +302,7 @@ class MockBackend
 
   /// כל שינוי בדיווחים או בסימונים מקדם את המונה, והמאזינים מחשבים מחדש.
   final _rev = _Live<int>(0);
-  final _queue = <_Batch>[];
+  final _queue = <_Write>[];
   bool _draining = false;
   final _random = Random.secure();
 
@@ -289,10 +416,17 @@ class MockBackend
     );
     _pendingReports[batch.reportId!] = batch.report!;
     if (batch.checkId != null) _pendingChecks[batch.checkId!] = batch.check!;
-    _queue.add(batch);
     _rev.value++;
+    return _enqueue((now) => _apply(batch, now));
+  }
+
+  /// כתיבה שממתינה לשרת. [commit] מחיל אותה בשעת השרת, ומחזיר אם הכללים
+  /// אישרו.
+  Future<void> _enqueue(bool Function(DateTime now) commit) {
+    final write = _Write(commit);
+    _queue.add(write);
     _drain();
-    return batch.done.future;
+    return write.done.future;
   }
 
   /// השרת זמין: יש רשת, ו-[serverReachable].
@@ -319,15 +453,19 @@ class MockBackend
     try {
       while (_queue.isNotEmpty) {
         await _reachServer();
-        _apply(_queue.removeAt(0));
+        final write = _queue.removeAt(0);
+        if (write.commit(_now())) {
+          write.done.complete();
+        } else {
+          write.done.completeError(const DataFailure('permission-denied'));
+        }
       }
     } finally {
       _draining = false;
     }
   }
 
-  void _apply(_Batch b) {
-    final now = _now();
+  bool _apply(_Batch b, DateTime now) {
     final report = b.report == null ? null : {...b.report!, 'createdAt': now};
     final check = b.check == null ? null : {...b.check!, 'at': now};
     if (b.reportId != null) _pendingReports.remove(b.reportId);
@@ -343,11 +481,7 @@ class MockBackend
       if (check != null) _checks[b.checkId!] = check;
     }
     _rev.value++;
-    if (ok) {
-      b.done.complete();
-    } else {
-      b.done.completeError(const DataFailure('permission-denied'));
-    }
+    return ok;
   }
 
   Profile? get _me {
@@ -490,14 +624,12 @@ class MockBackend
       check: check.toDoc(),
     );
     _pendingChecks[batch.checkId!] = batch.check!;
-    _queue.add(batch);
     _rev.value++;
-    _drain();
-    return batch.done.future;
+    return _enqueue((now) => _apply(batch, now));
   }
 }
 
-/// כתיבה של דיווח וסימון שממתינה לשרת.
+/// דיווח וסימון שנכתבים יחד (batch).
 class _Batch {
   _Batch({
     required this.reportId,
@@ -510,5 +642,12 @@ class _Batch {
   final Map<String, Object?>? report;
   final String? checkId;
   final Map<String, Object?>? check;
+}
+
+/// כתיבה בתור לשרת.
+class _Write {
+  _Write(this.commit);
+
+  final bool Function(DateTime now) commit;
   final done = Completer<void>();
 }

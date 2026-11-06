@@ -162,6 +162,66 @@ List<MapPoint> sortPoints(MapData data, Iterable<MapPoint> points) {
   final order = {for (final l in data.layers) l.id: l.order};
   return points.toList()..sort((a, b) {
     final byLayer = (order[a.layerId] ?? 0).compareTo(order[b.layerId] ?? 0);
-    return byLayer != 0 ? byLayer : a.name.compareTo(b.name);
+    return byLayer != 0 ? byLayer : compareNames(a.name, b.name);
   });
+}
+
+final _chunks = RegExp(r'\d+|\D+');
+
+/// `localeCompare(b, 'he', { numeric: true })`: מספרים לפי הערך, כך ש"שער 2"
+/// לפני "שער 10". במפה ובלשונית "שכבות" אותו מיון (פער 12; במקור במפה בלי
+/// `numeric`).
+int compareNames(String a, String b) {
+  final x = _chunks.allMatches(a).map((m) => m[0]!).toList();
+  final y = _chunks.allMatches(b).map((m) => m[0]!).toList();
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    final nx = int.tryParse(x[i]);
+    final ny = int.tryParse(y[i]);
+    final c = nx != null && ny != null
+        ? nx.compareTo(ny)
+        : x[i].compareTo(y[i]);
+    if (c != 0) return c;
+  }
+  return x.length.compareTo(y.length);
+}
+
+/// מה שהאפליקציה כותבת ל-`points/{id}` (`savePoint`): `set` מלא, בלי `status`.
+/// `updatedAt` הוא שעת השרת, ולכן הוא לא כאן.
+class PointWrite {
+  const PointWrite({
+    required this.areaId,
+    required this.layerId,
+    this.subId,
+    required this.x,
+    required this.y,
+    required this.name,
+    required this.desc,
+    required this.details,
+    required this.updatedBy,
+  });
+
+  final String areaId;
+  final String layerId;
+  final String? subId;
+  final int x;
+  final int y;
+  final String name;
+  final String desc;
+  final List<({String k, String v})> details;
+  final String updatedBy;
+
+  /// השדות כמו ב-Firestore. `subId` רק אם יש.
+  Map<String, Object?> toDoc() => {
+    'areaId': areaId,
+    'layerId': layerId,
+    'subId': ?subId,
+    'x': x,
+    'y': y,
+    'name': name,
+    'desc': desc,
+    'details': [
+      for (final d in details) {'k': d.k, 'v': d.v},
+    ],
+    'updatedBy': updatedBy,
+  };
 }

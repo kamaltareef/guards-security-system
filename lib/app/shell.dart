@@ -12,6 +12,7 @@ import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
+import '../features/admin/records_view.dart';
 import '../features/auth/session.dart';
 import '../features/checklist/checklist_data.dart';
 import '../features/checklist/checklist_view.dart';
@@ -41,9 +42,9 @@ List<_Tab> _tabsFor(Profile profile, ValueChanged<ReportType> onReport) => [
     ShellIcons.checklist,
     ChecklistView(profile: profile, onReport: onReport),
   ),
-  if (profile.isOfficer) ...const [
-    _Tab('שכבות', ShellIcons.records, _soon),
-    _Tab('שומרים', ShellIcons.users, _soon),
+  if (profile.isOfficer) ...[
+    _Tab('שכבות', ShellIcons.records, RecordsView(profile: profile)),
+    const _Tab('שומרים', ShellIcons.users, _soon),
   ],
 ];
 

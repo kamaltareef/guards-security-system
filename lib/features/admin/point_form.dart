@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_input.dart';
 import '../../core/widgets/controls.dart';
 import '../../core/widgets/pin.dart';
 import '../map/models.dart';
@@ -201,7 +202,7 @@ class _PointFormState extends State<PointForm> {
           ),
           _Field(
             label: 'שם',
-            child: _Input(
+            child: AppInput(
               key: const Key('point-name'),
               controller: _name,
               maxLength: 100,
@@ -210,7 +211,7 @@ class _PointFormState extends State<PointForm> {
           ),
           _Field(
             label: 'תיאור (רשות)',
-            child: _Input(
+            child: AppInput(
               key: const Key('point-desc'),
               controller: _desc,
               maxLength: 1000,
@@ -224,7 +225,7 @@ class _PointFormState extends State<PointForm> {
                 ? _Field(
                     key: ObjectKey(_details[i]),
                     label: '${_details[i].k.text} (רשות)',
-                    child: _Input(
+                    child: AppInput(
                       key: Key('detail-$i'),
                       controller: _details[i].v,
                       maxLength: 300,
@@ -443,7 +444,7 @@ class _DetailRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 10,
-            child: _Input(
+            child: AppInput(
               key: Key('detail-name-$index'),
               controller: controllers.k,
               maxLength: 60,
@@ -454,7 +455,7 @@ class _DetailRow extends StatelessWidget {
           ),
           Expanded(
             flex: 14,
-            child: _Input(
+            child: AppInput(
               key: Key('detail-value-$index'),
               controller: controllers.v,
               maxLength: 300,
@@ -475,57 +476,5 @@ class _DetailRow extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// `input[type=text]` ו-`textarea`: מסגרת 1, רדיוס 12, ריווח 12.
-class _Input extends StatelessWidget {
-  const _Input({
-    super.key,
-    required this.controller,
-    required this.maxLength,
-    required this.onChanged,
-    this.hint,
-    this.label,
-    this.multiline = false,
-  });
-
-  final TextEditingController controller;
-  final int maxLength;
-  final ValueChanged<String> onChanged;
-  final String? hint;
-  final String? label;
-  final bool multiline;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final field = TextField(
-      controller: controller,
-      maxLength: maxLength,
-      onChanged: onChanged,
-      autocorrect: false,
-      minLines: multiline ? 3 : 1,
-      maxLines: multiline ? 6 : 1,
-      style: TextStyle(color: t.ink),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: t.muted),
-        counterText: '',
-        isDense: true,
-        filled: true,
-        fillColor: t.surface,
-        contentPadding: const EdgeInsets.all(12),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: t.line),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppTokens.signal, width: 3),
-        ),
-      ),
-    );
-    return label == null ? field : Semantics(label: label, child: field);
   }
 }

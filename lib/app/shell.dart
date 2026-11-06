@@ -13,6 +13,7 @@ import '../core/widgets/icons.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
 import '../features/admin/records_view.dart';
+import '../features/admin/users_view.dart';
 import '../features/auth/session.dart';
 import '../features/checklist/checklist_data.dart';
 import '../features/checklist/checklist_view.dart';
@@ -30,8 +31,6 @@ class _Tab {
   final Widget body;
 }
 
-const _soon = _NotBuiltYet();
-
 /// הלשוניות לפי הסדר. "שכבות" ו"שומרים" רק לקב"ט.
 List<_Tab> _tabsFor(Profile profile, ValueChanged<ReportType> onReport) => [
   const _Tab('מפה', ShellIcons.map, MapPage()),
@@ -44,7 +43,7 @@ List<_Tab> _tabsFor(Profile profile, ValueChanged<ReportType> onReport) => [
   ),
   if (profile.isOfficer) ...[
     _Tab('שכבות', ShellIcons.records, RecordsView(profile: profile)),
-    const _Tab('שומרים', ShellIcons.users, _soon),
+    _Tab('שומרים', ShellIcons.users, UsersView(profile: profile)),
   ],
 ];
 
@@ -348,17 +347,6 @@ class _TabButton extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _NotBuiltYet extends StatelessWidget {
-  const _NotBuiltYet();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text('עוד לא נבנה', style: TextStyle(color: context.tokens.muted)),
     );
   }
 }

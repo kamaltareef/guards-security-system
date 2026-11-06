@@ -19,10 +19,11 @@ import 'mock_network.dart';
 // ומגיעה ל"שרת" רק כשיש רשת ([network]). שם נבדקים הכללים של `firestore.rules`
 // (`validReport`, `validCheck`, `validPhoto`), ודחייה מבטלת את הכתיבה המקומית.
 
-/// משתמש מדומה. תעודות הזהות מומצאות, עם ספרת ביקורת תקינה.
+/// משתמש מדומה. תעודות הזהות והטלפונים מומצאים (ת.ז עם ספרת ביקורת תקינה).
 typedef MockUser = ({
   String uid,
   String idNumber,
+  String? phone,
   String name,
   Role role,
   bool active,
@@ -33,6 +34,7 @@ const mockUsers = <MockUser>[
   (
     uid: 'u-officer',
     idNumber: '000000018',
+    phone: '0500000001',
     name: 'קב"ט לדוגמה',
     role: Role.officer,
     active: true,
@@ -40,13 +42,23 @@ const mockUsers = <MockUser>[
   (
     uid: 'u-guard',
     idNumber: '000000026',
+    phone: '0500000002',
     name: 'שומר לדוגמה',
+    role: Role.guard,
+    active: true,
+  ),
+  (
+    uid: 'u-guard2',
+    idNumber: '000000067',
+    phone: '0500000003',
+    name: 'שומר שני',
     role: Role.guard,
     active: true,
   ),
   (
     uid: 'u-inactive',
     idNumber: '000000034',
+    phone: null,
     name: 'שומר לא פעיל',
     role: Role.guard,
     active: false,
@@ -100,6 +112,7 @@ class MockBackend
       _profiles[u.uid] = _Live(
         Profile(uid: u.uid, name: u.name, role: u.role, active: u.active),
       );
+      _private[u.uid] = {'idNumber': u.idNumber, 'phone': ?u.phone};
     }
   }
 
@@ -145,18 +158,246 @@ class MockBackend
     _uid.value = null;
   }
 
+  var _nextUid = 0;
+
+  @override
+  Future<String> createAccount(String email, String password) async {
+    await _authNetwork();
+    if (_accounts.containsKey(email)) {
+      throw const AuthFailure('auth/email-already-in-use');
+    }
+    final uid = 'u-new-${_nextUid++}';
+    _accounts[email] = (password: password, uid: uid);
+    return uid;
+  }
+
+  @override
+  Future<String> accountUid(String email, String password) async {
+    await _authNetwork();
+    final account = _accounts[email];
+    if (account == null || account.password != password) {
+      throw const AuthFailure('auth/invalid-credential');
+    }
+    return account.uid;
+  }
+
+  /// חשבון כניסה שכבר קיים, בלי `users` (למשל רישום שנקטע). לבדיקות.
+  void seedAccount(String idNumber, {String? password}) =>
+      _accounts[idToEmail(idNumber)] = (
+        password: password ?? idToPassword(idNumber),
+        uid: 'u-new-${_nextUid++}',
+      );
+
+  Future<void> _authNetwork() async {
+    if (!_up) throw const AuthFailure('auth/network-request-failed');
+    await Future<void>.delayed(latency);
+    if (!_up) throw const AuthFailure('auth/network-request-failed');
+  }
+
   // ---- users ----
 
   @override
   Stream<Profile?> watchProfile(String uid) =>
       (_profiles[uid] ??= _Live(null)).watch();
 
-  /// כמו קב"ט שמשבית או מפעיל משתמש. לבדיקות, עד שיהיה מסך השומרים.
+  /// כמו קב"ט אחר שמשבית או מפעיל משתמש, בלי הכללים. לבדיקות.
   void setActive(String uid, bool active) {
     final live = _profiles[uid];
     final p = live?.value;
     if (live != null && p != null) live.value = p.copyWith(active: active);
+    _usersRev.value++;
   }
+
+  // `userPrivate`, `audit`, ומונה שמתקדם בכל שינוי ב-`users` או ב-`audit`.
+  final _private = <String, Map<String, Object?>>{};
+  final _audit = <({String id, Map<String, Object?> doc})>[];
+  final _usersRev = _Live<int>(0);
+
+  /// `userPrivate` שבשרת, לבדיקות.
+  Map<String, Map<String, Object?>> get privateOnServer =>
+      Map.unmodifiable(_private);
+
+  /// `audit` שבשרת, מהישן לחדש. לבדיקות.
+  List<Map<String, Object?>> get auditOnServer => [
+    for (final a in _audit) a.doc,
+  ];
+
+  /// `createdAt` ו-`createdBy` של משתמשים שנרשמו, לבדיקות.
+  final createdStamps = <String, ({String by, DateTime at})>{};
+
+  @override
+  Stream<List<Profile>> watchUsers() => _usersRev.watch().map((_) {
+    if (!_isOfficer) throw const DataFailure('permission-denied');
+    final list = [for (final live in _profiles.values) ?live.value];
+    // `orderBy('name')`: לפי קוד התווים, כמו Firestore.
+    list.sort((a, b) => a.name.compareTo(b.name));
+    return list;
+  });
+
+  @override
+  Future<bool> userExists(String uid) async {
+    await _readServer();
+    if (uid != _uid.value && !_isOfficer) {
+      throw const DataFailure('permission-denied');
+    }
+    return _profiles[uid]?.value != null;
+  }
+
+  @override
+  Future<UserPrivate?> loadPrivate(String uid) async {
+    await _readServer();
+    if (!_isOfficer) throw const DataFailure('permission-denied');
+    final d = _private[uid];
+    if (d == null) return null;
+    return UserPrivate(
+      idNumber: d['idNumber']! as String,
+      phone: d['phone'] as String?,
+    );
+  }
+
+  @override
+  Stream<List<AuditEntry>> watchAudit({int max = 20}) =>
+      _usersRev.watch().map((_) {
+        if (!_isOfficer) throw const DataFailure('permission-denied');
+        return [
+          for (final a in _audit.reversed.take(max))
+            AuditEntry(
+              id: a.id,
+              action: a.doc['action']! as String,
+              actorName: a.doc['actorName']! as String,
+              targetName: a.doc['targetName']! as String,
+              at: a.doc['at'] as DateTime?,
+            ),
+        ];
+      });
+
+  /// רשומה ב-`audit` שכבר בשרת, בלי הכללים (למשל פעולה לא מוכרת). לבדיקות.
+  void seedAudit(Map<String, Object?> doc) {
+    _audit.add((id: _autoId(), doc: doc));
+    _usersRev.value++;
+  }
+
+  /// `getDoc` מהשרת: בלי קליטה נכשל (`unavailable`).
+  Future<void> _readServer() async {
+    if (!_up) throw const DataFailure('unavailable');
+    await Future<void>.delayed(latency);
+    if (!_up) throw const DataFailure('unavailable');
+  }
+
+  @override
+  Future<void> createUser({
+    required String uid,
+    required String name,
+    required Role role,
+    required String createdBy,
+    required String idNumber,
+    required String phone,
+    required AuditWrite audit,
+  }) => _enqueue((now) {
+    final user = {
+      'name': name,
+      'role': role.value,
+      'active': true,
+      'createdAt': now,
+      'createdBy': createdBy,
+    };
+    final private = {'idNumber': idNumber, 'phone': phone};
+    // `allow create` בלבד: משתמש שכבר קיים הוא עדכון, והוא נדחה.
+    final ok =
+        _isOfficer &&
+        _profiles[uid]?.value == null &&
+        !_private.containsKey(uid) &&
+        _validProfile(user) &&
+        createdBy == _uid.value &&
+        RegExp(r'^[0-9]{9}$').hasMatch(idNumber) &&
+        _validPhone(private) &&
+        _validAudit(audit);
+    if (!ok) return false;
+    (_profiles[uid] ??= _Live(null)).value = Profile.fromDoc(uid, user);
+    _private[uid] = private;
+    createdStamps[uid] = (by: createdBy, at: now);
+    _addAudit(audit, now);
+    return true;
+  });
+
+  @override
+  Future<void> updateUser({
+    required String uid,
+    required String name,
+    required Role role,
+    String? phone,
+    required AuditWrite audit,
+  }) => _enqueue((now) {
+    final live = _profiles[uid];
+    final before = live?.value;
+    if (before == null || !_isOfficer) return false;
+    final after = before.copyWith(name: name, role: role);
+    final private = {...?_private[uid]};
+    if (phone != null) {
+      if (phone.isEmpty) {
+        private.remove('phone');
+      } else {
+        private['phone'] = phone;
+      }
+    }
+    final ok =
+        _validUserUpdate(before, after) &&
+        (phone == null ||
+            (_private.containsKey(uid) && _validPhone(private))) &&
+        _validAudit(audit);
+    if (!ok) return false;
+    live!.value = after;
+    if (phone != null) _private[uid] = private;
+    _addAudit(audit, now);
+    return true;
+  });
+
+  @override
+  Future<void> setUserActive({
+    required String uid,
+    required bool active,
+    required AuditWrite audit,
+  }) => _enqueue((now) {
+    final live = _profiles[uid];
+    final before = live?.value;
+    if (before == null || !_isOfficer) return false;
+    final after = before.copyWith(active: active);
+    if (!_validUserUpdate(before, after) || !_validAudit(audit)) return false;
+    live!.value = after;
+    _addAudit(audit, now);
+    return true;
+  });
+
+  void _addAudit(AuditWrite a, DateTime now) {
+    _audit.add((id: _autoId(), doc: {...a.toDoc(), 'at': now}));
+    _usersRev.value++;
+  }
+
+  /// `validProfile`.
+  static bool _validProfile(Map<String, Object?> u) {
+    final name = u['name'];
+    return name is String &&
+        name.length >= 2 &&
+        name.length <= 60 &&
+        (u['role'] == 'guard' || u['role'] == 'officer');
+  }
+
+  /// `allow update` של `users`: את התפקיד וההשבתה של עצמו הקב"ט לא משנה.
+  bool _validUserUpdate(Profile before, Profile after) =>
+      _validProfile({'name': after.name, 'role': after.role.value}) &&
+      (before.uid != _uid.value ||
+          (after.role == before.role && after.active == before.active));
+
+  /// `validPhone`.
+  static bool _validPhone(Map<String, Object?> p) {
+    if (!p.containsKey('phone')) return true;
+    final phone = p['phone'];
+    return phone is String && RegExp(r'^05[0-9]{8}$').hasMatch(phone);
+  }
+
+  /// `allow create` של `audit`.
+  bool _validAudit(AuditWrite a) =>
+      a.actorUid == _uid.value && a.actorName == _me?.name;
 
   // ---- map ----
 

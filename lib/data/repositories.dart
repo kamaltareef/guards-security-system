@@ -27,12 +27,63 @@ abstract interface class AuthRepository {
   Future<void> signIn(String email, String password);
 
   Future<void> signOut();
+
+  /// `createUserWithEmailAndPassword` במופע נפרד, כך שהמחובר לא מתחלף. מחזיר
+  /// את ה-uid. נכשל עם [AuthFailure] (`auth/email-already-in-use`,
+  /// `auth/network-request-failed`).
+  Future<String> createAccount(String email, String password);
+
+  /// `signInWithEmailAndPassword` במופע נפרד: ה-uid של חשבון קיים, בלי לנתק את
+  /// המחובר. נכשל עם [AuthFailure].
+  Future<String> accountUid(String email, String password);
 }
 
 /// `users` ו-`userPrivate`.
 abstract interface class UsersRepository {
   /// `users/{uid}` בזמן אמת. `null` אם המסמך לא קיים.
   Stream<Profile?> watchProfile(String uid);
+
+  /// `useUsers`: כל המשתמשים, ממוינים לפי שם. רק קב"ט; אחרת שגיאה
+  /// (`permission-denied`).
+  Stream<List<Profile>> watchUsers();
+
+  /// `getDoc(users/{uid}).exists`, לבדיקת כפילות ברישום.
+  Future<bool> userExists(String uid);
+
+  /// `getDoc(userPrivate/{uid})`. רק קב"ט. `null` אם אין מסמך.
+  Future<UserPrivate?> loadPrivate(String uid);
+
+  /// `useAudit`: [max] האחרונים, מהחדש לישן. רק קב"ט.
+  Stream<List<AuditEntry>> watchAudit({int max = 20});
+
+  /// batch של `users` + `userPrivate` + `audit`, עם `createdAt` ו-`at` של
+  /// השרת. מסתיים כשהשרת אישר; בלי קליטה ממתין. דחייה: [DataFailure].
+  Future<void> createUser({
+    required String uid,
+    required String name,
+    required Role role,
+    required String createdBy,
+    required String idNumber,
+    required String phone,
+    required AuditWrite audit,
+  });
+
+  /// batch: `users` (`name`, `role`); אם [phone] לא `null`, `userPrivate` עם
+  /// merge (ריק = מחיקת השדה); ו-`audit`.
+  Future<void> updateUser({
+    required String uid,
+    required String name,
+    required Role role,
+    String? phone,
+    required AuditWrite audit,
+  });
+
+  /// batch: `users.active` + `audit`.
+  Future<void> setUserActive({
+    required String uid,
+    required bool active,
+    required AuditWrite audit,
+  });
 }
 
 /// `maps/site`, `mapImages`, `areas`, `layers` ו-`points`.

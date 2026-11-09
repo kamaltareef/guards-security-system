@@ -248,8 +248,9 @@ class _MapViewState extends State<MapView>
               Semantics(
                 button: true,
                 label: 'חזרה לכל האתר',
-                child: GestureDetector(
+                child: Tappable(
                   key: const Key('back-to-site'),
+                  radius: 9,
                   onTap: () => _selectArea(null),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -283,9 +284,9 @@ class _MapViewState extends State<MapView>
                 child: Semantics(
                   button: true,
                   label: '${area.name}, מעבר למערך אחר',
-                  child: GestureDetector(
+                  child: Tappable(
                     key: const Key('area-switch'),
-                    behavior: HitTestBehavior.opaque,
+                    radius: 8,
                     onTap: _openAreas,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -475,9 +476,8 @@ class _MapViewState extends State<MapView>
                       point: _ll(p.xy),
                       width: 44,
                       height: 44,
-                      child: GestureDetector(
+                      child: Tappable.circle(
                         key: Key('pin-${p.id}'),
-                        behavior: HitTestBehavior.opaque,
                         onTap: () => _openPoint(p),
                         child: Center(child: _pinOf(p)),
                       ),
@@ -565,8 +565,8 @@ class _Entry extends StatelessWidget {
     final t = context.tokens;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Tappable(
+        radius: 12,
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.all(current ? 10.5 : 12),

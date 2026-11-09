@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/controls.dart';
 import '../../core/widgets/photo_viewer.dart';
 import '../../core/widgets/pin.dart';
 import 'log_data.dart';
@@ -161,9 +162,8 @@ class _ServerThumb extends ConsumerWidget {
       AsyncValue(:final value?) => _Thumb(bytes: value, index: index),
       AsyncValue(hasError: true) => Semantics(
         button: true,
-        child: GestureDetector(
+        child: Tappable(
           key: Key('photo-retry-$index'),
-          behavior: HitTestBehavior.opaque,
           onTap: () => ref.invalidate(reportPhotoProvider(path)),
           child: ColoredBox(
             color: t.surface2,
@@ -192,7 +192,7 @@ class _Thumb extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: Tappable(
         key: Key('photo-open-$index'),
         onTap: () => showPhotoViewer(context, bytes),
         child: ColoredBox(

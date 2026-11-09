@@ -269,9 +269,9 @@ class _NightButton extends StatelessWidget {
       enabled: !future,
       label: 'לילה ${shiftDates(night)}, ${countLabel(count)}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Tappable(
         key: Key('night-$night'),
-        behavior: HitTestBehavior.opaque,
+        radius: 12,
         onTap: future ? null : onTap,
         child: Opacity(
           opacity: future ? 0.35 : 1,
@@ -342,9 +342,9 @@ class _LogEntryTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: Tappable(
           key: Key('entry-${r.id}'),
-          behavior: HitTestBehavior.opaque,
+          radius: 12,
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.all(12),

@@ -2,17 +2,76 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// בסיס לכפתורים: לחיצה בלי אפקט Material, וכבוי בשקיפות, כמו ב-Web.
+/// כל לחיצה באפליקציה: `InkWell` (בקשת המשתמש), ולא `GestureDetector`.
+///
+/// ה-`InkWell` מונח מעל [child], כי רוב הכפתורים מציירים רקע אטום משלהם
+/// (`Container` עם `decoration`), ורקע כזה מסתיר דיו שמצויר מתחתיו. כל השטח
+/// של [child] לחיץ. [radius] הוא הרדיוס של הכפתור, כדי שהדיו לא יצא מהפינות.
+class Tappable extends StatelessWidget {
+  const Tappable({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.radius = 0,
+  }) : circle = false;
+
+  /// לכפתור עגול.
+  const Tappable.circle({super.key, required this.onTap, required this.child})
+    : radius = 0,
+      circle = true;
+
+  final VoidCallback? onTap;
+  final Widget child;
+  final double radius;
+  final bool circle;
+
+  // אפור ניטרלי: נראה גם על רקע בהיר וגם על כפתור נבחר (רקע כהה).
+  static const _splash = Color(0x33808080);
+  static const _highlight = Color(0x1A808080);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      // הילד מקבל את האילוצים של ההורה כמו שהם, כאילו אין Stack.
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned.fill(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              // ב-Theme הדיו כבוי (`NoSplash`), ולכן קובעים אותו כאן.
+              splashFactory: InkRipple.splashFactory,
+              splashColor: _splash,
+              highlightColor: _highlight,
+              customBorder: circle
+                  ? const CircleBorder()
+                  : RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(radius),
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// בסיס לכפתורים: לחיצה עם [Tappable], וכבוי בשקיפות, כמו ב-Web.
 class _Pressable extends StatelessWidget {
   const _Pressable({
     required this.onPressed,
     required this.child,
+    required this.radius,
     this.disabledOpacity = 0.45,
     this.label,
   });
 
   final VoidCallback? onPressed;
   final Widget child;
+  final double radius;
   final double disabledOpacity;
   final String? label;
 
@@ -23,9 +82,9 @@ class _Pressable extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Tappable(
         onTap: onPressed,
+        radius: radius,
         child: Opacity(opacity: enabled ? 1 : disabledOpacity, child: child),
       ),
     );
@@ -55,6 +114,7 @@ class GhostButton extends StatelessWidget {
     final t = context.tokens;
     return _Pressable(
       onPressed: onPressed,
+      radius: 8,
       disabledOpacity: 0.4,
       label: label,
       child: Container(
@@ -83,6 +143,7 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Pressable(
       onPressed: onPressed,
+      radius: 12,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(15),
@@ -122,6 +183,7 @@ class SecondaryButton extends StatelessWidget {
     final t = context.tokens;
     return _Pressable(
       onPressed: onPressed,
+      radius: 12,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(13),
@@ -174,6 +236,7 @@ class AppChip extends StatelessWidget {
     final foreground = selected ? t.surface : t.ink;
     return _Pressable(
       onPressed: onPressed,
+      radius: 999,
       disabledOpacity: 0.4,
       child: Container(
         padding: small

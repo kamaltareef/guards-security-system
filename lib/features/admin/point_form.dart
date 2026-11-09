@@ -390,9 +390,9 @@ class _TypeGrid extends StatelessWidget {
     return Semantics(
       button: true,
       selected: on,
-      child: GestureDetector(
+      child: Tappable(
         key: Key('type-${s.id}'),
-        behavior: HitTestBehavior.opaque,
+        radius: 12,
         onTap: () => onPick(s.id),
         child: Container(
           padding: const EdgeInsets.all(12),

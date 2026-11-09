@@ -114,9 +114,9 @@ class UsersView extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: Tappable(
           key: Key('user-${u.uid}'),
-          behavior: HitTestBehavior.opaque,
+          radius: 12,
           onTap: () => showAppSheet<void>(
             context,
             (_) => UserCard(uid: u.uid, profile: profile),
@@ -392,9 +392,9 @@ class _RolePicker extends StatelessWidget {
               button: true,
               selected: value == r,
               enabled: !disabled,
-              child: GestureDetector(
+              child: Tappable(
                 key: Key('role-${r.value}'),
-                behavior: HitTestBehavior.opaque,
+                radius: 12,
                 onTap: disabled ? null : () => onChanged(r),
                 child: Opacity(
                   opacity: disabled ? 0.45 : 1,
@@ -723,8 +723,9 @@ class _UserCardState extends ConsumerState<UserCard> {
                   context,
                   'טלפון',
                   _savedPhone.isNotEmpty
-                      ? GestureDetector(
+                      ? Tappable(
                           key: const Key('user-phone'),
+                          radius: 4,
                           onTap: () =>
                               launchUrl(Uri(scheme: 'tel', path: _savedPhone)),
                           child: _Digits(fmtPhone(_savedPhone), link: true),

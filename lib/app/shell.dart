@@ -293,8 +293,7 @@ class _TabButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Tappable(
         onTap: onTap,
         child: Stack(
           // בלי זה העמודה מתכווצת לרוחב הטקסט ונצמדת לתחילת התא.

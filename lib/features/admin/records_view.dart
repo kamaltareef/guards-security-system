@@ -390,9 +390,9 @@ class _RecordsState extends ConsumerState<_Records> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: Tappable(
           key: Key('record-${p.id}'),
-          behavior: HitTestBehavior.opaque,
+          radius: 12,
           onTap: () => _open(l, p),
           child: Container(
             padding: const EdgeInsets.all(12),

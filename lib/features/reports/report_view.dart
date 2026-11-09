@@ -323,9 +323,9 @@ class _TypeButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: GestureDetector(
+      child: Tappable(
         key: Key('type-${type.value}'),
-        behavior: HitTestBehavior.opaque,
+        radius: 12,
         onTap: onTap,
         child: Container(
           // נבחר: מסגרת 1.5 וצל פנימי 1.5. הפיצוי ב-padding שומר על אותו גודל.
@@ -404,7 +404,7 @@ class _PhotoGrid extends StatelessWidget {
                         child: Semantics(
                           button: true,
                           label: 'הסרת תמונה',
-                          child: GestureDetector(
+                          child: Tappable.circle(
                             key: Key('remove-photo-$i'),
                             onTap: () => onRemove(p),
                             child: Container(
@@ -436,9 +436,9 @@ class _PhotoGrid extends StatelessWidget {
                 dimension: side,
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: Tappable(
                     key: const Key('add-photo'),
-                    behavior: HitTestBehavior.opaque,
+                    radius: 10,
                     onTap: onAdd,
                     child: CustomPaint(
                       painter: _DashedBorder(t.line),
@@ -473,9 +473,9 @@ class _PhotoSourceSheet extends StatelessWidget {
     final t = context.tokens;
     Widget option(_PhotoFrom from, String icon, String text) => Semantics(
       button: true,
-      child: GestureDetector(
+      child: Tappable(
         key: Key('photo-from-${from.name}'),
-        behavior: HitTestBehavior.opaque,
+        radius: 12,
         onTap: () => Navigator.of(context).pop(from),
         child: Container(
           padding: const EdgeInsets.all(14),
@@ -580,8 +580,8 @@ class _CheckRow extends StatelessWidget {
     return Semantics(
       checked: value,
       inMutuallyExclusiveGroup: radio,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Tappable(
+        radius: 12,
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),

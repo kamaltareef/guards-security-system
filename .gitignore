@@ -59,3 +59,6 @@ ios/firebase_app_id_file.json
 # Real aerial photo of the site: reference only, never committed.
 docs/spec/screens/map-*
 docs/spec/screens/place-on-map-*
+
+# חומר שנלקח מפרויקט ה-Web הישן: נשאר מקומית, לא בגיט, ויימחק בהמשך
+docs/spec/

@@ -121,7 +121,11 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
         ? buildChecklist(
             template: template,
             checks: checks,
-            pending: pendingItemIds(outbox, shift),
+            pending: pendingItemIds(
+              outbox,
+              shift,
+              guardUid: widget.profile.uid,
+            ),
             isCurrent: isCurrent,
           )
         : null;

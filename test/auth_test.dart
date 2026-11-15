@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/ids.dart';
+import 'package:guards_security_system/data/repositories.dart';
+import 'package:guards_security_system/features/auth/login_screen.dart';
+import 'package:guards_security_system/features/auth/session.dart';
 
 import 'app_harness.dart';
 
@@ -28,6 +31,30 @@ void main() {
       expect(normalizeIsraeliMobile('0401234567'), isNull);
       expect(normalizeIsraeliMobile('05012345'), isNull);
     });
+  });
+
+  test('loginError: הודעה לכל קוד של Firebase Auth', () {
+    const notRegistered = 'תעודת הזהות לא רשומה במערכת. לרישום פנו לקב"ט.';
+    for (final code in const [
+      'auth/invalid-credential',
+      'auth/wrong-password',
+      'auth/user-not-found',
+      'auth/invalid-email',
+    ]) {
+      expect(loginError(AuthFailure(code)), notRegistered, reason: code);
+    }
+    expect(loginError(const AuthFailure('auth/user-disabled')), inactiveNotice);
+    expect(
+      loginError(const AuthFailure('auth/too-many-requests')),
+      'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',
+    );
+    expect(
+      loginError(const AuthFailure('auth/network-request-failed')),
+      'אין חיבור לרשת. נסו שוב כשיש קליטה.',
+    );
+    // קוד לא מוכר ושגיאה שאינה של Auth: הודעה כללית, בלי פרטים טכניים.
+    expect(loginError(const AuthFailure('auth/other')), 'משהו השתבש. נסו שוב.');
+    expect(loginError(StateError('secret detail')), 'משהו השתבש. נסו שוב.');
   });
 
   group('כניסה', () {

@@ -7,7 +7,9 @@ import '../../data/repositories.dart';
 // הלשונית "שומרים" (סעיף 5.9): בדיקת הטפסים, והפעולות של `api.ts`. בלי Flutter.
 
 /// `fmtPhone`: `0501234567` ← `050-1234567`.
-String fmtPhone(String p) => '${p.substring(0, 3)}-${p.substring(3)}';
+/// מספר קצר מדי (נתון לא תקין מהשרת) מוצג כמו שהוא.
+String fmtPhone(String p) =>
+    p.length <= 3 ? p : '${p.substring(0, 3)}-${p.substring(3)}';
 
 /// השם הכי ארוך שה-Rules מקבלים (`validProfile`). השדות לא מקבלים יותר.
 const maxNameLength = 60;

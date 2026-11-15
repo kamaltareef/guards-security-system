@@ -160,6 +160,17 @@ void main() {
     expect((await backend.watchProfile('u-guard2').first)!.name, 'שומר שלישי');
   });
 
+  testWidgets('a phone that cannot be dialled does not crash', (tester) async {
+    // בבדיקות אין אפליקציית חיוג, ו-`launchUrl` נכשל.
+    await _open(tester);
+    await _tap(tester, _key('user-u-guard'));
+    expect(find.text('050-0000002'), findsWidgets);
+    await _tap(tester, _key('user-phone'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+    expect(_key('user-phone'), findsOneWidget);
+  });
+
   testWidgets('an empty phone deletes it; a wrong one is an error', (
     tester,
   ) async {

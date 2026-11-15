@@ -7,12 +7,22 @@ import 'repositories.dart';
 /// הרשת של הטלפון, כמו `navigator.onLine`: יש רשת אם יש חיבור כלשהו (Wi-Fi,
 /// סלולרי וכו'). זה לא מבטיח שהשרת זמין, בדיוק כמו בדפדפן.
 class DeviceNetwork implements NetworkStatus {
-  DeviceNetwork() {
-    _sub = _connectivity.onConnectivityChanged.listen(_set);
-    _connectivity.checkConnectivity().then(_set, onError: (_) {});
+  /// [changes] ו-[check] הם של `connectivity_plus`; בבדיקות מחליפים אותם.
+  DeviceNetwork({
+    Stream<List<ConnectivityResult>>? changes,
+    Future<List<ConnectivityResult>> Function()? check,
+  }) {
+    // שגיאה של התוסף לא מפילה את האפליקציה: נשארים עם המצב האחרון.
+    _sub = (changes ?? Connectivity().onConnectivityChanged).listen(
+      _set,
+      onError: (Object _) {},
+    );
+    (check ?? Connectivity().checkConnectivity)().then(
+      _set,
+      onError: (Object _) {},
+    );
   }
 
-  final _connectivity = Connectivity();
   late final StreamSubscription<List<ConnectivityResult>> _sub;
   final _changes = StreamController<bool>.broadcast();
 
@@ -20,6 +30,8 @@ class DeviceNetwork implements NetworkStatus {
   bool _online = true;
 
   void _set(List<ConnectivityResult> results) {
+    // הבדיקה הראשונה יכולה לחזור אחרי dispose.
+    if (_changes.isClosed) return;
     final next = results.any((r) => r != ConnectivityResult.none);
     if (next == _online) return;
     _online = next;

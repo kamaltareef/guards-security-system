@@ -7,6 +7,45 @@ import 'package:guards_security_system/features/reports/models.dart';
 final _photo = DraftPhoto(bytes: Uint8List(4), w: 4, h: 3);
 
 void main() {
+  group('ReportPhoto', () {
+    test('toDoc and fromDoc round-trip, also with numbers as doubles', () {
+      const p = ReportPhoto(path: 'reportPhotos/abc-1', w: 1280, h: 960);
+      expect(p.toDoc(), {'path': 'reportPhotos/abc-1', 'w': 1280, 'h': 960});
+      expect(ReportPhoto.fromDoc(p.toDoc()), p);
+      expect(
+        ReportPhoto.fromDoc({
+          'path': 'reportPhotos/abc-1',
+          'w': 1280.0,
+          'h': 960.0,
+        }),
+        p,
+      );
+    });
+
+    test('equality and hashCode follow the three fields', () {
+      const a = ReportPhoto(path: 'x', w: 1, h: 2);
+      expect(a, const ReportPhoto(path: 'x', w: 1, h: 2));
+      expect(a.hashCode, const ReportPhoto(path: 'x', w: 1, h: 2).hashCode);
+      expect(a, isNot(const ReportPhoto(path: 'y', w: 1, h: 2)));
+      expect(a, isNot(const ReportPhoto(path: 'x', w: 9, h: 2)));
+      expect(a, isNot(const ReportPhoto(path: 'x', w: 1, h: 9)));
+      expect(a == Object(), isFalse);
+    });
+  });
+
+  test('parse accepts only the stored values', () {
+    for (final t in ReportType.values) {
+      expect(ReportType.parse(t.value), t);
+    }
+    for (final m in AlarmMode.values) {
+      expect(AlarmMode.parse(m.value), m);
+    }
+    expect(ReportType.parse('delete'), isNull);
+    expect(ReportType.parse(null), isNull);
+    expect(AlarmMode.parse('off'), isNull);
+    expect(AlarmMode.parse(3), isNull);
+  });
+
   group('validateDraft', () {
     test('close and open need a photo', () {
       for (final t in [ReportType.close, ReportType.open]) {

@@ -41,10 +41,23 @@ final noticeProvider = NotifierProvider<NoticeNotifier, String>(
 
 /// `signOutAndClear(notice?)`: יציאה, כולל מחיקת תור הדיווחים מהטלפון. המטמון
 /// של Firestore יימחק כאן כשיהיה Firebase.
+///
+/// התור נמחק גם אם היציאה עצמה נכשלה, כדי שדיווחים ותמונות של המשתמש לא
+/// יישארו בטלפון.
 Future<void> signOutAndClear(Ref ref, [String? notice]) async {
   if (notice != null) ref.read(noticeProvider.notifier).set(notice);
-  await ref.read(authRepositoryProvider).signOut();
-  await ref.read(outboxProvider).clear();
+  final outbox = ref.read(outboxProvider);
+  try {
+    await ref.read(authRepositoryProvider).signOut();
+  } finally {
+    await outbox.clear();
+  }
+}
+
+/// ניתוק שהמערכת יוזמת (משתמש שהושבת, אין הרשאה). אין מי שיטפל בשגיאה, ולכן
+/// היא לא יוצאת מכאן.
+void _forceSignOut(Ref ref, String notice) {
+  unawaited(signOutAndClear(ref, notice).catchError((Object _) {}));
 }
 
 final signOutProvider = Provider<Future<void> Function([String? notice])>(
@@ -64,13 +77,12 @@ final sessionProvider = StreamProvider<Session>((ref) {
           StreamTransformer<Profile?, Session>.fromHandlers(
             handleData: (profile, sink) {
               if (profile == null || !profile.active) {
-                unawaited(signOutAndClear(ref, inactiveNotice));
+                _forceSignOut(ref, inactiveNotice);
               } else {
                 sink.add(SessionReady(profile));
               }
             },
-            handleError: (_, _, _) =>
-                unawaited(signOutAndClear(ref, noPermissionNotice)),
+            handleError: (_, _, _) => _forceSignOut(ref, noPermissionNotice),
           ),
         );
   });

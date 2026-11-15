@@ -148,6 +148,12 @@ class MemoryOutboxStore implements OutboxStore {
   Future<void> clear() async => entries.clear();
 }
 
+/// מזהה של דיווח: אותיות וספרות בלבד (כמו `reportPhotos` ב-`firestore.rules`).
+/// המזהה נכנס לשמות קבצים, ולכן מזהה אחר (למשל עם `/` או `..`) נדחה.
+final _safeId = RegExp(r'^[A-Za-z0-9]{1,40}$');
+
+bool isSafeOutboxId(String id) => _safeId.hasMatch(id);
+
 /// בתיקייה בטלפון: `{id}.json`, ולצידו `{id}-{n}.jpg` לכל תמונה (`n` מ-1).
 /// התמונות לא משתנות, ולכן נכתבות פעם אחת. ה-JSON נכתב לקובץ זמני ומוחלף,
 /// כדי שכיבוי באמצע לא ישאיר רשומה שבורה.
@@ -172,6 +178,10 @@ class FileOutboxStore implements OutboxStore {
       try {
         final j = jsonDecode(await f.readAsString()) as Map<String, Object?>;
         final id = j['id'] as String;
+        // קובץ שהשם שלו לא תואם למזהה שבתוכו נערך מבחוץ.
+        if (!isSafeOutboxId(id) || f.uri.pathSegments.last != '$id.json') {
+          continue;
+        }
         final count = (j['photos'] as List).length;
         final bytes = [
           for (var i = 0; i < count; i++) await _photo(d, id, i).readAsBytes(),
@@ -186,6 +196,9 @@ class FileOutboxStore implements OutboxStore {
 
   @override
   Future<void> put(OutboxEntry entry) async {
+    if (!isSafeOutboxId(entry.id)) {
+      throw ArgumentError.value(entry.id, 'entry.id', 'not a report id');
+    }
     final d = await _folder();
     for (var i = 0; i < entry.photos.length; i++) {
       final f = _photo(d, entry.id, i);
@@ -198,6 +211,7 @@ class FileOutboxStore implements OutboxStore {
 
   @override
   Future<void> delete(String id) async {
+    if (!isSafeOutboxId(id)) return;
     final d = await _folder();
     final json = File('${d.path}/$id.json');
     if (await json.exists()) await json.delete();

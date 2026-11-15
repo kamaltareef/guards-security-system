@@ -726,8 +726,11 @@ class _UserCardState extends ConsumerState<UserCard> {
                       ? Tappable(
                           key: const Key('user-phone'),
                           radius: 4,
+                          // בלי אפליקציית חיוג `launchUrl` נכשל; כמו קישור
+                          // `tel:` בדפדפן, לא קורה כלום.
                           onTap: () =>
-                              launchUrl(Uri(scheme: 'tel', path: _savedPhone)),
+                              launchUrl(Uri(scheme: 'tel', path: _savedPhone))
+                                  .then((_) {}, onError: (Object _) {}),
                           child: _Digits(fmtPhone(_savedPhone), link: true),
                         )
                       : Text(

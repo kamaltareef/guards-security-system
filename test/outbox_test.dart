@@ -257,8 +257,130 @@ void main() {
       clientTime: _time,
       checkItem: defaultTemplate.items[0],
     );
-    expect(pendingItemIds([e], '2026-11-04'), {'close'});
-    expect(pendingItemIds([e], '2026-11-05'), isEmpty);
+    expect(pendingItemIds([e], '2026-11-04', guardUid: 'u'), {'close'});
+    expect(pendingItemIds([e], '2026-11-05', guardUid: 'u'), isEmpty);
+    // רשומה שנשארה בטלפון ממשתמש אחר לא נחשבת.
+    expect(pendingItemIds([e], '2026-11-04', guardUid: 'other'), isEmpty);
+  });
+
+  test('a flush that ends after dispose does not throw', () async {
+    final env = await _env();
+    env.network.online = false;
+    await _send(
+      env,
+      const Draft().withType(ReportType.open).withPhotos([_photo(1)]),
+    );
+    env.network.online = true;
+    final flush = env.outbox.flush(_guard);
+    env.outbox.dispose();
+    await flush;
+    await env.outbox.clear();
+  });
+
+  test('a store that fails leaves an empty queue, without a crash', () async {
+    final network = MockNetwork();
+    final backend = MockBackend(latency: Duration.zero, network: network);
+    final outbox = Outbox(
+      store: _BrokenStore(),
+      reports: backend,
+      network: network,
+    );
+    await outbox.ready;
+    expect(outbox.entries, isEmpty);
+    await outbox.clear();
+    expect(outbox.isQueued('x'), isFalse);
+  });
+
+  group('file store hardening', () {
+    late Directory dir;
+    late FileOutboxStore store;
+
+    OutboxEntry entry(String id) => OutboxEntry(
+      id: id,
+      guardUid: 'u-guard',
+      type: ReportType.open,
+      note: '',
+      alarm: false,
+      alarmMode: null,
+      photos: [
+        OutboxPhoto(bytes: Uint8List.fromList([9]), w: 1, h: 1),
+      ],
+      shift: '2026-11-04',
+      clientTime: _time,
+    );
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('outbox');
+      store = FileOutboxStore(() async => dir);
+    });
+    tearDown(() => dir.delete(recursive: true));
+
+    test('isSafeOutboxId accepts only letters and digits', () {
+      expect(isSafeOutboxId('AbC123xyzAbC123xyz00'), isTrue);
+      expect(isSafeOutboxId(''), isFalse);
+      expect(isSafeOutboxId('../evil'), isFalse);
+      expect(isSafeOutboxId('a/b'), isFalse);
+      expect(isSafeOutboxId(r'a\b'), isFalse);
+      expect(isSafeOutboxId('a.b'), isFalse);
+      expect(isSafeOutboxId('a' * 41), isFalse);
+    });
+
+    test('put refuses an id that could leave the folder', () async {
+      await expectLater(store.put(entry('../evil')), throwsArgumentError);
+      expect(dir.listSync(), isEmpty);
+      expect(File('${dir.parent.path}/evil.json').existsSync(), isFalse);
+    });
+
+    test('delete ignores an unsafe id', () async {
+      await store.put(entry('abc'));
+      await store.delete('../abc');
+      await store.delete('');
+      expect((await store.load()).single.id, 'abc');
+    });
+
+    test('a file whose name does not match its id is skipped', () async {
+      await store.put(entry('abc'));
+      final good = File('${dir.path}/abc.json').readAsStringSync();
+      // קבצים שנערכו מבחוץ: מזהה של רשומה אחרת, ומזהה שיוצא מהתיקייה.
+      File('${dir.path}/zzz.json').writeAsStringSync(good);
+      File('${dir.path}/bad.json')
+          .writeAsStringSync(good.replaceFirst('"abc"', '"../abc"'));
+      expect((await store.load()).map((e) => e.id), ['abc']);
+    });
+
+    test('broken records do not hide the good ones', () async {
+      await store.put(entry('good1'));
+      File('${dir.path}/notjson.json').writeAsStringSync('{oops');
+      File('${dir.path}/empty.json').writeAsStringSync('');
+      File('${dir.path}/list.json').writeAsStringSync('[1,2]');
+      File('${dir.path}/fields.json').writeAsStringSync('{"id":"fields"}');
+      // רשומה שהתמונה שלה נמחקה.
+      await store.put(entry('nophoto'));
+      File('${dir.path}/nophoto-1.jpg').deleteSync();
+      // סוג דיווח לא מוכר.
+      await store.put(entry('badtype'));
+      final f = File('${dir.path}/badtype.json');
+      f.writeAsStringSync(
+        f.readAsStringSync().replaceFirst('"open"', '"nope"'),
+      );
+      expect((await store.load()).map((e) => e.id), ['good1']);
+    });
+
+    test('clear removes everything', () async {
+      await store.put(entry('abc'));
+      await store.put(entry('def'));
+      await store.clear();
+      expect(dir.listSync(), isEmpty);
+      expect(await store.load(), isEmpty);
+    });
+
+    test('delete of one record keeps the other', () async {
+      await store.put(entry('abc'));
+      await store.put(entry('abcd'));
+      await store.delete('abc');
+      expect((await store.load()).single.id, 'abcd');
+      expect(File('${dir.path}/abcd-1.jpg').existsSync(), isTrue);
+    });
   });
 
   test(
@@ -340,4 +462,20 @@ class _CountingReports implements ReportsRepository {
 
   @override
   Future<Uint8List> loadPhoto(String path) => _inner.loadPhoto(path);
+}
+
+/// אחסון שלא עובד (למשל בלי מקום בטלפון).
+class _BrokenStore implements OutboxStore {
+  @override
+  Future<List<OutboxEntry>> load() => Future.error(const FileSystemException());
+
+  @override
+  Future<void> put(OutboxEntry entry) =>
+      Future.error(const FileSystemException());
+
+  @override
+  Future<void> delete(String id) => Future.error(const FileSystemException());
+
+  @override
+  Future<void> clear() => Future.error(const FileSystemException());
 }

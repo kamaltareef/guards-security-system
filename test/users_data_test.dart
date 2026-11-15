@@ -59,6 +59,13 @@ void main() {
   group('forms', () {
     test('fmtPhone', () => expect(fmtPhone('0501234567'), '050-1234567'));
 
+    test('fmtPhone shows a broken number as it is', () {
+      expect(fmtPhone(''), '');
+      expect(fmtPhone('05'), '05');
+      expect(fmtPhone('050'), '050');
+      expect(fmtPhone('0501'), '050-1');
+    });
+
     test('registration: name, then ID, then phone', () {
       String err({
         String name = 'דנה לוי',

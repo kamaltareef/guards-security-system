@@ -56,7 +56,8 @@ class Outbox {
     } catch (_) {
       _entries = const [];
     }
-    _changes.add(_entries);
+    // אחרי dispose (יציאה באמצע שליחה) אין למי לשדר.
+    if (!_changes.isClosed) _changes.add(_entries);
   }
 
   Future<void> enqueue(OutboxEntry entry) async {
@@ -163,8 +164,14 @@ class Outbox {
   void dispose() => _changes.close();
 }
 
-/// משימות של המשמרת שמחכות בתור בטלפון (`pendingItemIds`).
-Set<String> pendingItemIds(List<OutboxEntry> outbox, String shift) => {
+/// משימות של המשמרת שמחכות בתור בטלפון (`pendingItemIds`). רק של [guardUid]:
+/// רשומה שנשארה בטלפון ממשתמש אחר לא תישלח מהחשבון הזה, ולכן היא לא נחשבת.
+Set<String> pendingItemIds(
+  List<OutboxEntry> outbox,
+  String shift, {
+  required String guardUid,
+}) => {
   for (final e in outbox)
-    if (e.shift == shift && e.checkItem != null) e.checkItem!.id,
+    if (e.guardUid == guardUid && e.shift == shift && e.checkItem != null)
+      e.checkItem!.id,
 };

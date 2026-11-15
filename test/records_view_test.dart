@@ -209,6 +209,40 @@ void main() {
     expect(_key('record-${saved.id}'), findsOneWidget);
   });
 
+  testWidgets('description and details: fixed, added and removed rows', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    await _tap(tester, _key('add-gate'));
+    await _tap(tester, _key('form-area-b1'));
+    await tester.enterText(_key('point-name'), 'שער עם פרטים');
+    await tester.enterText(_key('point-desc'), 'ליד הרמפה');
+    // פרט קבוע של השכבה.
+    await tester.enterText(_key('detail-0'), 'הזזה');
+    // שני פרטים חופשיים, והשני מוסר.
+    await _tap(tester, _key('add-detail'));
+    await _tap(tester, _key('add-detail'));
+    await tester.enterText(_key('detail-name-4'), 'רוחב');
+    await tester.enterText(_key('detail-value-4'), '6 מטר');
+    await tester.enterText(_key('detail-name-5'), 'למחיקה');
+    await tester.enterText(_key('detail-value-5'), 'לא נשמר');
+    await _tap(tester, _key('detail-remove-5'));
+    expect(_key('detail-name-5'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('הסרת הפרט')), findsOneWidget);
+
+    await _tap(tester, _key('point-place'));
+    await _tapMap(tester, _nearCenter(tester));
+    await _tap(tester, _key('place-save'));
+    final saved = backend.pointsOnServer.values.singleWhere(
+      (p) => p.name == 'שער עם פרטים',
+    );
+    expect(saved.desc, 'ליד הרמפה');
+    expect(saved.details, contains((k: 'סוג', v: 'הזזה')));
+    expect(saved.details, contains((k: 'רוחב', v: '6 מטר')));
+    expect(saved.details.where((d) => d.k == 'למחיקה'), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dragging the pin moves the pin, not the map', (tester) async {
     final backend = await _open(tester);
     await _newPoint(tester);

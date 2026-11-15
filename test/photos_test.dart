@@ -50,6 +50,33 @@ void main() {
     expect(back.exif.gpsIfd.isEmpty, isTrue);
   });
 
+  test('compressPhoto gives the same result from another isolate', () async {
+    final input = img.encodePng(_noise(300, 200));
+    final p = await compressPhoto(input);
+    expect((p.w, p.h), (300, 200));
+    expect(p.bytes, compressPhotoBytes(input).bytes);
+    await expectLater(
+      compressPhoto(Uint8List.fromList([1, 2, 3])),
+      throwsA(isA<PhotoFailure>()),
+    );
+  });
+
+  test('empty and cut-off files fail instead of crashing', () {
+    expect(
+      () => compressPhotoBytes(Uint8List(0)),
+      throwsA(isA<PhotoFailure>()),
+    );
+    final jpg = img.encodeJpg(_noise(300, 200));
+    // קובץ שנקטע באמצע: או שנדחה, או שמה שנקרא נשמר. בלי חריגה אחרת.
+    try {
+      final p = compressPhotoBytes(Uint8List.sublistView(jpg, 0, 40));
+      expect(p.bytes, isNotEmpty);
+    } on PhotoFailure {
+      // תקין.
+    }
+    expect('${const PhotoFailure('bad image')}', 'PhotoFailure(bad image)');
+  });
+
   test('not an image fails', () {
     expect(
       () => compressPhotoBytes(Uint8List.fromList([1, 2, 3])),

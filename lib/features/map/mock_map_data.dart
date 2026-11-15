@@ -271,10 +271,10 @@ final mockMapData = MapData(
     _p('out', 'cam', null, 1500, 600, 'מצלמה חצר מזרחית'),
     _p('out', 'cam', null, 1650, 1460, 'מצלמה דרומית'),
     // השערים במקומם בתמונה המדומה (`gates` ב-tool/gen_mock_map.dart).
-    _p('out', 'gate', null, 1978, 431, 'שער ראשי'),
-    _p('out', 'gate', null, 1966, 1048, 'שער אושרה'),
-    _p('out', 'gate', null, 1493, 571, 'שער 1'),
-    _p('out', 'gate', null, 1467, 376, 'שער 2'),
-    _p('out', 'gate', null, 422, 1539, 'שער 3'),
+    _p('out', 'gate', null, 1956, 430, 'שער ראשי'),
+    _p('out', 'gate', null, 1944, 1050, 'שער אושרה'),
+    _p('out', 'gate', null, 1485, 566, 'שער 1'),
+    _p('out', 'gate', null, 1460, 370, 'שער 2'),
+    _p('out', 'gate', null, 432, 1532, 'שער 3'),
   ],
 );

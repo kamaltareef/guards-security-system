@@ -108,7 +108,11 @@ class _ReportViewState extends ConsumerState<ReportView> {
       final item = itemForReport(
         ref.read(templateProvider).value,
         ref.read(checksProvider(shift)).value,
-        pendingItemIds(ref.read(outboxEntriesProvider).value ?? [], shift),
+        pendingItemIds(
+          ref.read(outboxEntriesProvider).value ?? [],
+          shift,
+          guardUid: widget.profile.uid,
+        ),
         _draft.type!,
       );
       final result = await sendReport(

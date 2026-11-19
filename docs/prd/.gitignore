@@ -1,0 +1,3 @@
+# Build output of src/build.py (has a local font path); the PDF is the deliverable.
+PRD-NightGuard.html
+__pycache__/

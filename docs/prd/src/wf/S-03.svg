@@ -1,0 +1,14 @@
+<!-- S-03 כרטיס נקודה (חלונית) -->
+<g>
+<!--SHEET:190-->
+<circle cx="166" cy="212" r="11" class="wf-fill"/>
+<text x="150" y="210" class="wf-t wf-b">ארון כיבוי חיצוני</text>
+<text x="150" y="222" class="wf-s">ארון ציוד כיבוי אש, שטח חיצוני</text>
+<rect x="12" y="234" width="166" height="30" rx="4" class="wf-note"/>
+<text x="172" y="246" class="wf-s">נקודה לדוגמה. המיקום והפרטים יוחלפו</text>
+<text x="172" y="257" class="wf-s">במידע אמיתי מהקב"ט.</text>
+<text x="178" y="282" class="wf-s">ארון אדום עם ציוד כיבוי אש.</text>
+<text x="178" y="302" class="wf-s">בדיקה אחרונה</text><text x="60" y="302" class="wf-s wf-b">יעודכן</text>
+<text x="178" y="318" class="wf-s">בדיקה הבאה</text><text x="60" y="318" class="wf-s wf-b">יעודכן</text>
+<!--CO:1,2,212--><!--CO:2,2,249--><!--CO:3,2,282--><!--CO:4,2,310-->
+</g>

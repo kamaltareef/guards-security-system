@@ -1,0 +1,54 @@
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" class="fig">
+  <rect x="10" y="10" width="880" height="300" rx="14" class="d-sys"/>
+  <text x="790" y="32" text-anchor="middle" class="d-title">הטלפון (Android / iOS)</text>
+
+  <rect x="30" y="44" width="840" height="50" rx="8" class="d-box d-accent"/>
+  <text x="450" y="64" text-anchor="middle" class="d-strong">מסכים (lib/features)</text>
+  <text x="450" y="82" text-anchor="middle" class="d-small">כניסה · מפה · דיווח · יומן משמרת · צ'ק ליסט · שכבות · שומרים</text>
+
+  <rect x="30" y="114" width="840" height="40" rx="8" class="d-box"/>
+  <text x="450" y="139" text-anchor="middle">ניהול מצב: Riverpod (providers.dart, המקום היחיד שבוחר מימוש)</text>
+
+  <rect x="250" y="174" width="620" height="44" rx="8" class="d-box"/>
+  <text x="560" y="192" text-anchor="middle" class="d-strong">ממשקי נתונים (repositories.dart)</text>
+  <text x="560" y="208" text-anchor="middle" class="d-small">Auth · Users · Map · Reports · Checklist · Network</text>
+
+  <rect x="250" y="240" width="300" height="54" rx="8" class="d-box d-dashbox"/>
+  <text x="400" y="262" text-anchor="middle">MockBackend</text>
+  <text x="400" y="280" text-anchor="middle" class="d-small">שרת מדומה בזיכרון: פיתוח ובדיקות</text>
+  <rect x="570" y="240" width="300" height="54" rx="8" class="d-box d-accent"/>
+  <text x="720" y="262" text-anchor="middle">מימוש Firebase (השלב הבא)</text>
+  <text x="720" y="280" text-anchor="middle" class="d-small">כולל מטמון Firestore בטלפון</text>
+
+  <rect x="30" y="174" width="200" height="120" rx="8" class="d-box"/>
+  <text x="130" y="194" text-anchor="middle" class="d-strong">שירותי המכשיר</text>
+  <text x="130" y="216" text-anchor="middle" class="d-small">מצלמה וגלריה (image_picker)</text>
+  <text x="130" y="236" text-anchor="middle" class="d-small">מצב רשת (connectivity_plus)</text>
+  <text x="130" y="256" text-anchor="middle" class="d-small">תור דיווחים בקבצים (Outbox)</text>
+  <text x="130" y="276" text-anchor="middle" class="d-small">חיוג לטלפון (url_launcher)</text>
+
+  <g class="d-line">
+    <line x1="450" y1="94" x2="450" y2="112" marker-end="url(#arr)"/>
+    <line x1="560" y1="154" x2="560" y2="172" marker-end="url(#arr)"/>
+    <line x1="130" y1="154" x2="130" y2="172" marker-end="url(#arr)"/>
+    <line x1="400" y1="218" x2="400" y2="238" marker-end="url(#arr)"/>
+    <line x1="720" y1="218" x2="720" y2="238" marker-end="url(#arr)"/>
+  </g>
+
+  <rect x="250" y="340" width="640" height="118" rx="14" class="d-sys d-cloud"/>
+  <text x="800" y="362" text-anchor="middle" class="d-title">Firebase (תוכנית Spark החינמית)</text>
+  <rect x="270" y="376" width="270" height="66" rx="8" class="d-box"/>
+  <text x="405" y="400" text-anchor="middle" class="d-strong">Firebase Authentication</text>
+  <text x="405" y="420" text-anchor="middle" class="d-small">חשבון לכל משתמש, נגזר מתעודת הזהות</text>
+  <rect x="560" y="376" width="310" height="66" rx="8" class="d-box"/>
+  <text x="715" y="400" text-anchor="middle" class="d-strong">Cloud Firestore + Security Rules</text>
+  <text x="715" y="420" text-anchor="middle" class="d-small">12 אוספים, האזנה בזמן אמת, גם התמונות</text>
+  <line x1="660" y1="294" x2="430" y2="374" class="d-line" marker-end="url(#arr)"/>
+  <line x1="760" y1="294" x2="760" y2="374" class="d-line" marker-end="url(#arr)"/>
+
+  <rect x="10" y="356" width="200" height="70" rx="8" class="d-box d-dashbox"/>
+  <text x="110" y="380" text-anchor="middle">מתחזק המערכת</text>
+  <text x="110" y="400" text-anchor="middle" class="d-small">סקריפט טעינה: מפה, מערכים</text>
+  <text x="110" y="415" text-anchor="middle" class="d-small">ושכבות (לא מהאפליקציה)</text>
+  <path d="M210,391 L230,391 L230,452 L715,452 L715,444" class="d-line d-dash" marker-end="url(#arr)"/>
+</svg>

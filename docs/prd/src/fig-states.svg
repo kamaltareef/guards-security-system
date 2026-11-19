@@ -1,0 +1,31 @@
+<svg viewBox="0 0 900 210" xmlns="http://www.w3.org/2000/svg" class="fig">
+  <circle cx="870" cy="70" r="9" class="d-dot"/>
+  <line x1="861" y1="70" x2="812" y2="70" class="d-line" marker-end="url(#arr)"/>
+  <rect x="680" y="46" width="130" height="48" rx="22" class="d-box"/>
+  <text x="745" y="67" text-anchor="middle" class="d-strong">טיוטה</text>
+  <text x="745" y="84" text-anchor="middle" class="d-small">בטופס, לא נשמרה</text>
+  <path d="M700,46 C700,14 790,14 790,46" class="d-line" marker-end="url(#arr)"/>
+  <text x="745" y="18" text-anchor="middle" class="d-small d-muted">שגיאת טופס</text>
+
+  <line x1="680" y1="70" x2="532" y2="70" class="d-line" marker-end="url(#arr)"/>
+  <text x="606" y="62" text-anchor="middle" class="d-small">שליחה, אין קליטה</text>
+  <rect x="380" y="46" width="150" height="48" rx="22" class="d-box d-warn"/>
+  <text x="455" y="67" text-anchor="middle" class="d-strong">בתור בטלפון</text>
+  <text x="455" y="84" text-anchor="middle" class="d-small">"ממתין לשליחה"</text>
+  <path d="M400,94 C400,124 510,124 510,94" class="d-line" marker-end="url(#arr)"/>
+  <text x="455" y="136" text-anchor="middle" class="d-small d-muted">ניסיון נכשל / נקטע</text>
+
+  <line x1="380" y1="70" x2="232" y2="70" class="d-line" marker-end="url(#arr)"/>
+  <text x="306" y="62" text-anchor="middle" class="d-small">חזרה קליטה</text>
+  <path d="M745,94 L745,170 L160,170 L160,96" class="d-line" marker-end="url(#arr)"/>
+  <text x="450" y="164" text-anchor="middle" class="d-small">שליחה עם קליטה</text>
+  <rect x="80" y="46" width="150" height="48" rx="22" class="d-box d-ok"/>
+  <text x="155" y="67" text-anchor="middle" class="d-strong">נשלח</text>
+  <text x="155" y="84" text-anchor="middle" class="d-small">ביומן של כולם, נעול</text>
+  <line x1="80" y1="70" x2="40" y2="70" class="d-line" marker-end="url(#arr)"/>
+  <circle cx="30" cy="70" r="9" class="d-dot-end"/><circle cx="30" cy="70" r="5" class="d-dot"/>
+
+  <line x1="455" y1="138" x2="455" y2="138" />
+  <path d="M530,94 L600,140 L600,192" class="d-line d-dash" marker-end="url(#arr)"/>
+  <text x="660" y="200" text-anchor="middle" class="d-small d-muted">יציאה מהחשבון ואישור: נמחק מהטלפון</text>
+</svg>

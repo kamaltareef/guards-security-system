@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – מסמך דרישות מוצר (PRD)</title>
+<!--CSS-->
+</head>
+<body>
+<!--DEFS-->
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div class="cover-band">
+    <div class="cover-kicker">מכללת כנרת · תשפ״ז · סמסטר א׳ · פיתוח אפליקציות מובייל חכמות עם AI</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">NightGuard</div>
+      <div class="cover-sub">מערכת שומרים לאתר בית האריזה: מפה, דיווחים, יומן וצ'ק ליסט למשמרת הלילה</div>
+    </div></div>
+    <div class="cover-en">PRD · Product Requirements Document</div>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta"><div class="k">גרסת המסמך</div><div class="v">1.0 (הגשה ראשונה)</div></div>
+    <div class="meta"><div class="k">תאריך עדכון</div><div class="v">19.11.2026</div></div>
+    <div class="meta"><div class="k">פלטפורמה</div><div class="v">Flutter (Dart) · Android, iOS</div></div>
+    <div class="meta"><div class="k">מרצה</div><div class="v">חאלד זועבי</div></div>
+  </div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody>
+      <tr><td class="id">0.9</td><td>16.11.2026</td><td>טיוטה: מבנה 15 החלקים, דרישות ותרשימים מתוך האפיון והקוד הקיים.</td></tr>
+      <tr><td class="id">1.0</td><td>19.11.2026</td><td>גרסה להגשה: סיפורי משתמש עם קריטריוני קבלה, Wireframes, מדדים, סיכונים ואבני דרך.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">איך לקרוא את המסמך</h3>
+  <table>
+    <thead><tr><th>קידומת</th><th>משמעות</th><th>איפה</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-n</td><td>מטרה ומדד הצלחה</td><td>חלק 6</td></tr>
+      <tr><td class="id">FR-nn</td><td>דרישה פונקציונלית</td><td>חלק 8</td></tr>
+      <tr><td class="id">US-nn</td><td>סיפור משתמש עם קריטריוני קבלה (בהינתן · כאשר · אז)</td><td>חלק 9</td></tr>
+      <tr><td class="id">S-nn</td><td>מסך באפליקציה</td><td>חלק 10</td></tr>
+      <tr><td class="id">NFR-nn</td><td>דרישה לא פונקציונלית</td><td>חלק 13</td></tr>
+      <tr><td class="id">R-nn</td><td>סיכון</td><td>חלק 14</td></tr>
+      <tr><td class="id">Q-nn</td><td>שאלה פתוחה</td><td>חלק 15</td></tr>
+    </tbody>
+  </table>
+  <p>שמות האוספים והשדות במסד הנתונים (למשל <code>reports</code>, <code>guardUid</code>) כתובים באנגלית כמו בקוד, וזהים בכל המסמך.</p>
+
+  <div class="cover-note">כל הנתונים במסמך ובאפליקציה מדומים: המפה, שמות הנקודות, השמות, מספרי הזהות והטלפונים מומצאים. אין במסמך מיקומים אמיתיים, צילום אוויר אמיתי או פרטים של אנשים אמיתיים.</div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="toc">
+  <div class="group-h" style="--g:var(--ink)"><span class="tag">תוכן</span><h2>תוכן העניינים</h2></div>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · המוצר והבעיה</h4>
+      <div class="toc-row"><span class="n">01</span>פרטי הפרויקט וחברי הצוות</div>
+      <div class="toc-row"><span class="n">02</span>תקציר המוצר והחזון</div>
+      <div class="toc-row"><span class="n">03</span>הבעיה והצורך</div>
+      <div class="toc-row"><span class="n">04</span>קהל היעד וסוגי המשתמשים <span class="p">תרשים 1: Use Case</span></div>
+      <div class="toc-row"><span class="n">05</span>פתרונות קיימים ובידול</div>
+      <div class="toc-row"><span class="n">06</span>מטרות ומדדי הצלחה</div>
+    </div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">07</span>היקף המוצר ותעדוף (MoSCoW, MVP)</div>
+      <div class="toc-row"><span class="n">08</span>דרישות פונקציונליות (FR-01 – FR-42)</div>
+      <div class="toc-row"><span class="n">09</span>סיפורי משתמש ותרחישי שימוש <span class="p">תרשימים <span class="ltr">2–3</span></span></div>
+    </div>
+    <div class="toc-group grp-c"><h4>ג · איך זה נראה ועובד</h4>
+      <div class="toc-row"><span class="n">10</span>מסכים וחוויית משתמש <span class="p">תרשימים <span class="ltr">4–6</span>: User Flow, Wireframes, צילומי מסך</span></div>
+      <div class="toc-row"><span class="n">11</span>נתונים וממשקים חיצוניים <span class="p">תרשימים <span class="ltr">7–8</span> ERD, ארכיטקטורה</span></div>
+      <div class="toc-row"><span class="n">12</span>פלטפורמות ויכולות מכשיר</div>
+      <div class="toc-row"><span class="n">13</span>דרישות לא פונקציונליות</div>
+    </div>
+    <div class="toc-group grp-d"><h4>ד · התכנון קדימה</h4>
+      <div class="toc-row"><span class="n">14</span>הנחות, אילוצים, תלויות וסיכונים</div>
+      <div class="toc-row"><span class="n">15</span>אבני דרך ושאלות פתוחות <span class="p">תרשים 9: לוח זמנים</span></div>
+      <div class="toc-row"><span class="n">+</span>נספח: מקורות ובדיקה לפני הגשה</div>
+    </div>
+  </div>
+
+  <h3 style="--g:var(--ink); margin-top:16px">רשימת התרשימים</h3>
+  <table>
+    <thead><tr><th class="id">#</th><th>תרשים</th><th>סוג</th><th>חלק</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1</td><td>סוגי המשתמשים והפעולות שלהם</td><td>Use Case</td><td>4, 8</td></tr>
+      <tr><td class="id">2</td><td>תהליך שליחת דיווח, כולל קליטה חלשה ושגיאות</td><td>תרשים תהליך</td><td>9</td></tr>
+      <tr><td class="id">3</td><td>מחזור החיים של דיווח</td><td>תרשים מצבים</td><td>9, 13</td></tr>
+      <tr><td class="id">4</td><td>המעברים בין המסכים</td><td>User Flow</td><td>10</td></tr>
+      <tr><td class="id">5א–5ד</td><td>כל 15 המסכים, עם רכיבים ממוספרים ומקרא</td><td>Wireframes</td><td>10</td></tr>
+      <tr><td class="id">6</td><td>12 צילומי מסך מהאפליקציה, עם נתונים מדומים</td><td>צילומי מסך</td><td>10</td></tr>
+      <tr><td class="id">7</td><td>הישויות והקשרים במסד הנתונים</td><td>ERD</td><td>11</td></tr>
+      <tr><td class="id">8</td><td>רכיבי המערכת והשירותים החיצוניים</td><td>ארכיטקטורה</td><td>11</td></tr>
+      <tr><td class="id">9</td><td>אבני הדרך על ציר הזמן</td><td>Gantt</td><td>15</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ===================== GROUP A ===================== -->
+<div class="grp-a">
+<div class="group-h"><span class="tag">קבוצה א</span><h2>המוצר והבעיה</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>פרטי הפרויקט וחברי הצוות</h2></div>
+  <table>
+    <tbody>
+      <tr><td style="width:24%"><b>שם האפליקציה</b></td><td><b>NightGuard</b> (בתוך האפליקציה: "מערכת שומרים – בית האריזה")</td></tr>
+      <tr><td><b>תיאור במשפט</b></td><td>אפליקציה לשומרי לילה ולקב"ט של אתר בית אריזה: מפת האתר עם ציוד הבטיחות, דיווחים עם תמונות שעובדים גם בלי קליטה, יומן משמרת משותף וצ'ק ליסט לילי.</td></tr>
+      <tr><td><b>קורס</b></td><td>פיתוח אפליקציות מובייל חכמות עם AI · מכללת כנרת · תשפ״ז, סמסטר א׳ · המרצה: חאלד זועבי</td></tr>
+      <tr><td><b>טכנולוגיה</b></td><td>Flutter בשפת Dart, ניהול מצב ב-Riverpod, ובהמשך Firebase (Authentication ו-Cloud Firestore)</td></tr>
+      <tr><td><b>מצב נוכחי</b></td><td>כל המסכים בנויים ורצים מול שרת מדומה שמתנהג כמו Firestore, עם 327 בדיקות אוטומטיות שעוברות. נבדק על טלפון אמיתי (Samsung). השלב הבא: חיבור ל-Firebase.</td></tr>
+      <tr><td><b>גרסת המסמך</b></td><td>1.0 · עודכן 19.11.2026</td></tr>
+    </tbody>
+  </table>
+  <h3>חברי הצוות וחלוקת אחריות ראשונית</h3>
+  <p>אנחנו צוות של שני שותפים. אין חלוקה קבועה לתחומים: כל אחד מאיתנו עובד בכל חלקי הפרויקט, וכל משימה נלקחת לפי מי שפנוי. כל שינוי בקוד נבדק על ידי השותף השני לפני שהוא נכנס לגרסה הראשית.</p>
+  <table>
+    <thead><tr><th style="width:26%">חבר/ת צוות</th><th>תחום אחריות ראשוני</th></tr></thead>
+    <tbody>
+      <tr><td>כמאל טריף</td><td>אחריות מלאה: אפיון, פיתוח Flutter, שכבת הנתונים ו-Firebase, בדיקות ותיעוד</td></tr>
+      <tr><td>מריה מטר</td><td>אחריות מלאה: אפיון, פיתוח Flutter, שכבת הנתונים ו-Firebase, בדיקות ותיעוד</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>תקציר המוצר והחזון</h2></div>
+  <h3>מה האפליקציה עושה</h3>
+  <p class="lead">NightGuard היא אפליקציית מובייל בעברית לשומרים שמאבטחים בלילה אתר של בית אריזה (מבנים, מחסנים, חדרי קירור ושערים), ולקב"ט שאחראי עליהם. השומר רואה על מפת האתר איפה כל ארון כיבוי, גלאי, מצלמה ושער; מדווח על סגירת שערים, פתיחה, סיור, אירוע חריג או תקלה, עם תמונות מהמצלמה; ומסמן את המשימות של הלילה. הדיווח נשמר בטלפון גם כשאין קליטה ונשלח לבד כשהיא חוזרת. כל הדיווחים מופיעים ביומן משותף, כך שהקב"ט והשומרים רואים מה קרה בכל לילה. הקב"ט מנהל מתוך האפליקציה את רשימת המשימות, את הנקודות במפה ואת רשימת השומרים.</p>
+  <div class="cols">
+    <div class="card"><h4>המטרה</h4>להחליף את קבוצת הוואטסאפ, היומן המודפס וההעברה בעל פה בכלי אחד שמתעד כל לילה בצורה אחידה, עם תמונות, שעה ושם, ושמאפשר לקב"ט לבדוק בבוקר שהכול בוצע.</div>
+    <div class="card"><h4>הערך למשתמשים</h4>
+      <ul class="tight">
+        <li><b>שומר:</b> דיווח בדקה, גם בפינה בלי קליטה; יודע איפה הציוד גם בלילה הראשון שלו.</li>
+        <li><b>קב"ט:</b> תמונה מלאה של הלילה במקום אחד; שליטה במי נכנס למערכת; מפה שמתעדכנת אצל כולם מיד.</li>
+      </ul></div>
+  </div>
+  <div class="callout yellow"><div class="t">החזון</div>
+  כל משמרת לילה באתר מתועדת במלואה, בלי פער בין מה שנעשה בשטח למה שהקב"ט יודע. בגרסה המלאה: תזכורות לפני כל משימה, התראה מיידית לקב"ט על אירוע חריג, סיכום לילה אוטומטי, ייצוא היומן למסמך, ובהמשך גם תמיכה בכמה אתרים ומשמרות.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>הבעיה והצורך</h2></div>
+  <h3>מי סובל מהבעיה, וממה בדיוק</h3>
+  <table>
+    <thead><tr><th style="width:18%">מי</th><th>ממה</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר הלילה</b></td><td>עובד לבד, בחושך, באתר גדול עם כמה מבנים ושערים. שומר חדש לא יודע איפה ארון הכיבוי הקרוב, איזה גלאי שייך לאיזה לוח אזעקה ואיפה כל שער. בחלק מהאתר (חדרי קירור, מבנים עם תקרת פח, השוליים של האתר) הקליטה חלשה, ותמונה שנשלחת בוואטסאפ נתקעת או לא נשלחת בכלל.</td></tr>
+      <tr><td><b>הקב"ט</b></td><td>לא נמצא באתר בלילה. כדי לדעת אם השערים נסגרו, אם האזעקה נדרכה ואם נעשה סיור, הוא צריך לגלול בקבוצת צ'אט שמעורבבים בה הודעות אישיות, או לחכות ליומן ידני בבוקר. אין לו דרך לבדוק במה בדיוק נדרכה האזעקה, מי דיווח ומתי.</td></tr>
+      <tr><td><b>הנהלת האתר</b></td><td>אחרי פריצה, שריפה או נזק, צריך לשחזר מה קרה באותו לילה. תיעוד מפוזר (צ'אט, נייר, טלפון) קשה לשחזור ולא תמיד מוכיח שהשער נסגר בפועל.</td></tr>
+    </tbody>
+  </table>
+  <h3>איך מתמודדים איתה היום, ומה לא עובד</h3>
+  <ul>
+    <li><b>קבוצת וואטסאפ:</b> תמונה של השער עם "נסגר". אין מבנה קבוע, אין בדיקה שצורפה תמונה, הודעות נבלעות, שומר שעזב נשאר עם כל ההיסטוריה בטלפון, ואין הבחנה בין לילות.</li>
+    <li><b>יומן משמרת מודפס:</b> נכתב בסוף המשמרת מהזיכרון, בלי תמונות, ולא נגיש לקב"ט בזמן אמת.</li>
+    <li><b>חניכה בעל פה ותרשים מודפס של האתר:</b> לא מתעדכן כשמזיזים ציוד, ולא זמין בשטח בלילה.</li>
+    <li><b>רשימת משימות על הקיר:</b> אין דרך לדעת אם המשימה בוצעה, על ידי מי, ואם שומר אחר כבר עשה אותה.</li>
+  </ul>
+  <h3>למה צריך את הפתרון, ומה מראה שהבעיה אמיתית</h3>
+  <p>הצורך עלה מאתר אמיתי, שבו כבר נבנתה ונוסתה גרסת Web של המערכת לפני הקורס. השימוש בה הראה שלושה דברים: השומרים צריכים לדווח מהטלפון עם תמונה בתוך פחות מדקה; דיווח שנכשל בגלל קליטה חלשה הוא הבעיה הכי מתסכלת; ומפה עם הציוד היא מה ששומרים חדשים פותחים הכי הרבה. בגרסת Web התור בדפדפן לא תמיד שורד סגירה, והמצלמה והגלריה תלויות בדפדפן. לכן הגרסה הזו נכתבת מחדש כאפליקציה ב-Flutter, עם אותם מסכים ואותו עיצוב, ועם תור דיווחים בקבצים בטלפון.</p>
+  <div class="callout"><div class="t">הבעיה בשורה אחת</div>תיעוד משמרת הלילה באתר מפוזר, חלקי ונשען על קליטה, ולכן הקב"ט לא יודע בוודאות מה נעשה בכל לילה, ושומר חדש לא יודע איפה הציוד.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>קהל היעד וסוגי המשתמשים</h2></div>
+  <p>יש שני תפקידים באפליקציה: <b>שומר</b> (<code>guard</code>) ו<b>קב"ט</b> (<code>officer</code>). התפקיד נשמר בשדה <code>role</code> של <code>users</code>, ומשתמש מושבת (<code>active = false</code>) לא יכול להשתמש באפליקציה. אין הרשמה עצמית: רק הקב"ט רושם משתמשים.</p>
+  <table>
+    <thead><tr><th style="width:13%">סוג משתמש</th><th style="width:29%">מאפיינים וצרכים</th><th style="width:31%">מה מותר לו לעשות</th><th>מה אסור לו</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר</b><br><span class="pill should">רוב המשתמשים</span></td>
+        <td>עובד במשמרת לילה <span class="ltr">21:00–05:00</span>, לרוב לבד. גילאים ורקע מגוונים, חלקם לא רגילים לאפליקציות. מחזיק טלפון ביד אחת ופנס ביד השנייה. צריך פעולות קצרות, טקסט ברור, מצב כהה, ועבודה גם בלי קליטה.</td>
+        <td>להיכנס עם ת.ז; לראות את המפה, המערכים והנקודות; לשלוח דיווח בשמו; לראות את כל הדיווחים ביומן המשותף; לסמן משימות של הלילה הנוכחי; לעבור בין מצב בהיר לכהה; לצאת מהחשבון.</td>
+        <td>לערוך או למחוק דיווח (גם שלו); לדווח בשם שומר אחר; לסמן משימה בלילה שאינו הנוכחי; לשנות את רשימת המשימות או את המפה; לראות ת.ז וטלפונים; לראות או לנהל משתמשים.</td></tr>
+      <tr><td><b>קב"ט</b><br><span class="pill next"><span class="ltr">1–2</span> באתר</span></td>
+        <td>אחראי הביטחון של האתר. עובד ביום ולפעמים בלילה, בודק את היומן בבוקר, מעדכן את הצוות ואת הציוד. צריך תמונה מלאה של הלילה, שליטה במי נכנס, ויכולת לעדכן את המפה והמשימות בלי מתכנת.</td>
+        <td>כל מה שמותר לשומר, וגם: לבחור לילה אחר בצ'ק ליסט; לערוך את רשימת המשימות; להוסיף, לערוך ולמחוק נקודות במפה; לרשום שומר או קב"ט; לערוך שם, תפקיד וטלפון; להשבית ולהפעיל משתמשים; לראות ת.ז, טלפונים ו"שינויים אחרונים".</td>
+        <td>לשנות את התפקיד שלו או להשבית את עצמו (רק קב"ט אחר); לשנות ת.ז אחרי רישום; לערוך או למחוק דיווחים וסימונים; לערוך את "שינויים אחרונים"; לשנות את תמונת המפה, המערכים והשכבות (רק מתחזק המערכת).</td></tr>
+      <tr><td><b>משתמש מושבת</b></td>
+        <td>שומר שעזב או שהושבת זמנית.</td>
+        <td>לנסות להיכנס ולקבל הודעה ברורה.</td>
+        <td>כל השאר. אם הושבת בזמן שהוא מחובר, האפליקציה מנתקת אותו מיד.</td></tr>
+      <tr><td><b>מתחזק המערכת</b><br><span class="pill wont">לא משתמש באפליקציה</span></td>
+        <td>מי שמקים את המערכת לאתר.</td>
+        <td>לטעון את תמונת המפה, המערכים והשכבות בסקריפט, מחוץ לאפליקציה.</td>
+        <td>אין לו ממשק באפליקציה, ולכן הוא לא חלק מהמשתמשים במסמך.</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Use Case: סוגי המשתמשים והפעולות הזמינות להם</div>
+    <!--FIG:usecase-->
+    <figcaption><b>מה רואים:</b> שני השחקנים, שומר וקב"ט, ומקרי השימוש שלהם בתוך גבול המערכת. הקב"ט יורש את כל מה שהשומר עושה (חץ ההורשה), ומעל הקו המקווקו יש מה שמותר לכל משתמש פעיל. "שליחת דיווח" תמיד כוללת את התור בטלפון («include»), ו"סימון משימה" יכול להתבצע דרך דיווח («extend»). <b>למה זה חשוב:</b> התרשים הוא הבסיס להרשאות בכללי האבטחה. ליד כל מקרה שימוש מופיעות הדרישות שלו מחלק 8.</figcaption>
+  </figure>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>פתרונות קיימים ובידול</h2></div>
+  <table>
+    <thead><tr><th style="width:20%">פתרון</th><th style="width:40%">מה הוא עושה</th><th>מה חסר בו, מנקודת המבט של השומר והקב"ט</th></tr></thead>
+    <tbody>
+      <tr><td><b>קבוצת וואטסאפ</b></td><td>שליחת תמונות והודעות לכל הצוות. חינמי ומוכר לכולם.</td><td>אין מבנה, אין חובת תמונה, אין הפרדה לפי לילות, אין צ'ק ליסט, אין מפה, ושומר שעזב נשאר עם ההיסטוריה. בקליטה חלשה ההודעה ממתינה, אבל קשה לדעת מה נשלח.</td></tr>
+      <tr><td><b>Google Forms + Sheets</b></td><td>טופס עם שדות קבועים, שהתשובות שלו נאספות לטבלה.</td><td>דורש קליטה בזמן המילוי; העלאת תמונות מוגבלת ודורשת חשבון Google; אין מפה; אין סימון משימות; אין ניהול הרשאות לפי תפקיד.</td></tr>
+      <tr><td><b>מערכות סיורים מסחריות</b><br><span class="d-muted" style="font-size:8pt">למשל QR-Patrol, TrackTik, Silvertrac</span></td><td>ניהול סיורים בנקודות ביקורת (תגי NFC או QR), דוחות אירועים, מעקב מיקום ולוח בקרה, לרוב לחברות אבטחה גדולות.</td><td>בתשלום חודשי לכל משתמש; דורשות התקנת תגים בשטח; ממשק באנגלית בלי RTL מלא; הרבה יכולות שאתר אחד לא צריך; אין שכבות של ציוד הבטיחות הספציפי של האתר.</td></tr>
+      <tr><td><b>יומן מודפס ותרשים על הקיר</b></td><td>תיעוד ידני בסוף המשמרת.</td><td>בלי תמונות ובלי שעה מדויקת, לא נגיש מרחוק, לא מתעדכן.</td></tr>
+    </tbody>
+  </table>
+  <h3>טבלת השוואה: יכולות מול פתרונות</h3>
+  <table>
+    <thead><tr><th>יכולת</th><th class="c">וואטסאפ</th><th class="c">Forms</th><th class="c">מערכת מסחרית</th><th class="c">NightGuard</th></tr></thead>
+    <tbody>
+      <tr><td>עברית ו-RTL מלא</td><td class="c">✓</td><td class="c">✓</td><td class="c">חלקי</td><td class="c">✓</td></tr>
+      <tr><td>דיווח בלי קליטה עם תמונות, שנשלח לבד ושורד סגירה</td><td class="c">חלקי</td><td class="c">✗</td><td class="c">משתנה</td><td class="c">✓</td></tr>
+      <tr><td>חובת תמונה בסגירה ובפתיחה של שערים</td><td class="c">✗</td><td class="c">חלקי</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>מפת האתר עם שכבות ציוד (כיבוי, אזעקה, מצלמות, גלאי עשן, שערים)</td><td class="c">✗</td><td class="c">✗</td><td class="c">חלקי</td><td class="c">✓</td></tr>
+      <tr><td>צ'ק ליסט לילי שמסתמן דרך הדיווח</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>יומן לפי לילות, עם סינון לפי סוג ושומר</td><td class="c">✗</td><td class="c">חלקי</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>הרשאות לפי תפקיד והשבתה מיידית</td><td class="c">✗</td><td class="c">חלקי</td><td class="c">✓</td><td class="c">✓</td></tr>
+      <tr><td>בלי חומרה בשטח ובלי עלות חודשית</td><td class="c">✓</td><td class="c">✓</td><td class="c">✗</td><td class="c">✓</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">הייחוד של NightGuard</div>מוצר קטן שתפור לאתר אחד: עברית מלאה, מפה של האתר עם הציוד שלו, דיווח שלא הולך לאיבוד גם בלי קליטה, וצ'ק ליסט שמחובר לדיווחים, בלי חומרה ובלי עלות (תוכנית Firebase החינמית). מערכות מסחריות מתאימות לחברת אבטחה עם עשרות אתרים; NightGuard מתאימה לקב"ט אחד עם כמה שומרים. <span class="d-muted">(ההשוואה למערכות המסחריות מבוססת על המידע הכללי באתרים שלהן, ולא על ניסיון בשימוש.)</span></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>מטרות ומדדי הצלחה</h2></div>
+  <p>"עלייה לאוויר" (Go-live) = היום שבו השומרים מתחילים להשתמש באפליקציה המחוברת ל-Firebase במקום בקבוצת הצ'אט. את המדדים אפשר לחשב ישירות מהנתונים: <code>reports</code>, <code>checks</code> ו-<code>users</code>.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th style="width:22%">מטרה</th><th style="width:36%">מדד: מה מודדים</th><th style="width:14%">יעד (מספר)</th><th>תוך כמה זמן</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-1</td><td>כל לילה מתועד</td><td>אחוז הלילות שיש בהם דיווח "סגירת שערים" ודיווח "פתיחת שערים", כל אחד עם תמונה אחת לפחות</td><td>≥ 95%</td><td>4 שבועות אחרי העלייה לאוויר</td></tr>
+      <tr><td class="id">G-2</td><td>אף דיווח לא הולך לאיבוד</td><td>אחוז הדיווחים שנשמרו בתור בטלפון והגיעו לשרת; והזמן מחזרת הקליטה עד שהגיעו</td><td>100%; תוך ≤ 2 דקות</td><td>מהשבוע הראשון, נבדק במצב טיסה לפני כל הגשה</td></tr>
+      <tr><td class="id">G-3</td><td>דיווח מהיר</td><td>זמן חציוני מפתיחת לשונית "דיווח" עד "הדיווח נשלח", בסגירת שערים עם 2 תמונות</td><td>≤ 60 שניות</td><td>בבדיקת שימושיות עם 3 שומרים, עד 26.12.2026</td></tr>
+      <tr><td class="id">G-4</td><td>שומר חדש מכיר את האתר</td><td>מספר המשימות (מתוך 5) שבהן שומר חדש מוצא במפה נקודה שביקשו ממנו (למשל "גלגלון כיבוי במבנה 2") תוך 30 שניות</td><td>≥ 4 מתוך 5</td><td>בבדיקת שימושיות, עד 26.12.2026</td></tr>
+      <tr><td class="id">G-5</td><td>המשימות מבוצעות ונראות</td><td>אחוז המשימות ברשימה שסומנו "בוצע" בכל לילה (ממוצע שבועי)</td><td>≥ 90%</td><td>4 שבועות אחרי העלייה לאוויר</td></tr>
+      <tr><td class="id">G-6</td><td>הקב"ט מבין את הלילה מהר</td><td>הזמן שלוקח לקב"ט לענות על "האם כל המשימות בוצעו, ומה חריג?" על הלילה הקודם</td><td>≤ 2 דקות</td><td>בבדיקת שימושיות עם הקב"ט</td></tr>
+      <tr><td class="id">G-7</td><td>כולם עוברים לאפליקציה</td><td>אחוז השומרים הפעילים שנכנסו לפחות פעם אחת ושלחו לפחות דיווח אחד בכל משמרת שלהם</td><td>100%</td><td>שבועיים אחרי העלייה לאוויר</td></tr>
+      <tr><td class="id">G-8</td><td>איכות</td><td>(1) כל הבדיקות האוטומטיות עוברות; (2) אחוז הפעלות בלי קריסה</td><td>100%; ≥ 99%</td><td>(1) לפני כל הגשה; (2) לאורך כל תקופת הניסיון</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<!-- ===================== GROUP B ===================== -->
+<div class="grp-b">
+<div class="group-h"><span class="tag">קבוצה ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>היקף המוצר ותעדוף</h2></div>
+  <p>התעדוף בשיטת MoSCoW: <span class="pill must">Must</span> חובה · <span class="pill should">Should</span> רצוי · <span class="pill could">Could</span> אם יהיה זמן · <span class="pill wont">Won't</span> לא בגרסה הזו. העמודה "MVP" מסמנת מה נכנס לגרסה הראשונה שנממש בקורס.</p>
+  <table>
+    <thead><tr><th style="width:21%">יכולת (מודול)</th><th>מה כוללת</th><th class="c" style="width:9%">עדיפות</th><th class="c" style="width:12%">גרסה</th><th style="width:13%">דרישות</th></tr></thead>
+    <tbody>
+      <tr><td><b>כניסה וחשבון</b></td><td>כניסה עם ת.ז, ניתוק מיידי של משתמש מושבת, יציאה עם אישור, מצב בהיר וכהה</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-01 – FR-05</td></tr>
+      <tr><td><b>מפת האתר</b></td><td>מערכים, שכבות ותתי-שכבה, נקודות, כרטיס נקודה ורשימה, זום והתאמה למסך</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-06 – FR-10</td></tr>
+      <tr><td><b>דיווחים</b></td><td>5 סוגים, עד 15 תמונות, אזעקה וסוג דריכה, דחיסה ומחיקת מיקום מהתמונות</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-11 – FR-16</td></tr>
+      <tr><td><b>עבודה בלי קליטה</b></td><td>תור בטלפון שורד סגירה, שליחה אוטומטית, מונה בכותרת</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-17 – FR-18</td></tr>
+      <tr><td><b>יומן משמרת</b></td><td>יומן משותף לפי לילות ושבועות, סינון, תמונות מוגדלות</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-19 – FR-21</td></tr>
+      <tr><td><b>צ'ק ליסט</b></td><td>משימות הלילה, סימון רגיל ודרך דיווח, עריכת הרשימה בידי הקב"ט</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-22 – FR-26</td></tr>
+      <tr><td><b>ניהול נקודות במפה</b></td><td>הוספה, עריכה, מחיקה ומיקום בגרירה</td><td class="c"><span class="pill should">Should</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-27 – FR-30</td></tr>
+      <tr><td><b>ניהול משתמשים</b></td><td>רישום, עריכה, השבתה והפעלה, שינויים אחרונים, חיוג</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td class="id">FR-31 – FR-36</td></tr>
+      <tr><td><b>חיבור לשרת אמיתי</b></td><td>Firebase Authentication ו-Cloud Firestore במקום השרת המדומה, עם כללי האבטחה</td><td class="c"><span class="pill must">Must</span></td><td class="c"><span class="pill mvp">MVP</span></td><td>חלקים 11, 13</td></tr>
+      <tr><td><b>תזכורות והתראות</b></td><td>תזכורת לשומר לפני משימה; התראה לקב"ט על אירוע חריג</td><td class="c"><span class="pill should">Should</span></td><td class="c"><span class="pill next">אחרי MVP</span></td><td class="id">FR-37 – FR-38</td></tr>
+      <tr><td><b>ייצוא יומן</b></td><td>ייצוא לילה או שבוע למסמך PDF</td><td class="c"><span class="pill could">Could</span></td><td class="c"><span class="pill next">אחרי MVP</span></td><td class="id">FR-39</td></tr>
+      <tr><td><b>סיכום לילה עם AI</b></td><td>סיכום טקסט קצר של הלילה לקב"ט מתוך הדיווחים</td><td class="c"><span class="pill could">Could</span></td><td class="c"><span class="pill next">אחרי MVP</span></td><td class="id">FR-40</td></tr>
+      <tr><td><b>כמה אתרים ומשמרות</b></td><td>כמה אתרים בחשבון אחד; משמרת יום</td><td class="c"><span class="pill could">Could</span></td><td class="c"><span class="pill next">אחרי MVP</span></td><td class="id">FR-41 – FR-42</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div class="card"><h4>MVP: מה נכנס לגרסה הראשונה בקורס</h4>
+      כל היכולות המסומנות <span class="pill mvp">MVP</span>: שש הלשוניות (מפה, דיווח, יומן משמרת, צ'ק ליסט, שכבות, שומרים) והכניסה, כשהן מחוברות ל-Firebase עם כללי אבטחה, ועובדות בלי קליטה. הנתונים בגרסה הזו מדומים (מפה, נקודות ומשתמשים מומצאים).</div>
+    <div class="card"><h4>מה יפותח בהמשך</h4>
+      <ul class="tight"><li>תזכורות לפני משימה והתראה לקב"ט על אירוע (FR-37, FR-38).</li><li>ייצוא היומן ל-PDF (FR-39).</li><li>סיכום לילה עם AI (FR-40).</li><li>כמה אתרים ומשמרת יום (FR-41, FR-42).</li><li>מעבר של התמונות ל-Cloud Storage אם המקום ב-Firestore ייגמר (R-03).</li></ul></div>
+  </div>
+  <div class="callout" style="--g:var(--danger)"><div class="t">מה במפורש לא נכלל בפרויקט <span class="pill wont">Won't</span></div>
+  <ul class="tight">
+    <li>מעקב מיקום (GPS) אחרי השומרים, ותגי NFC או QR בנקודות ביקורת.</li>
+    <li>חיבור לאזעקה, למצלמות או לשערים עצמם (צפייה במצלמות, דריכה מרחוק).</li>
+    <li>שיבוץ משמרות, נוכחות ושכר.</li>
+    <li>צ'אט בין השומרים (הדיווח הוא ערוץ התקשורת, לא שיחה).</li>
+    <li>עריכה או מחיקה של דיווחים אחרי השליחה (בכוונה: התיעוד צריך להיות אמין).</li>
+    <li>עריכת תמונת המפה, המערכים והשכבות מתוך האפליקציה (נטענים בסקריפט).</li>
+    <li>שימוש בנתונים אמיתיים של האתר בזמן הקורס.</li>
+  </ul></div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>דרישות פונקציונליות</h2></div>
+  <p>סוג משתמש: <b>כולם</b> = שומר וקב"ט פעילים; <b>קב"ט</b> = רק קב"ט פעיל. כל דרישה ספציפית וניתנת לבדיקה; סיפורי המשתמש בחלק 9 מפנים לדרישות האלה.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>תיאור הדרישה</th><th style="width:10%">סוג משתמש</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="4">כניסה וחשבון (S-01, מעטפת)</td></tr>
+      <tr><td class="id">FR-01</td><td>המערכת מאפשרת להיכנס עם מספר תעודת זהות בלבד, ובודקת לפני השליחה שהמספר תקין (<span class="ltr">5–9</span> ספרות, משלימה אפסים, ספרת ביקורת).</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-02</td><td>המערכת מכניסה רק משתמש שהקב"ט רשם ושהוא פעיל, ומציגה הודעה מתאימה לכל כישלון: ת.ז לא רשומה, משתמש לא פעיל, אין רשת, יותר מדי ניסיונות.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-03</td><td>המערכת מנתקת מיד משתמש מחובר שהקב"ט השבית, ומציגה לו "המשתמש לא פעיל. לפרטים פנו לקב"ט."</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-04</td><td>המערכת מאפשרת לצאת מהחשבון. אם יש בטלפון דיווחים עם תמונות שעוד לא נשלחו, היא מבקשת אישור ומסבירה שהם יימחקו.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-05</td><td>הכותרת מציגה את שם המשתמש ואת תפקידו, "אין קליטה" כשאין רשת, ואת מספר הדיווחים שממתינים בתור; ויש בה מעבר בין מצב בהיר לכהה.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">מפה (S-02, S-03)</td></tr>
+      <tr><td class="id">FR-06</td><td>המערכת מציגה את מפת האתר עם המערכים (מבנים ושטח חיצוני), ומאפשרת לבחור מערך בלחיצה על המבנה במפה או על כפתור עם שמו ומספר הנקודות בו.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07</td><td>המערכת מאפשרת לבחור אילו שכבות להציג ("הכול" או שכבות בודדות) ולהסתיר תתי-שכבה. בכניסה אף שכבה לא נבחרת, והבחירה נשמרת במעבר בין מערכים.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08</td><td>המערכת מציגה כל נקודה כסיכה בצבע ובאייקון של השכבה שלה, ובלחיצה פותחת כרטיס עם השם, התיאור והפרטים (מפתח וערך).</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-09</td><td>המערכת מציגה רשימה של הנקודות במערך, מקובצת לפי שכבה וממוינת לפי שם (מספרים בסדר מספרי), ולחיצה על שורה מראה את הנקודה במפה.</td><td>כולם</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-10</td><td>המערכת מאפשרת זום בכפתורים ובצביטה, גרירה, "התאמה למסך" ו"חזרה לכל האתר", בלי לצאת מגבולות תמונת האתר.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">דיווחים (S-04)</td></tr>
+      <tr><td class="id">FR-11</td><td>המערכת מאפשרת לבחור אחד מ-5 סוגי דיווח: סגירת שערים, פתיחת שערים, סיור, אירוע חריג, בעיה / תקלה.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-12</td><td>המערכת מאפשרת לצרף עד 15 תמונות מהמצלמה או מהגלריה (בחירה מרובה), לראות אותן ולהסיר כל אחת. בסיור אין תמונות.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13</td><td>המערכת בודקת את הטופס לפני שליחה: בסגירה ובפתיחה לפחות תמונה אחת; באירוע ובתקלה הערה לא ריקה; ובסגירה עם "אזעקה נדרכה" גם סוג דריכה. אחרת היא מציגה הודעה ולא שולחת.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-14</td><td>בסגירת שערים המערכת שואלת אם האזעקה נדרכה, ואם כן גם איך (דריכה מלאה, דרוכה לבית 2, דרוכה לבית 1). בפתיחת שערים היא שואלת אם האזעקה נוטרלה.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-15</td><td>המערכת רושמת לבד את שם השומר, את השעה ואת הלילה (משמרת <span class="ltr">21:00–05:00</span>; מה שלפני 12:00 בצהריים שייך ללילה של אתמול).</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-16</td><td>המערכת מקטינה כל תמונה (צד ארוך עד 1280 פיקסלים, קובץ עד 900KB), מסובבת אותה נכון, ומוחקת ממנה את כל המידע הנלווה (EXIF), כולל מיקום.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">עבודה בלי קליטה</td></tr>
+      <tr><td class="id">FR-17</td><td>כשאין קליטה, דיווח נשמר בטלפון, שורד סגירה של האפליקציה, ונשלח לבד בפתיחה, כשהקליטה חוזרת, כשחוזרים לאפליקציה וכל דקה, בלי ליצור דיווח כפול.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-18</td><td>המערכת מראה לשומר שהדיווח נשמר ולא נשלח ("אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור"), מונה בכותרת, ותגית "ממתין לשליחה" ביומן ובצ'ק ליסט.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">יומן משמרת (S-05, S-06)</td></tr>
+      <tr><td class="id">FR-19</td><td>המערכת מציגה יומן משותף של כל הדיווחים מכל השומרים, לפי שבוע (ראשון עד שבת) ולילה, עם מספר הדיווחים בכל לילה, מעבר בין שבועות וכפתור "הלילה".</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-20</td><td>המערכת מאפשרת לסנן את היומן לפי סוג דיווח ולפי שומר ("כל השומרים", "אני", או שומר מסוים).</td><td>כולם</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-21</td><td>כל דיווח ביומן מציג סוג, שומר, תאריך ושעה, הערה, מצב האזעקה וסוג הדריכה, ותמונות קטנות שבלחיצה מוגדלות למסך מלא. תמונה שלא נטענה מציגה "לא נטענה" ונטענת שוב בלחיצה.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">צ'ק ליסט (S-07, S-08)</td></tr>
+      <tr><td class="id">FR-22</td><td>המערכת מציגה את משימות הלילה עם שעה להכוונה ומצב: "בוצע" עם שם השומר והשעה, או "לא בוצע", ואת "בוצעו X מתוך Y".</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23</td><td>המערכת מאפשרת לסמן משימה לפי הסוג שלה: משימה רגילה בלחיצה; "סיור" בלחיצה אחת, שרושמת גם דיווח סיור ביומן; סגירה ופתיחה רק דרך דיווח עם תמונות ("לדיווח עם תמונות" פותח את לשונית הדיווח על הסוג), ואז הן מסתמנות לבד כשהדיווח נשלח.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-24</td><td>סימון של שומר אחד מופיע אצל כל השומרים בזמן אמת, כדי שמשימה לא תתבצע פעמיים.</td><td>כולם</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-25</td><td>המערכת מאפשרת לקב"ט לעבור ללילות קודמים ולבאים ולראות את הסימונים שלהם (בלי לסמן).</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-26</td><td>המערכת מאפשרת לקב"ט לערוך את רשימת המשימות: להוסיף, להסיר ולשנות סדר; לכל משימה שם, שעה (HH:mm או ריק) ואופן סימון (סימון בלבד, סיור, סגירה, פתיחה); עד 50 משימות. אותה רשימה לכל לילה.</td><td>קב"ט</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">ניהול נקודות במפה (S-09, S-10, S-11)</td></tr>
+      <tr><td class="id">FR-27</td><td>המערכת מציגה לקב"ט את כל הנקודות, עם סינון לפי מערך, שכבה ותת-שכבה.</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-28</td><td>המערכת מאפשרת להוסיף נקודה עם מערך, שכבה, סוג (תת-שכבה), שם (עד 100 תווים), תיאור (עד 1000) ועד 30 פרטים נוספים. השכבות מציעות פרטים מוכנים (למשל "שיוך ללוח אזעקה").</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-29</td><td>המערכת מאפשרת למקם את הנקודה במפה בלחיצה או בגרירת הסיכה, ומזהירה (בלי לחסום) כשהמיקום מחוץ למערך שנבחר.</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-30</td><td>המערכת מאפשרת לערוך ולמחוק נקודה (מחיקה בשתי לחיצות). כל שינוי מופיע מיד במפה אצל כל המשתמשים.</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="4">ניהול משתמשים (S-12, S-13, S-14)</td></tr>
+      <tr><td class="id">FR-31</td><td>המערכת מציגה לקב"ט את המשתמשים בשתי קבוצות, "פעילים" ו"לא פעילים", עם מספר בכל קבוצה ותגית "אני".</td><td>קב"ט</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-32</td><td>המערכת מאפשרת לרשום משתמש עם שם מלא (<span class="ltr">2–60</span> תווים), ת.ז תקינה, טלפון נייד (רשות, 05X-XXXXXXX) ותפקיד, ודוחה ת.ז שכבר רשומה.</td><td>קב"ט</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-33</td><td>המערכת מאפשרת לערוך שם, תפקיד וטלפון. ת.ז לא משתנה אחרי הרישום, וקב"ט לא משנה את התפקיד של עצמו.</td><td>קב"ט</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-34</td><td>המערכת מאפשרת להשבית משתמש (בשתי לחיצות, חוסם גישה מיד) ולהפעיל אותו מחדש (בלחיצה). קב"ט לא משבית את עצמו.</td><td>קב"ט</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-35</td><td>המערכת רושמת כל רישום, עדכון, השבתה והפעלה עם מי ביצע, על מי ומתי, ומציגה את 20 האחרונים ב"שינויים אחרונים". אי אפשר לערוך או למחוק אותם.</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-36</td><td>לחיצה על טלפון בכרטיס המשתמש פותחת חיוג למספר.</td><td>קב"ט</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr class="sub-row"><td colspan="4">אחרי ה-MVP</td></tr>
+      <tr><td class="id">FR-37</td><td>המערכת שולחת לשומרים במשמרת תזכורת 10 דקות לפני השעה של משימה שעוד לא בוצעה.</td><td>כולם</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-38</td><td>המערכת שולחת לקב"ט התראה כשנשלח דיווח "אירוע חריג".</td><td>קב"ט</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-39</td><td>המערכת מאפשרת לקב"ט לייצא לילה או שבוע מהיומן לקובץ PDF עם התמונות.</td><td>קב"ט</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr><td class="id">FR-40</td><td>המערכת מציגה לקב"ט סיכום קצר של הלילה שנוצר ב-AI מהדיווחים והסימונים, עם הפניה לכל דיווח שמוזכר בו.</td><td>קב"ט</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr><td class="id">FR-41</td><td>המערכת תומכת בכמה אתרים, כל אחד עם מפה, משימות ושומרים משלו.</td><td>קב"ט</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr><td class="id">FR-42</td><td>המערכת תומכת במשמרת יום לצד משמרת הלילה, עם רשימת משימות נפרדת.</td><td>קב"ט</td><td class="c"><span class="pill could">Could</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>סיפורי משתמש ותרחישי שימוש</h2></div>
+  <p>לכל סיפור יש קריטריוני קבלה בפורמט <b>בהינתן · כאשר · אז</b>, ולכל אחד סוג: <span class="k-ok"><b>תקין</b></span> (הכול עובד), <span class="k-err"><b>שגיאה</b></span> (משהו נכשל ומה המשתמש רואה ועושה), <span class="k-edge"><b>חריג</b></span> (קלט ריק, נתון חסר, פעולה כפולה). ההודעות במירכאות הן הטקסט המדויק שמופיע באפליקציה.</p>
+
+  <div class="us"><div class="us-h"><span class="id">US-01</span><span class="txt">בתור <b>שומר</b>, אני רוצה להיכנס עם תעודת הזהות שלי, כדי להתחיל משמרת בלי לזכור סיסמה.</span><span class="fr">FR-01, FR-02</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהקב"ט רשם אותי ואני פעיל · <b>כאשר</b> אני מקליד ת.ז ולוחץ "כניסה" · <b>אז</b> אני רואה "מתחבר…" ואחריו את לשונית המפה, ובכותרת את השם והתפקיד שלי.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שהת.ז לא רשומה · <b>כאשר</b> אני לוחץ "כניסה" · <b>אז</b> מופיע "תעודת הזהות לא רשומה במערכת. לרישום פנו לקב"ט." והשדה נשאר עם מה שהקלדתי.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין רשת · <b>כאשר</b> אני לוחץ "כניסה" · <b>אז</b> מופיע "אין חיבור לרשת. נסו שוב כשיש קליטה."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהקלדתי ת.ז עם ספרת ביקורת שגויה או שדה ריק · <b>כאשר</b> אני לוחץ "כניסה" · <b>אז</b> מופיע "מספר תעודת הזהות לא תקין." ולא נשלחת בקשה לשרת.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-02</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה שמשתמש שהשבתתי ינותק מיד, כדי ששומר שעזב לא יראה יותר את נתוני האתר.</span><span class="fr">FR-03, FR-34</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> ששומר מחובר כרגע · <b>כאשר</b> אני לוחץ "השבתה" ואז "לחצו שוב לאישור השבתה" · <b>אז</b> השומר עובר לרשימת "לא פעילים", ובטלפון שלו מופיע מסך הכניסה עם "המשתמש לא פעיל. לפרטים פנו לקב"ט."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שאני הקב"ט · <b>כאשר</b> אני פותח את הכרטיס של עצמי · <b>אז</b> אין כפתור השבתה ואין שינוי תפקיד, ומופיע "את התפקיד וההשבתה של עצמך משנה קב"ט אחר."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שלחצתי "השבתה" פעם אחת · <b>כאשר</b> אני לא לוחץ שוב · <b>אז</b> המשתמש לא מושבת.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-03</span><span class="txt">בתור <b>שומר חדש</b>, אני רוצה לראות על המפה איפה ציוד הכיבוי במבנה שאני נמצא בו, כדי להגיע אליו מהר בשריפה.</span><span class="fr">FR-06 – FR-09</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "מפה" · <b>כאשר</b> אני לוחץ על "מבנה 2" ובוחר את השכבה "ציוד כיבוי אש" · <b>אז</b> המפה מתמקדת במבנה 2 ומציגה רק את סיכות הכיבוי שלו, ולחיצה על סיכה פותחת את השם, התיאור והפרטים.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי שכבות במבנה 2 · <b>כאשר</b> אני עובר למבנה 1 · <b>אז</b> אותן שכבות נשארות בחורות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שבמערך עוד לא הוגדרו נקודות · <b>כאשר</b> אני בוחר אותו · <b>אז</b> מופיע "עדיין לא הוגדרו נקודות במערך הזה" במקום מפה ריקה בלי הסבר.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין רשת בפתיחה הראשונה ואין מטמון · <b>כאשר</b> המפה נטענת · <b>אז</b> מופיע "לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-04</span><span class="txt">בתור <b>שומר</b>, אני רוצה לדווח על סגירת השערים עם תמונות ומצב האזעקה, כדי שהקב"ט יראה שהאתר נסגר כמו שצריך.</span><span class="fr">FR-11 – FR-16</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שיש קליטה · <b>כאשר</b> אני בוחר "סגירת שערים", מצלם 2 תמונות, מסמן "אזעקה נדרכה", בוחר "דריכה מלאה" ולוחץ "שליחת דיווח" · <b>אז</b> מופיע "הדיווח נשלח", הטופס מתאפס, והדיווח מופיע ביומן של כולם עם השם שלי והשעה.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שלא צירפתי תמונה · <b>כאשר</b> אני לוחץ "שליחת דיווח" · <b>אז</b> מופיע "צריך לצרף לפחות תמונה אחת של השערים." והטיוטה נשארת כמו שהיא.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שסימנתי "אזעקה נדרכה" ולא בחרתי סוג · <b>כאשר</b> אני שולח · <b>אז</b> מופיע "צריך לבחור איך האזעקה נדרכה."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שבחרתי 20 תמונות מהגלריה · <b>כאשר</b> הבחירה חוזרת לאפליקציה · <b>אז</b> רק 15 הראשונות נוספות, ומופיע "אפשר לצרף עד 15 תמונות".</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שצירפתי תמונות ועברתי לסוג "סיור" · <b>כאשר</b> אני שולח · <b>אז</b> הדיווח נשלח בלי תמונות (בסיור אין תמונות), וההערה שכתבתי נשמרת.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-05</span><span class="txt">בתור <b>שומר</b>, אני רוצה לשלוח דיווח גם כשאין קליטה, כדי שלא אצטרך לחזור אחר כך ולדווח שוב.</span><span class="fr">FR-17, FR-18</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאין קליטה · <b>כאשר</b> אני שולח דיווח עם תמונות · <b>אז</b> מופיע "אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור", והכותרת מראה "דיווח אחד · אין קליטה".</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שיש דיווח בתור וסגרתי את האפליקציה · <b>כאשר</b> אני פותח אותה כשיש קליטה · <b>אז</b> הדיווח נשלח תוך דקה לכל היותר, המונה בכותרת נעלם, והדיווח מופיע ביומן עם השעה המקורית.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהשליחה נקטעה אחרי שחלק מהתמונות עלו · <b>כאשר</b> מגיע הניסיון הבא · <b>אז</b> הדיווח מגיע פעם אחת בלבד, עם כל התמונות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש דיווח בתור · <b>כאשר</b> אני לוחץ "יציאה" · <b>אז</b> מופיע "יש דיווח אחד עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון." ו"לצאת בכל זאת?", ואם אני מבטל, נשאר מחובר והדיווח נשאר.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-06</span><span class="txt">בתור <b>שומר</b>, אני רוצה לדווח על אירוע חריג עם תיאור, כדי שהקב"ט יידע מה קרה ואיפה.</span><span class="fr">FR-11, FR-13</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי "אירוע חריג" · <b>כאשר</b> אני כותב "מה קרה ואיפה?" ושולח, עם תמונה או בלי · <b>אז</b> הדיווח נשלח ומופיע ביומן בצבע של אירוע חריג.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שההערה ריקה או רק רווחים · <b>כאשר</b> אני שולח · <b>אז</b> מופיע "צריך לכתוב מה קרה." (ובתקלה: "צריך לכתוב מה הבעיה.").</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-07</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לראות ביומן את כל הדיווחים של הלילה הקודם, כדי לדעת בבוקר מה קרה.</span><span class="fr">FR-19 – FR-21</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני ביומן · <b>כאשר</b> אני לוחץ על הלילה של אתמול בלוח השבוע · <b>אז</b> אני רואה את כל הדיווחים של אותו לילה (מ-12:00 בצהריים עד 12:00 למחרת, כדי שכל המשמרת תהיה בלילה אחד) מהישן לחדש, וליד כל לילה בשבוע מספר הדיווחים בו.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבדיווח יש תמונות · <b>כאשר</b> אני לוחץ על תמונה · <b>אז</b> היא נפתחת במסך מלא, ו"חזרה" סוגרת רק אותה.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שתמונה לא נטענה · <b>כאשר</b> אני רואה את הכרטיס · <b>אז</b> במקומה מופיע "לא נטענה, לחצו לנסות שוב", ולחיצה טוענת אותה מחדש.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שסיננתי לפי שומר שלא עבד בלילה שבחרתי · <b>כאשר</b> אני עובר ללילה הזה · <b>אז</b> הסינון מוצג כ"כל השומרים" ולא מוצגת רשימה ריקה בלי הסבר.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-08</span><span class="txt">בתור <b>שומר</b>, אני רוצה לסמן "ביצעתי סיור" בלחיצה אחת, כדי שהסיור יירשם בצ'ק ליסט וביומן בלי למלא טופס.</span><span class="fr">FR-22 – FR-24</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שמשימת "סיור" לא בוצעה הלילה · <b>כאשר</b> אני לוחץ "ביצעתי סיור" · <b>אז</b> מופיע "הסיור נרשם", המשימה מסומנת "בוצע" עם השם שלי והשעה, ודיווח סיור מופיע ביומן.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> ששומר אחר סימן משימה · <b>כאשר</b> אני מסתכל בצ'ק ליסט · <b>אז</b> אני רואה אותה כ"בוצע" עם השם שלו, בלי לרענן.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שאין קליטה · <b>כאשר</b> אני מסמן משימה · <b>אז</b> היא מסומנת מיד עם "ממתין לשליחה", מופיע "אין קליטה. הסימון יישלח כשתחזור", והיא נשלחת כשהקליטה חוזרת.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-09</span><span class="txt">בתור <b>שומר</b>, אני רוצה שמשימת "סגירת שערים" תסתמן לבד כשאני שולח את הדיווח, כדי לא לעשות את אותו דבר פעמיים.</span><span class="fr">FR-23</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בצ'ק ליסט · <b>כאשר</b> אני לוחץ "לדיווח עם תמונות" ליד "סגירת שערים" · <b>אז</b> נפתחת לשונית "דיווח" עם הסוג "סגירת שערים" כבר בחור; אחרי השליחה מופיע "הדיווח נשלח, "סגירת שערים" סומן בצ'ק ליסט".</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהמשימה כבר סומנה הלילה · <b>כאשר</b> אני שולח עוד דיווח סגירה · <b>אז</b> הדיווח נשמר ביומן, והמשימה לא מסתמנת פעם שנייה.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-10</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לערוך את רשימת המשימות והשעות, כדי שהשומרים יעבדו לפי הנהלים העדכניים.</span><span class="fr">FR-26</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בעורך הרשימה · <b>כאשר</b> אני מוסיף משימה "בדיקת גדר מזרחית", מקליד שעה <span class="ltr">2330</span> ולוחץ "שמירת הרשימה" · <b>אז</b> השעה מוצגת <span class="ltr">23:30</span>, מופיע "הרשימה נשמרה", והמשימה מופיעה אצל כל השומרים.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין חיבור לשרת · <b>כאשר</b> אני שומר ועוברת דקה · <b>אז</b> מופיע "השמירה נכשלה. נסו שוב." והשינויים נשארים בעורך.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמשימה בלי שם או שעה בפורמט שגוי · <b>כאשר</b> אני שומר · <b>אז</b> מופיע "לכל משימה צריך שם." או "שעה בפורמט 21:30, או ריק." ושום דבר לא נשמר.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהסרתי משימה שכבר סומנה הלילה · <b>כאשר</b> שומר פותח את הצ'ק ליסט · <b>אז</b> הסימון נשאר ומופיע עם "הוסרה מהרשימה".</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-11</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה להוסיף ארון כיבוי חדש ולמקם אותו במפה, כדי שהשומרים ימצאו אותו.</span><span class="fr">FR-27 – FR-30</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "שכבות" · <b>כאשר</b> אני לוחץ "+ הוספה", בוחר מערך, שכבה וסוג, כותב שם, לוחץ "המשך: סימון במפה", גורר את הסיכה ולוחץ "שמירה" · <b>אז</b> הנקודה מופיעה ברשימה ובמפה של כל המשתמשים, במקום שבחרתי.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שלא כתבתי שם או לא בחרתי סוג · <b>כאשר</b> אני ממשיך · <b>אז</b> מופיע "צריך לכתוב שם." או "צריך לבחור סוג."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמיקמתי את הסיכה מחוץ למערך · <b>כאשר</b> אני משחרר אותה · <b>אז</b> מופיע "הסימון מחוץ למערך. אפשר לשמור, אבל כדאי לבדוק."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שחזרתי מהמפה לטופס · <b>כאשר</b> אני חוזר שוב למפה בלי לשנות מערך · <b>אז</b> הסיכה נמצאת במקום שבחרתי קודם.</td></tr>
+  </tbody></table></div>
+
+  <div class="us"><div class="us-h"><span class="id">US-12</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לרשום שומר חדש, כדי שיוכל להיכנס כבר במשמרת הראשונה שלו.</span><span class="fr">FR-31, FR-32, FR-35</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "שומרים" · <b>כאשר</b> אני ממלא שם מלא, ת.ז, טלפון ותפקיד ולוחץ "רישום" · <b>אז</b> מופיע "{שם} נרשם/ה", השומר מופיע ב"פעילים" וב"שינויים אחרונים", והוא יכול להיכנס עם הת.ז.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שהת.ז כבר רשומה · <b>כאשר</b> אני לוחץ "רישום" · <b>אז</b> מופיע "כבר רשום משתמש עם תעודת הזהות הזו." ולא נוצר משתמש כפול.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהטלפון לא בפורמט נייד ישראלי · <b>כאשר</b> אני לוחץ "רישום" · <b>אז</b> מופיע "מספר הנייד לא תקין (05X-XXXXXXX)." (טלפון ריק מותר).</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין חיבור לשרת · <b>כאשר</b> אני לוחץ "רישום" ועוברת דקה · <b>אז</b> מופיע "אין חיבור לרשת. נסו שוב כשיש קליטה."</td></tr>
+  </tbody></table></div>
+
+  <h3>תרחיש מרכזי: שליחת דיווח, כולל קליטה חלשה ושגיאות</h3>
+  <p>זה התהליך הכי חשוב במוצר, ובו רוב מצבי השגיאה. דיווח עם תמונות עובר תמיד דרך התור בטלפון; דיווח בלי תמונות נכתב ישר, והמטמון של Firestore בטלפון מחזיק אותו עד שחוזרת קליטה.</p>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> תרשים תהליך: שליחת דיווח (US-04, US-05, US-06)</div>
+    <!--FIG:reportflow-->
+    <figcaption><b>מה רואים:</b> כל ההחלטות מרגע הלחיצה על "שליחת דיווח": בדיקת הטופס (FR-13), פיצול לפי תמונות, התור בטלפון (FR-17), ההודעות לשומר (FR-18), והניסיונות החוזרים. <b>למה זה חשוב:</b> התרשים מראה למה דיווח לא הולך לאיבוד: הוא נשמר בטלפון לפני שמנסים לשלוח, המזהה שלו נקבע פעם אחת כך שניסיון חוזר לא יוצר כפילות, ושליחה שנקטעה ממשיכה מהמקום הנכון.</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 3 ·</span> תרשים מצבים: מחזור החיים של דיווח</div>
+    <!--FIG:states-->
+    <figcaption><b>מה רואים:</b> המצבים שדיווח עובר: טיוטה בטופס, "ממתין לשליחה" בתור, ונשלח. <b>למה זה חשוב:</b> אחרי "נשלח" אין חזרה: אין עריכה ואין מחיקה, והתמונות ננעלות (חלק 13, NFR-06). המעבר היחיד שמוחק דיווח הוא יציאה מהחשבון, ורק אחרי אישור מפורש (US-05).</figcaption>
+  </figure>
+</section>
+</div>
+
+<!-- ===================== GROUP C ===================== -->
+<div class="grp-c">
+<div class="group-h"><span class="tag">קבוצה ג</span><h2>איך זה נראה ועובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>מסכים וחוויית משתמש</h2></div>
+  <p><b>עקרונות:</b> עברית מימין לשמאל, מותאם לטלפון ביד אחת; לשוניות בתחתית המסך (4 לשומר, 6 לקב"ט); כותרת קבועה עם השם, מצב הקליטה, מונה התור, מצב כהה ויציאה; מצב בהיר וכהה (ברירת המחדל לפי הטלפון); כל המסכים נשארים בנויים במעבר בין לשוניות, כך שטיוטה או סינון לא הולכים לאיבוד; הודעות קצרות בתחתית המסך (toast) לכל פעולה שהצליחה או נכשלה.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th style="width:15%">מסך</th><th style="width:24%">מטרה</th><th>פעולות זמינות</th><th style="width:17%">מעבר אל</th></tr></thead>
+    <tbody>
+      <tr><td class="id">S-01</td><td><b>כניסה</b></td><td>זיהוי המשתמש</td><td>הקלדת ת.ז, "כניסה"</td><td>S-02</td></tr>
+      <tr><td class="id">—</td><td><b>מעטפת</b> (כותרת ולשוניות)</td><td>מסגרת קבועה לכל המסכים</td><td>מעבר בין לשוניות, מצב כהה, "יציאה"</td><td>כל לשונית; S-15</td></tr>
+      <tr><td class="id">S-02</td><td><b>מפה</b></td><td>להכיר את האתר ולמצוא ציוד</td><td>בחירת מערך, בחירת שכבות ותתי-שכבה, זום, התאמה למסך, "רשימה", לחיצה על סיכה</td><td>S-03</td></tr>
+      <tr><td class="id">S-03</td><td><b>כרטיס נקודה / רשימה</b> (חלונית תחתונה)</td><td>פרטי נקודה, או כל הנקודות במערך</td><td>קריאה; לחיצה על שורה מראה אותה במפה</td><td>S-02</td></tr>
+      <tr><td class="id">S-04</td><td><b>דיווח חדש</b></td><td>לתעד אירוע במשמרת</td><td>בחירת סוג, אזעקה וסוג דריכה, "הוספת תמונה" (צילום / בחירה מהגלריה), הסרת תמונה, הערה, "שליחת דיווח"</td><td>נשאר במסך (טופס מתאפס)</td></tr>
+      <tr><td class="id">S-05</td><td><b>יומן משמרת</b></td><td>לראות מה קרה בכל לילה</td><td>מעבר בין שבועות, בחירת לילה, "הלילה", סינון לפי סוג ושומר, לחיצה על תמונה</td><td>S-06</td></tr>
+      <tr><td class="id">S-06</td><td><b>תמונה מוגדלת</b></td><td>לראות תמונה בפירוט</td><td>לחיצה בכל מקום או "חזרה" סוגרת</td><td>S-05</td></tr>
+      <tr><td class="id">S-07</td><td><b>צ'ק ליסט</b></td><td>לבצע ולעקוב אחרי משימות הלילה</td><td>סימון "בוצע", "ביצעתי סיור", "לדיווח עם תמונות"; קב"ט: בחירת לילה, "עריכת רשימה"</td><td>S-04 (עם סוג); S-08</td></tr>
+      <tr><td class="id">S-08</td><td><b>עריכת רשימה</b> (קב"ט)</td><td>לקבוע את משימות הלילה</td><td>"+ משימה", שם, שעה, "איך מסמנים", למעלה / למטה, הסרה, "שמירת הרשימה"</td><td>S-07</td></tr>
+      <tr><td class="id">S-09</td><td><b>שכבות</b> (קב"ט)</td><td>לנהל את הנקודות במפה</td><td>סינון לפי מערך, שכבה ותת-שכבה, "+ הוספה", לחיצה על נקודה</td><td>S-10</td></tr>
+      <tr><td class="id">S-10</td><td><b>טופס נקודה</b> (קב"ט)</td><td>להוסיף או לערוך נקודה</td><td>מערך, סוג, שם, תיאור, "+ פרט נוסף", "המשך: סימון במפה", "שמירה", "מחיקה"</td><td>S-11; S-09</td></tr>
+      <tr><td class="id">S-11</td><td><b>מיקום על המפה</b> (קב"ט)</td><td>לקבוע איפה הנקודה</td><td>לחיצה במפה, גרירת הסיכה, זום, "שמירה", "חזרה לטופס"</td><td>S-10; S-09</td></tr>
+      <tr><td class="id">S-12</td><td><b>שומרים</b> (קב"ט)</td><td>לנהל מי נכנס למערכת</td><td>"+ רישום שומר", פתיחת כרטיס, "שינויים אחרונים"</td><td>S-13; S-14</td></tr>
+      <tr><td class="id">S-13</td><td><b>רישום שומר</b> (קב"ט)</td><td>להוסיף משתמש</td><td>שם מלא, ת.ז, טלפון נייד, תפקיד, "רישום"</td><td>S-12</td></tr>
+      <tr><td class="id">S-14</td><td><b>כרטיס משתמש</b> (קב"ט)</td><td>לערוך משתמש</td><td>שם, תפקיד, טלפון, "שמירת שינויים", "השבתה" / "הפעלה מחדש", לחיצה על הטלפון לחיוג</td><td>S-12; חייגן</td></tr>
+      <tr><td class="id">S-15</td><td><b>אישור יציאה</b> (חלון)</td><td>למנוע מחיקה של דיווחים בתור בטעות</td><td>"יציאה" או ביטול</td><td>S-01; חזרה</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 4 ·</span> User Flow: המעברים בין המסכים</div>
+    <!--FIG:userflow-->
+    <figcaption><b>מה רואים:</b> מהפתיחה, דרך הכניסה, אל המעטפת והלשוניות, ומשם למסכי המשנה. בצהוב הלשוניות של כל המשתמשים, בכחול מה שרק הקב"ט רואה, והקו המקווקו הוא המעבר מהצ'ק ליסט ללשונית הדיווח עם סוג שכבר בחור (US-09). <b>למה זה חשוב:</b> כל פעולה מרכזית נמצאת בעומק של שתי לחיצות לכל היותר מהלשונית, וזה מה שמאפשר לעמוד ביעד של דיווח בפחות מדקה (G-3).</figcaption>
+  </figure>
+  <h3>Wireframes: כל 15 המסכים</h3>
+  <p>הסקיצות בלי צבע ובלי עיצוב, ומראות רק מה נמצא איפה במסך. הן מסודרות לפי סדר העבודה במשמרת, מימין לשמאל. מסך שנפתח מעל מסך אחר (חלונית תחתונה או חלון אישור) מצויר מעל רקע אפור. <b>העיגולים הצהובים הממוספרים</b> מסמנים את הרכיבים החשובים, והטבלה שמתחת לכל תרשים מסבירה כל רכיב ומפנה לדרישה שהוא מממש. כל הטקסטים בסקיצות הם הטקסטים המדויקים מהאפליקציה.</p>
+
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 5א ·</span> Wireframes: כניסה ומפה (S-01 – S-03)</div>
+    <!--WF:S-01,S-02,S-03-->
+    <!--LEGEND
+S-01|1|שדה תעודת זהות. נבדק לפני השליחה (ספרות וספרת ביקורת).|FR-01
+S-01|2|"כניסה". בזמן הבדיקה הכפתור מראה "מתחבר…" ולא ניתן ללחוץ שוב.|FR-01
+S-01|3|הודעת שגיאה במקום, למשל "תעודת הזהות לא רשומה במערכת. לרישום פנו לקב"ט."|FR-02
+S-02|1|"כל האתר" חוזר למבט על כל האתר; שם המערך פותח רשימה למעבר למערך אחר.|FR-06
+S-02|2|"רשימה · 12": כל הנקודות במערך בחלונית, לפי שכבה.|FR-09
+S-02|3|השכבות, עם מספר הנקודות בכל אחת. "הכול" בוחר את כולן.|FR-07
+S-02|4|תתי-השכבה: לחיצה מסתירה או מחזירה סוג אחד.|FR-07
+S-02|5|סיכה בצבע ובאייקון של השכבה. לחיצה פותחת את S-03.|FR-08
+S-02|6|התאמה למסך וזום. המפה לא יוצאת מגבולות תמונת האתר.|FR-10
+S-03|1|אייקון השכבה, שם הנקודה, הסוג והמערך.|FR-08
+S-03|2|הערה שזו נקודה לדוגמה (הנתונים בקורס מדומים).|—
+S-03|3|תיאור הנקודה.|FR-08
+S-03|4|פרטים נוספים כזוגות של שם ותוכן.|FR-08, FR-28
+-->
+    <figcaption><b>למה זה חשוב:</b> אלה המסכים ששומר חדש פוגש ראשונים. בכניסה יש שדה אחד בלבד, ובמפה כל הסינון נמצא מעל המפה, כך שאפשר להגיע לנקודה בשתי לחיצות (G-4).</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 5ב ·</span> Wireframes: דיווח, יומן וצ'ק ליסט (S-04 – S-07)</div>
+    <!--WF:S-04,S-05,S-06,S-07-->
+    <!--LEGEND
+S-04|1|סוג הדיווח: 5 כפתורים, לכל אחד צבע ואייקון. הבחירה קובעת אילו שדות מופיעים.|FR-11
+S-04|2|"הוספת תמונה" פותחת "צילום" או "בחירה מהגלריה". עד 15 תמונות, וכל אחת עם כפתור הסרה.|FR-12, FR-16
+S-04|3|אזעקה: בסגירה "אזעקה נדרכה", בפתיחה "אזעקה נוטרלה".|FR-14
+S-04|4|סוג הדריכה, רק אחרי סימון "אזעקה נדרכה".|FR-14
+S-04|5|הערה. באירוע חריג ובתקלה היא חובה.|FR-13
+S-04|6|"שליחת דיווח". שגיאת טופס מופיעה מעל הכפתור.|FR-13, FR-17
+S-05|1|מעבר בין שבועות.|FR-19
+S-05|2|שבעת הלילות של השבוע, עם מספר הדיווחים בכל לילה. הלילה הנבחר כהה.|FR-19
+S-05|3|סינון לפי סוג ולפי שומר ("כל השומרים", "אני").|FR-20
+S-05|4|דיווח: סוג, שעה, תחילת ההערה ותגיות. לחיצה פותחת את כרטיס הדיווח עם התמונות.|FR-21
+S-05|5|"ממתין לשליחה": הדיווח עדיין בתור בטלפון.|FR-18
+S-06|1|תמונה מהדיווח במסך מלא.|FR-21
+S-06|2|לחיצה בכל מקום או "חזרה" סוגרת רק את התמונה.|FR-21
+S-07|1|"עריכת רשימה" (קב"ט בלבד) פותח את S-08.|FR-26
+S-07|2|מעבר בין לילות (קב"ט בלבד). בלילה אחר אין כפתורי סימון.|FR-25
+S-07|3|"לדיווח עם תמונות" פותח את S-04 על הסוג הנכון.|FR-23
+S-07|4|משימה שבוצעה: מי ומתי, ו"דרך דיווח" אם סומנה מדיווח. מתעדכן אצל כולם.|FR-22, FR-24
+S-07|5|הודעה קצרה אחרי פעולה, למשל "הסיור נרשם".|FR-23
+-->
+    <figcaption><b>למה זה חשוב:</b> אלה המסכים של כל משמרת. הטופס מציג רק את השדות של הסוג שנבחר, ולכן דיווח סגירה עם 2 תמונות לוקח לכל היותר 7 לחיצות (NFR-20).</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 5ג ·</span> Wireframes: עריכת רשימה ונקודות במפה (S-08 – S-11, קב"ט)</div>
+    <!--WF:S-08,S-09,S-10,S-11-->
+    <!--LEGEND
+S-08|1|שם המשימה והשעה. השעה מוקלדת במקלדת מספרים, והנקודתיים נוספות לבד (<span class="ltr">2230</span> ← <span class="ltr">22:30</span>).|FR-26
+S-08|2|איך מסמנים: סימון בלבד, סיור, סגירת שערים או פתיחת שערים.|FR-23, FR-26
+S-08|3|שינוי סדר והסרה.|FR-26
+S-08|4|"+ משימה" (עד 50).|FR-26
+S-08|5|"שמירת הרשימה". השינוי מופיע אצל כל השומרים.|FR-26
+S-09|1|סינון לפי מערך.|FR-27
+S-09|2|סינון לפי שכבה, עם מספר הנקודות.|FR-27
+S-09|3|"+ הוספה" בכל שכבה פותח את S-10.|FR-28
+S-09|4|נקודה ברשימה. לחיצה פותחת את S-10 לעריכה.|FR-30
+S-10|1|הסוג (תת-שכבה).|FR-28
+S-10|2|המערך.|FR-28
+S-10|3|שם (עד 100 תווים).|FR-28
+S-10|4|פרטים שהשכבה מציעה, ו"+ פרט נוסף".|FR-28
+S-10|5|"המשך: סימון במפה" פותח את S-11.|FR-29
+S-10|6|"שמירה". בעריכה יש גם "מחיקה", בשתי לחיצות.|FR-30
+S-11|1|"חזרה לטופס" שומרת את המיקום שנבחר.|FR-29
+S-11|2|הסיכה: גרירה או לחיצה במפה. אזור המגע 44×44, גדול מהסיכה.|FR-29, NFR-13
+S-11|3|גבול המערך שנבחר מודגש.|FR-29
+S-11|4|הנחיה, או אזהרה כשהמיקום מחוץ למערך.|FR-29
+S-11|5|"שמירה": הנקודה מופיעה מיד במפה אצל כולם.|FR-30
+-->
+    <figcaption><b>למה זה חשוב:</b> אלה המסכים שבהם הקב"ט משנה מה שכל השומרים רואים. לכן יש בהם אישור בלחיצה שנייה למחיקה, ואזהרה שלא חוסמת כשהמיקום נראה שגוי.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 5ד ·</span> Wireframes: שומרים ויציאה (S-12 – S-15)</div>
+    <!--WF:S-12,S-13,S-14,S-15-->
+    <!--LEGEND
+S-12|1|"+ רישום שומר" פותח את S-13.|FR-32
+S-12|2|משתמש פעיל: ראשי תיבות, שם ותגיות (תפקיד, "אני"). לחיצה פותחת את S-14.|FR-31
+S-12|3|"לא פעילים", עם התגית "לא פעיל".|FR-31, FR-34
+S-12|4|"שינויים אחרונים": מה נעשה, למי ועל ידי מי.|FR-35
+S-13|1|שם מלא (<span class="ltr">2–60</span> תווים).|FR-32
+S-13|2|תעודת זהות.|FR-32
+S-13|3|טלפון נייד (רשות).|FR-32
+S-13|4|תפקיד: שומר או קב"ט.|FR-32
+S-13|5|"רישום". שגיאה מופיעה מעליו, למשל "כבר רשום משתמש עם תעודת הזהות הזו."|FR-32
+S-14|1|תעודת הזהות. לא ניתנת לשינוי.|FR-33
+S-14|2|הטלפון. לחיצה פותחת חיוג.|FR-36
+S-14|3|עריכת שם וטלפון.|FR-33
+S-14|4|תפקיד. בכרטיס של עצמו הקב"ט לא יכול לשנות אותו.|FR-33
+S-14|5|"שמירת שינויים" מופיע רק אחרי שינוי.|FR-33
+S-14|6|"השבתה" בשתי לחיצות, או "הפעלה מחדש" למשתמש לא פעיל.|FR-34
+S-15|1|"יציאה" בכותרת.|FR-04
+S-15|2|החלון מופיע רק כשיש בתור דיווחים עם תמונות, ואומר כמה.|FR-04
+S-15|3|"יציאה": התור נמחק מהטלפון.|FR-04
+S-15|4|"ביטול": נשארים מחוברים, והדיווחים נשארים בתור.|FR-04
+-->
+    <figcaption><b>למה זה חשוב:</b> ניהול המשתמשים קובע מי יכול להיכנס, ולכן ת.ז לא משתנה, השבתה דורשת אישור, וכל פעולה נרשמת ב"שינויים אחרונים". חלון היציאה מגן על דיווחים שעוד לא נשלחו (US-05).</figcaption>
+  </figure>
+
+  <h3>צילומי מסך מהאפליקציה</h3>
+  <p>הצילומים מהגרסה הנוכחית של האפליקציה, שרצה מול השרת המדומה, בתצוגת טלפון ובמצב בהיר. הם מראים שהמסכים בנויים לפי הסקיצות. כל הנתונים בהם מדומים, כולל המפה, שמות הנקודות, השמות ומספרי הזהות.</p>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 6 ·</span> צילומי מסך: האפליקציה עם נתונים מדומים</div>
+    <div class="shots">
+      <div><img src="src/shots/s01.jpg" alt="">S-01 כניסה</div>
+      <div><img src="src/shots/s02.jpg" alt="">S-02 מפה: כל האתר</div>
+      <div><img src="src/shots/s02b.jpg" alt="">S-02 מפה: מערך ושכבות</div>
+      <div><img src="src/shots/s03.jpg" alt="">S-03 כרטיס נקודה</div>
+      <div><img src="src/shots/s04.jpg" alt="">S-04 דיווח: סגירת שערים</div>
+      <div><img src="src/shots/s05.jpg" alt="">S-05 יומן משמרת</div>
+      <div><img src="src/shots/s07.jpg" alt="">S-07 צ'ק ליסט</div>
+      <div><img src="src/shots/s08.jpg" alt="">S-08 עריכת רשימה</div>
+    </div>
+    <figcaption><b>מה רואים:</b> מסכי השומר ומסך עריכת הרשימה. ב-S-07 רואים את הסיור שסומן ("בוצע", "דרך דיווח") ואת ההודעה "הסיור נרשם", וב-S-05 את אותו סיור ואת האירוע החריג שנשלח אחריו, ביומן של אותו לילה.</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 6 (המשך) ·</span> צילומי מסך: מסכי הקב"ט</div>
+    <div class="shots">
+      <div><img src="src/shots/s09.jpg" alt="">S-09 שכבות</div>
+      <div><img src="src/shots/s10.jpg" alt="">S-10 טופס נקודה</div>
+      <div><img src="src/shots/s12.jpg" alt="">S-12 שומרים</div>
+      <div><img src="src/shots/s14.jpg" alt="">S-14 כרטיס משתמש</div>
+    </div>
+    <figcaption><b>מה רואים:</b> מסכי הניהול של הקב"ט: סינון הנקודות לפי מערך ושכבה, הוספת נקודה, רשימת המשתמשים (פעילים ולא פעילים) וכרטיס משתמש עם ת.ז, טלפון והשבתה.</figcaption>
+  </figure>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>נתונים וממשקים חיצוניים</h2></div>
+  <h3>איזה מידע האפליקציה שומרת</h3>
+  <table>
+    <thead><tr><th style="width:15%">אוסף</th><th>מה נשמר</th><th style="width:22%">מי קורא</th><th style="width:22%">מי כותב</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>שם, תפקיד, פעיל או לא, מתי ומי רשם</td><td>המשתמש עצמו; קב"ט</td><td>קב"ט</td></tr>
+      <tr><td><code>userPrivate</code></td><td>ת.ז וטלפון נייד (מופרדים כדי שרק קב"ט יראה אותם)</td><td>קב"ט</td><td>קב"ט (ת.ז רק ברישום)</td></tr>
+      <tr><td><code>audit</code></td><td>פעולות ניהול המשתמשים: מה, מי, על מי ומתי</td><td>קב"ט</td><td>קב"ט, יחד עם הפעולה; בלי עריכה</td></tr>
+      <tr><td><code>maps</code>, <code>mapImages</code></td><td>פרטי האתר ותמונת המפה (כבתים, עד 1MB)</td><td>כולם</td><td>מתחזק המערכת (סקריפט)</td></tr>
+      <tr><td><code>areas</code>, <code>layers</code></td><td>המערכים (פוליגון על המפה) והשכבות עם תתי-השכבה</td><td>כולם</td><td>מתחזק המערכת (סקריפט)</td></tr>
+      <tr><td><code>points</code></td><td>הנקודות: מיקום, שם, תיאור ופרטים</td><td>כולם</td><td>קב"ט</td></tr>
+      <tr><td><code>reports</code></td><td>הדיווחים: סוג, שומר, הערה, אזעקה, רשימת התמונות, לילה ושעות</td><td>כולם (יומן משותף)</td><td>כל משתמש בשמו; בלי עריכה ומחיקה</td></tr>
+      <tr><td><code>reportPhotos</code></td><td>תמונה אחת לכל מסמך (JPEG עד 1MB)</td><td>כולם</td><td>השומר שדיווח, רק עד שהדיווח נשלח</td></tr>
+      <tr><td><code>checklist</code></td><td>רשימת המשימות (מסמך אחד, <code>main</code>)</td><td>כולם</td><td>קב"ט</td></tr>
+      <tr><td><code>checks</code></td><td>סימוני "בוצע" לכל לילה</td><td>כולם</td><td>כל משתמש בשמו; בלי עריכה ומחיקה</td></tr>
+    </tbody>
+  </table>
+  <p><b>בטלפון בלבד:</b> התור של הדיווחים עם תמונות (קובץ JSON וקובצי JPEG לכל דיווח, בתיקייה הפרטית של האפליקציה), המטמון של Firestore, והבחירה של מצב בהיר או כהה. התור נמחק ביציאה מהחשבון.</p>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 7 ·</span> ERD: הישויות המרכזיות והקשרים ביניהן</div>
+    <!--FIG:erd-->
+    <figcaption><b>מה רואים:</b> 12 האוספים במסד הנתונים, השדות שלהם בשמות המדויקים מהקוד, והקשרים (1, N, 0..1). <code>PK</code> = מזהה, <code>FK</code> = הפניה לאוסף אחר. כמה הפניות ל-<code>users</code> לא צוירו כדי שהתרשים יישאר קריא: <code>reportPhotos.guardUid</code>, <code>points.updatedBy</code>, <code>checklist.updatedBy</code>. <b>למה זה חשוב:</b> ב-Firestore אין טבלאות מקושרות, ולכן שם השומר נשמר גם בדיווח (<code>guardName</code>): היומן נשאר נכון גם אם השם ישתנה, וכללי האבטחה בודקים שהוא זהה לשם של מי שכותב.</figcaption>
+  </figure>
+  <h3>שירותים חיצוניים וממשקי API</h3>
+  <table>
+    <thead><tr><th style="width:24%">שירות</th><th>מה הוא מספק למוצר</th><th style="width:30%">מה קורה כשהוא לא זמין</th></tr></thead>
+    <tbody>
+      <tr><td><b>Firebase Authentication</b></td><td>חשבון לכל משתמש וזיהוי בכל בקשה. הכניסה היא בת.ז בלבד, ולכן האפליקציה גוזרת ממנה את שם המשתמש של החשבון. מה שבאמת חוסם גישה הוא <code>users.active</code> בכללי האבטחה.</td><td>אי אפשר להיכנס ("אין חיבור לרשת…"); מי שכבר מחובר ממשיך לעבוד.</td></tr>
+      <tr><td><b>Cloud Firestore</b></td><td>מסד הנתונים, עדכונים בזמן אמת לכל המכשירים, מטמון בטלפון, וכללי אבטחה (Security Rules) שבודקים כל כתיבה בשרת. גם התמונות נשמרות בו, כי Storage לא כלול בתוכנית החינמית.</td><td>קריאה מהמטמון; כתיבות ממתינות בטלפון ונשלחות כשחוזרת קליטה (חלק 13).</td></tr>
+      <tr><td><b>מצלמה וגלריה</b> (<code>image_picker</code>)</td><td>צילום ובחירה של תמונות לדיווח.</td><td>חלק 12.</td></tr>
+      <tr><td><b>מצב הרשת</b> (<code>connectivity_plus</code>)</td><td>יודע מתי אין רשת ומתי היא חוזרת, כדי להציג "אין קליטה" ולשלוח את התור.</td><td>האפליקציה מניחה שיש רשת, והשליחה נכשלת ונשארת בתור.</td></tr>
+      <tr><td><b>חייגן הטלפון</b> (<code>url_launcher</code>)</td><td>חיוג לשומר מכרטיס המשתמש.</td><td>הלחיצה לא עושה כלום, בלי קריסה.</td></tr>
+      <tr><td><b>מפה</b> (<code>flutter_map</code>)</td><td>הצגת תמונת האתר עם זום, גרירה, פוליגונים וסיכות. לא משתמשת בשירות מפות חיצוני: הכול מהתמונה של האתר.</td><td>לא תלוי ברשת אחרי שהתמונה נטענה.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">רכיב AI</div>
+  <b>ב-MVP אין רכיב AI.</b> ההחלטה מכוונת: הדיווח צריך להיות אמין ופשוט, וכל מה שהאפליקציה מציגה כתוב על ידי השומר. ה-AI שימש אותנו בתהליך הפיתוח (ראו נספח המקורות). <b>אחרי ה-MVP</b> מתוכנן סיכום לילה לקב"ט (FR-40):
+  <ul class="tight">
+    <li><b>מקבל:</b> הדיווחים והסימונים של לילה אחד, כטקסט בלבד (סוג, שעה, שם השומר, הערה, מצב אזעקה). בלי תמונות, בלי ת.ז ובלי טלפונים.</li>
+    <li><b>מחזיר:</b> עד 5 שורות בעברית: משימות שלא בוצעו, אירועים חריגים ותקלות, וכל שורה מפנה לדיווח המקורי.</li>
+    <li><b>כשהוא טועה:</b> הסיכום מסומן "נוצר אוטומטית, לבדיקה", מוצג מעל היומן ולא במקומו, ולחיצה על שורה פותחת את הדיווח עצמו. הוא לא נשמר במסד ולא משנה נתונים.</li>
+    <li><b>כשהוא לא זמין:</b> לא מוצג סיכום, והיומן עובד כרגיל.</li>
+  </ul></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 8 ·</span> ארכיטקטורה: רכיבי המערכת והשירותים החיצוניים</div>
+    <!--FIG:arch-->
+    <figcaption><b>מה רואים:</b> המסכים מדברים רק עם ממשקי הנתונים, ו-Riverpod בוחר במקום אחד איזה מימוש פועל: השרת המדומה (היום, ובבדיקות) או Firebase (השלב הבא). שירותי המכשיר נמצאים בצד, והתור בקבצים שולח דרך ממשק הדיווחים. <b>למה זה חשוב:</b> כך בנינו ובדקנו את כל המסכים לפני Firebase בלי קיצורי דרך: השרת המדומה מחזיר את אותן שגיאות ואוכף את אותם כללים, והחלפת המימוש לא משנה אף מסך.</figcaption>
+  </figure>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">12</span><h2>פלטפורמות ויכולות מכשיר</h2></div>
+  <p><b>פלטפורמות:</b> Android ו-iOS מאותו קוד Flutter. נבדק על טלפון Android (Samsung Galaxy). גרסת Web לא בתוכנית (שאלה פתוחה Q-01). <b>שם האפליקציה במסך הבית:</b> NightGuard, עם אייקון משלה.</p>
+  <table>
+    <thead><tr><th style="width:15%">יכולת</th><th class="c" style="width:9%">בשימוש</th><th style="width:34%">למה המוצר צריך אותה</th><th>מה קורה אם אין הרשאה או שהיא לא זמינה</th></tr></thead>
+    <tbody>
+      <tr><td><b>מצלמה</b></td><td class="c"><span class="pill must">כן</span></td><td>תמונות של השערים ושל אירועים (FR-12). "הוספת תמונה" פותחת חלונית: "צילום" או "בחירה מהגלריה".</td><td>אפשר לבחור תמונה מהגלריה. אם גם הגלריה חסומה, סיור, אירוע ותקלה נשלחים בלי תמונות; סגירה ופתיחה לא נשלחות ("צריך לצרף לפחות תמונה אחת של השערים."), ושאר האפליקציה עובדת.</td></tr>
+      <tr><td><b>גלריה</b></td><td class="c"><span class="pill must">כן</span></td><td>בחירה מרובה של תמונות שצולמו קודם.</td><td>כמו למעלה. באנדרואיד החדש בוחר התמונות של המערכת לא דורש הרשאה.</td></tr>
+      <tr><td><b>אחסון מקומי</b></td><td class="c"><span class="pill must">כן</span></td><td>התור בטלפון (FR-17) והמטמון של Firestore. בתיקייה הפרטית של האפליקציה, בלי הרשאה.</td><td>לא צריך הרשאה. אם אין מקום פנוי, השמירה בתור נכשלת ומופיע "לא הצלחנו לשמור את הדיווח. נסו שוב."</td></tr>
+      <tr><td><b>מצב רשת</b></td><td class="c"><span class="pill must">כן</span></td><td>להציג "אין קליטה" ולשלוח את התור כשהקליטה חוזרת.</td><td>לא צריך הרשאה מהמשתמש.</td></tr>
+      <tr><td><b>חיוג</b></td><td class="c"><span class="pill could">כן</span></td><td>לחיצה על טלפון בכרטיס משתמש (FR-36). פותח את החייגן, לא מחייג לבד.</td><td>לא צריך הרשאה. אם אין חייגן (טאבלט), לא קורה כלום.</td></tr>
+      <tr><td><b>מיקום (GPS)</b></td><td class="c"><span class="pill wont">לא</span></td><td><b>לא רלוונטי, בכוונה:</b> המפה היא תמונה של האתר ולא מפה גיאוגרפית, והמוצר לא עוקב אחרי השומרים (חלק 7). מסיבות פרטיות גם המיקום שהמצלמה שומרת בתמונה נמחק (FR-16).</td><td>האפליקציה לא מבקשת הרשאת מיקום.</td></tr>
+      <tr><td><b>התראות</b></td><td class="c"><span class="pill should">אחרי MVP</span></td><td>תזכורת לפני משימה והתראה לקב"ט על אירוע (FR-37, FR-38).</td><td>ב-MVP לא מבקשים הרשאה. בהמשך: בלי הרשאה אין תזכורות, והצ'ק ליסט עדיין מראה מה לא בוצע.</td></tr>
+      <tr><td><b>גדלי מסך</b></td><td class="c"><span class="pill must">כן</span></td><td>טלפונים מ-360 נקודות רוחב ומעלה. בטאבלט התוכן ממורכז ברוחב של עד 720 נקודות. המפה מחשבת את הזום המינימלי מחדש כשהגודל משתנה. עבודה לאורך.</td><td>—</td></tr>
+      <tr><td><b>מצב כהה</b></td><td class="c"><span class="pill must">כן</span></td><td>עבודה בלילה בלי לסנוור. ברירת המחדל לפי הגדרת הטלפון, ואפשר להחליף בכותרת.</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">13</span><h2>דרישות לא פונקציונליות</h2></div>
+  <p>הזמנים נמדדים על טלפון הבדיקה (Samsung SM-S908E) ועל טלפון אנדרואיד בינוני, בגרסת release.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th style="width:12%">תחום</th><th>דרישה (עם מספר, זמן או תנאי)</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">ביצועים</td></tr>
+      <tr><td class="id">NFR-01</td><td>ביצועים</td><td>מסך הכניסה או המפה (למשתמש מחובר) מופיע תוך ≤ 3 שניות מהלחיצה על האייקון.</td></tr>
+      <tr><td class="id">NFR-02</td><td>ביצועים</td><td>דחיסת תמונה נעשית ברקע (isolate) ולוקחת ≤ 2 שניות לתמונה של 12MP; המסך ממשיך להגיב בזמן הדחיסה.</td></tr>
+      <tr><td class="id">NFR-03</td><td>ביצועים</td><td>שינוי שמשתמש אחד כתב (דיווח, סימון, נקודה) מופיע אצל משתמש אחר עם קליטה תוך ≤ 3 שניות.</td></tr>
+      <tr><td class="id">NFR-04</td><td>ביצועים</td><td>גרירה וזום במפה עם ≥ 30 עלויות מסך לשנייה (היעד 60). תמונת המפה עד 1MB.</td></tr>
+      <tr class="sub-row"><td colspan="3">אבטחת מידע</td></tr>
+      <tr><td class="id">NFR-05</td><td>אבטחה</td><td>כל קריאה וכתיבה נבדקת בשרת בכללי האבטחה; ברירת המחדל היא "אסור". רק משתמש פעיל קורא נתונים, ורק קב"ט פעיל כותב למפה, לרשימת המשימות ולמשתמשים.</td></tr>
+      <tr><td class="id">NFR-06</td><td>אבטחה</td><td>דיווח וסימון נכתבים רק בשם מי שמחובר (<code>guardUid</code> ו-<code>guardName</code> זהים לשלו), עם שעת השרת, ואי אפשר לערוך או למחוק אותם. תמונה נעולה מהרגע שהדיווח שלה נשלח.</td></tr>
+      <tr><td class="id">NFR-07</td><td>אבטחה</td><td>השרת דוחה שעת דיווח שמקדימה את שעת השרת ביותר מ-5 דקות, וכל שדה שלא מופיע במפרט.</td></tr>
+      <tr><td class="id">NFR-08</td><td>אבטחה</td><td>השבתת משתמש חוסמת אותו בשרת מהבקשה הבאה, ובאפליקציה מנתקת אותו תוך ≤ 5 שניות כשיש קליטה.</td></tr>
+      <tr><td class="id">NFR-09</td><td>אבטחה</td><td>בקוד ובמאגר אין מפתחות או קובצי הגדרה של Firebase (<code>.gitignore</code>); גיבוי האפליקציה בענן של הטלפון כבוי (<code>allowBackup=false</code>); שמות קבצים בתור נבדקים לפני שימוש.</td></tr>
+      <tr class="sub-row"><td colspan="3">פרטיות</td></tr>
+      <tr><td class="id">NFR-10</td><td>פרטיות</td><td>מכל תמונה נמחק כל מידע ה-EXIF, כולל מיקום ופרטי המכשיר, לפני שהיא נשמרת אפילו בטלפון.</td></tr>
+      <tr><td class="id">NFR-11</td><td>פרטיות</td><td>ת.ז וטלפון נשמרים באוסף נפרד שרק קב"ט קורא. שומר לא רואה ת.ז או טלפון של אף אחד.</td></tr>
+      <tr><td class="id">NFR-12</td><td>פרטיות</td><td>האפליקציה לא אוספת מיקום, אנשי קשר או נתוני שימוש. ביציאה מהחשבון נמחק התור מהטלפון. בזמן הקורס כל הנתונים מדומים.</td></tr>
+      <tr class="sub-row"><td colspan="3">נגישות</td></tr>
+      <tr><td class="id">NFR-13</td><td>נגישות</td><td>כל אזור לחיצה לפחות 44×44 נקודות (גם הסיכה במפה); לכל כפתור עם אייקון בלבד יש תווית לקורא מסך (למשל "מעבר למצב כהה").</td></tr>
+      <tr><td class="id">NFR-14</td><td>נגישות</td><td>ניגודיות טקסט של לפחות 4.5:1 (WCAG AA) במצב בהיר ובמצב כהה; משמעות לא מועברת בצבע בלבד (לכל סוג דיווח יש גם אייקון ושם).</td></tr>
+      <tr><td class="id">NFR-15</td><td>נגישות</td><td>הממשק בעברית ומימין לשמאל בכל המסכים; תאריכים בפורמט <span class="ltr">4.11.2026</span> ושעות <span class="ltr">HH:mm</span>; המסכים לא נשברים בהגדלת גופן של המערכת עד 130%.</td></tr>
+      <tr class="sub-row"><td colspan="3">אמינות</td></tr>
+      <tr><td class="id">NFR-16</td><td>אמינות</td><td>0 דיווחים אבודים: דיווח עם תמונות נשמר בקבצים לפני הניסיון הראשון לשלוח, ונשאר בתור עד שהשרת אישר אותו.</td></tr>
+      <tr><td class="id">NFR-17</td><td>אמינות</td><td>שליחה חוזרת לא יוצרת כפילות: המזהה נקבע פעם אחת בטלפון, ולפני העלאת תמונות בודקים אם הדיווח כבר בשרת.</td></tr>
+      <tr><td class="id">NFR-18</td><td>אמינות</td><td>פעולת ניהול (שמירת רשימה, נקודה או משתמש) שלא קיבלה תשובה מהשרת תוך דקה מסתיימת בהודעת שגיאה, והנתונים בטופס נשמרים.</td></tr>
+      <tr><td class="id">NFR-19</td><td>אמינות</td><td>כל הבדיקות האוטומטיות (כרגע 327) עוברות לפני כל commit למסלול הראשי ולפני כל הגשה.</td></tr>
+      <tr class="sub-row"><td colspan="3">שימושיות</td></tr>
+      <tr><td class="id">NFR-20</td><td>שימושיות</td><td>דיווח סגירה עם 2 תמונות: לכל היותר 7 לחיצות מלשונית "דיווח" עד שליחה (סוג, תמונה ×2 עם בחירת מקור, אזעקה, סוג דריכה, שליחה).</td></tr>
+      <tr><td class="id">NFR-21</td><td>שימושיות</td><td>כל הודעת שגיאה בעברית פשוטה ואומרת מה לעשות (למשל "נסו שוב כשיש קליטה", "לרישום פנו לקב"ט"); בלי קודים טכניים.</td></tr>
+      <tr><td class="id">NFR-22</td><td>שימושיות</td><td>פעולות שאי אפשר לבטל (מחיקת נקודה, השבתה, יציאה עם תור) דורשות אישור בלחיצה שנייה או בחלון.</td></tr>
+    </tbody>
+  </table>
+  <h3>התנהגות בחיבור חלש או בלי חיבור</h3>
+  <table>
+    <thead><tr><th style="width:18%">מצב / פעולה</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td>כותרת</td><td>"אין קליטה" מופיע כשאין רשת, ולידו מספר הדיווחים בתור ("2 דיווחים · אין קליטה").</td></tr>
+      <tr><td>כניסה</td><td>לא אפשרית בלי רשת ("אין חיבור לרשת. נסו שוב כשיש קליטה."). משתמש שכבר מחובר נשאר מחובר.</td></tr>
+      <tr><td>מפה, יומן, צ'ק ליסט</td><td>מוצגים מהמטמון בטלפון (מה שנטען בפעם האחרונה). תמונה ביומן שלא נטענה מציגה "לא נטענה" ונטענת שוב בלחיצה.</td></tr>
+      <tr><td>דיווח</td><td>נשמר בתור ונשלח לבד (תרשים 2), גם אחרי סגירה של האפליקציה.</td></tr>
+      <tr><td>סימון משימה</td><td>מופיע מיד עם "ממתין לשליחה" ונשלח כשהקליטה חוזרת.</td></tr>
+      <tr><td>פעולות הקב"ט</td><td>נקודה נשמרת בטלפון ומופיעה במפה מיד, ונשלחת כשחוזרת קליטה. רישום משתמש ושמירת רשימה דורשים חיבור, ואחרי דקה בלי תשובה מופיעה שגיאה (NFR-18).</td></tr>
+      <tr><td>Wi-Fi בלי אינטרנט</td><td>הטלפון "מחובר" אבל השרת לא עונה: השליחה נכשלת, הדיווח נשאר בתור, וננסה שוב בעוד דקה.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<!-- ===================== GROUP D ===================== -->
+<div class="grp-d">
+<div class="group-h"><span class="tag">קבוצה ד</span><h2>התכנון קדימה</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">14</span><h2>הנחות, אילוצים, תלויות וסיכונים</h2></div>
+  <div class="cols3">
+    <div class="card"><h4>אילוצים</h4><ul class="tight">
+      <li><b>זמן:</b> סמסטר אחד; ההגשה הסופית בסוף ינואר 2027 (משוער).</li>
+      <li><b>תקציב:</b> 0 ₪. תוכנית Spark החינמית של Firebase: בלי Cloud Functions ובלי Storage, ולכן התמונות נשמרות כמסמכים של עד 1MB.</li>
+      <li><b>צוות:</b> שני שותפים, בלי מעצב ובלי צוות QA.</li>
+      <li><b>נתונים:</b> מותר להשתמש רק בנתונים מדומים בזמן הקורס.</li>
+      <li><b>טכנולוגיה:</b> Flutter ו-Dart (דרישת הקורס).</li>
+    </ul></div>
+    <div class="card"><h4>הנחות עבודה</h4><ul class="tight">
+      <li>לכל שומר יש סמארטפון פרטי (Android או iPhone) עם מצלמה וחבילת גלישה.</li>
+      <li>באתר יש קליטה ברוב השטח, וחסרה רק בנקודות מסוימות ולזמן קצר.</li>
+      <li>משמרת אחת בלילה, <span class="ltr">21:00–05:00</span>, ואותה רשימת משימות לכל לילה.</li>
+      <li>יש <span class="ltr">1–2</span> קב"טים ועד כ-15 שומרים באתר.</li>
+      <li>כ-<span class="ltr">3–5</span> דיווחים בלילה, עם <span class="ltr">2–4</span> תמונות בכל אחד.</li>
+      <li>השומרים מוכנים לעבור מהצ'אט לאפליקציה אם היא לא איטית יותר.</li>
+    </ul></div>
+    <div class="card"><h4>תלויות</h4><ul class="tight">
+      <li>Firebase Authentication ו-Cloud Firestore (Google).</li>
+      <li>חבילות Flutter: <code>flutter_map</code>, <code>flutter_riverpod</code>, <code>image_picker</code>, <code>connectivity_plus</code>, <code>image</code>, <code>path_provider</code>, <code>url_launcher</code>.</li>
+      <li>חנויות האפליקציות או התקנה ישירה (APK) לשומרים.</li>
+      <li>הקב"ט: נתוני האתר האמיתיים (נקודות, משימות) לפני עלייה לאוויר אמיתית.</li>
+    </ul></div>
+  </div>
+  <h3>סיכונים ודרכי התמודדות</h3>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th style="width:34%">סיכון: מה עלול להשתבש</th><th class="c" style="width:9%">סבירות / השפעה</th><th>דרך התמודדות מוצעת</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-01</td><td>חיבור Firebase מתגלה כשונה מהשרת המדומה (שגיאות, זמנים, כללי אבטחה), ומסכים נשברים.</td><td class="c">בינונית / גבוהה</td><td>השרת המדומה נבנה עם אותם קודי שגיאה ואותם כללים. לפני המעבר: הרצת הכללים ב-Firebase Emulator מול בדיקות, ומעבר מסך אחר מסך עם רשימת הבדיקה של כל מסך.</td></tr>
+      <tr><td class="id">R-02</td><td>דיווח הולך לאיבוד בקליטה חלשה, או נשלח פעמיים.</td><td class="c">נמוכה / גבוהה</td><td>תור בקבצים, מזהה קבוע, בדיקה אם הדיווח כבר בשרת (NFR-16, NFR-17), בדיקות אוטומטיות לתור ובדיקה ידנית במצב טיסה לפני כל הגשה.</td></tr>
+      <tr><td class="id">R-03</td><td>המקום ב-Firestore (1GB בתוכנית החינמית) נגמר בגלל התמונות: כ-3MB ללילה הם כ-1GB בשנה. גם מכסת הקריאות היומית (50,000) יכולה להיגמר אם היומן נפתח הרבה.</td><td class="c">בינונית / בינונית</td><td>דחיסה ל-900KB לכל היותר (בפועל כ-<span class="ltr">200–400KB</span>); מדידת השימוש בחודש הראשון; אם צריך: מחיקת תמונות מעל שנה, או מעבר לתוכנית Blaze ושמירת תמונות ב-Storage. היומן טוען רק שבוע אחד בכל פעם.</td></tr>
+      <tr><td class="id">R-04</td><td>הסיסמה נגזרת מהת.ז, ומי שיודע ת.ז של שומר יכול להיכנס בשמו.</td><td class="c">בינונית / בינונית</td><td>היום: רק משתמש שהקב"ט רשם ושפעיל נכנס, והקב"ט רואה מי דיווח ומשבית מיד. לפני שימוש אמיתי: קוד חד-פעמי בהודעה או סיסמה אישית (Q-02).</td></tr>
+      <tr><td class="id">R-05</td><td>שומרים לא מאמצים את האפליקציה וממשיכים בצ'אט.</td><td class="c">בינונית / גבוהה</td><td>בדיקת שימושיות עם שומרים לפני העלייה לאוויר (G-3, G-4); דיווח בפחות מדקה; הקב"ט מודיע שהיומן באפליקציה הוא היומן הרשמי.</td></tr>
+      <tr><td class="id">R-06</td><td>הטלפון סוגר את האפליקציה ברקע (חיסכון בסוללה, במיוחד בסמסונג), והתור לא נשלח.</td><td class="c">גבוהה / נמוכה</td><td>התור נשלח בפתיחה ובחזרה לאפליקציה, כך שהדיווח נשלח בפעם הבאה שהשומר פותח אותה. אחרי ה-MVP: שליחה ברקע (WorkManager).</td></tr>
+      <tr><td class="id">R-07</td><td>שעון שגוי בטלפון של השומר משייך דיווח ללילה הלא נכון.</td><td class="c">נמוכה / בינונית</td><td>השרת שומר גם את שעת השרת (<code>createdAt</code>) ודוחה שעה עתידית ביותר מ-5 דקות (NFR-07).</td></tr>
+      <tr><td class="id">R-08</td><td>בעיות בסביבת הפיתוח (נתיב עם רווח שובר build של חבילות; Gradle).</td><td class="c">בינונית / נמוכה</td><td>הגרסאות של החבילות הבעייתיות מוצמדות; אם חבילה נוספת נכשלת, מעבירים את ה-SDK לנתיב בלי רווח. הפתרונות מתועדים בפרויקט.</td></tr>
+      <tr><td class="id">R-09</td><td>חוסר זמן בסוף הסמסטר.</td><td class="c">בינונית / בינונית</td><td>כל ה-Must כבר בנוי על השרת המדומה; Should ו-Could נכנסים רק אחרי ש-Firebase עובד; commit קטן לכל שלב.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">15</span><h2>אבני דרך ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th class="id">#</th><th style="width:19%">שלב</th><th class="c" style="width:12%">מועד</th><th>מה עושים בו</th><th style="width:22%">תוצר צפוי</th><th class="c" style="width:8%">מצב</th></tr></thead>
+    <tbody>
+      <tr><td class="id">M1</td><td>אפיון, תשתית וניסיון מפה</td><td class="c"><span class="ltr">2–4.11</span></td><td>פרויקט Flutter, כללי אבטחה, ניסיון מפה על טלפון אמיתי (החלק המסוכן), עיצוב, מעטפת</td><td>מפה שעובדת בטלפון; קומפוננטות בסיס</td><td class="c"><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">M2</td><td>כניסה, דיווחים, תור ויומן</td><td class="c">5.11</td><td>שכבת נתונים ושרת מדומה, כניסה, טופס הדיווח, תמונות, תור, יומן</td><td>מסכים <span class="ltr">S-01, S-04 – S-06</span></td><td class="c"><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">M3</td><td>צ'ק ליסט, שכבות ושומרים</td><td class="c"><span class="ltr">6–7.11</span></td><td>הצ'ק ליסט והעורך, ניהול נקודות ומיקום על המפה, ניהול משתמשים, לוגו</td><td>מסכים <span class="ltr">S-07 – S-14</span></td><td class="c"><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">M4</td><td>הקשחה ובדיקות</td><td class="c"><span class="ltr">9–15.11</span></td><td>סקירת אבטחה ויציבות, אפקט לחיצה בכל מקום, מפה מדומה חדשה, בדיקות לכל הקומפוננטות</td><td>327 בדיקות שעוברות</td><td class="c"><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">M5</td><td>מסמך PRD</td><td class="c"><span class="ltr">16–21.11</span></td><td>כתיבת המסמך, תרשימים ו-Wireframes</td><td>המסמך הזה (PDF במודל)</td><td class="c"><span class="pill now">עכשיו</span></td></tr>
+      <tr><td class="id">M6</td><td>חיבור Firebase</td><td class="c"><span class="ltr">22.11–12.12</span></td><td>פרויקט Firebase, מימוש הממשקים, פריסת הכללים, טעינת הנתונים המדומים, בדיקה על הטלפון</td><td>האפליקציה עובדת מול שרת אמיתי</td><td class="c"><span class="pill next">מתוכנן</span></td></tr>
+      <tr><td class="id">M7</td><td>בדיקות שימושיות</td><td class="c"><span class="ltr">6–26.12</span></td><td>3 שומרים וקב"ט עם משימות מוגדרות; מדידה של G-3, G-4, G-6; תיקונים</td><td>דוח ממצאים ותיקונים</td><td class="c"><span class="pill next">מתוכנן</span></td></tr>
+      <tr><td class="id">M8</td><td>יכולות Should</td><td class="c"><span class="ltr">27.12–16.1</span></td><td>לפי ההחלטות בשאלות הפתוחות: תזכורות, התראה לקב"ט, ייצוא</td><td>FR-37 – FR-39 (מה שייבחר)</td><td class="c"><span class="pill next">מתוכנן</span></td></tr>
+      <tr><td class="id">M9</td><td>הגשה סופית</td><td class="c"><span class="ltr">17–30.1</span></td><td>הקפאת קוד, עדכון ה-PRD, README, סרטון הדגמה</td><td>גרסה סופית ומצגת</td><td class="c"><span class="pill next">מתוכנן</span></td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 9 ·</span> לוח זמנים: אבני הדרך M1–M9</div>
+    <!--FIG:gantt-->
+    <figcaption><b>מה רואים:</b> אבני הדרך על ציר שבועות מימין לשמאל. בירוק מה שהושלם, בצהוב השלב הנוכחי, בסגול מה שמתוכנן, והקו האדום הוא היום. <b>למה זה חשוב:</b> רוב המוצר כבר בנוי, והזמן שנשאר מוקדש לחיבור לשרת האמיתי ולבדיקה עם משתמשים. המועדים מ-M6 והלאה משוערים, עד שיפורסם מועד ההגשה הסופי.</figcaption>
+  </figure>
+  <h3>שאלות פתוחות</h3>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>שאלה</th><th style="width:28%">ממי / עד מתי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Q-01</td><td>האם הקורס מאשר Android ו-iOS בלבד, או שנדרשת גם גרסת Web?</td><td>המרצה, לפני M6</td></tr>
+      <tr><td class="id">Q-02</td><td>איך מחזקים את הכניסה לפני שימוש אמיתי: קוד חד-פעמי ב-SMS (דורש תוכנית בתשלום), סיסמה אישית, או PIN שהקב"ט מגדיר? (R-04)</td><td>הצוות והקב"ט, לפני M7</td></tr>
+      <tr><td class="id">Q-03</td><td>כמה זמן לשמור דיווחים ותמונות? שנה? לפי חוק או נוהל? (R-03)</td><td>הקב"ט והנהלת האתר</td></tr>
+      <tr><td class="id">Q-04</td><td>אילו יכולות Should נכנסות ל-M8: תזכורות, התראה לקב"ט או ייצוא? התראות דורשות שירות שליחה (FCM) ואולי צד שרת, שלא כלול בתוכנית החינמית.</td><td>הצוות, בסוף M6</td></tr>
+      <tr><td class="id">Q-05</td><td>האם להוסיף את סיכום הלילה עם AI (FR-40), ואיזה שירות ומודל, בלי לשלוח פרטים מזהים?</td><td>הצוות והמרצה</td></tr>
+      <tr><td class="id">Q-06</td><td>האם להגביל את אורך ההערה בטופס (היום הגבול של 2000 תווים קיים רק בשרת), והאם להגיע ל-20 תמונות כמו שהכללים מתירים במקום 15?</td><td>הצוות, ב-M7</td></tr>
+      <tr><td class="id">Q-07</td><td>מתי ואיך עוברים לנתוני האתר האמיתיים (מפה, נקודות, שומרים), ומי מאשר זאת?</td><td>הקב"ט, אחרי הקורס</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<!-- ===================== APPENDIX ===================== -->
+<div class="grp-x">
+<div class="group-h"><span class="tag">נספח</span><h2>מקורות ובדיקה לפני הגשה</h2></div>
+<section class="sec">
+  <h3>מקורות שנעזרנו בהם</h3>
+  <ol class="src">
+    <li>הנחיות המטלה: "מטלה: מסמך דרישות מוצר (PRD)", חאלד זועבי, מכללת כנרת, תשפ״ז. מבנה 15 החלקים ורשימת הבדיקה.</li>
+    <li>תרגול 1: "מה זה PRD ומה יש בו", ותרגול 2: "כותבים PRD בחלקים" (חומרי הקורס).</li>
+    <li>האפיון של מערכת השומרים הקיימת (גרסת Web) וההשלמות שנכתבו מהקוד שלה: המקור למסכים, לשמות השדות ולכללים. חומר פנימי של הפרויקט.</li>
+    <li>הקוד והבדיקות של הפרויקט (<code>lib/</code>, <code>test/</code>, <code>firestore.rules</code>): המקור לטקסטים המדויקים של ההודעות, לגבולות ולכללים במסמך.</li>
+    <li>Firebase Documentation: Cloud Firestore Security Rules, Offline data persistence, ו-Pricing / Usage and limits (מכסות תוכנית Spark). firebase.google.com/docs</li>
+    <li>Flutter Documentation ו-pub.dev: flutter_map, flutter_riverpod, image_picker, connectivity_plus. docs.flutter.dev</li>
+    <li>MoSCoW prioritization (DSDM / Agile Business Consortium) לתעדוף; Given-When-Then (Gherkin, Cucumber) לקריטריוני קבלה.</li>
+    <li>W3C, Web Content Accessibility Guidelines (WCAG) 2.1, ניגודיות 4.5:1; Apple Human Interface Guidelines ו-Material Design לגודל אזורי לחיצה.</li>
+    <li>האתרים של QR-Patrol, TrackTik ו-Silvertrac, לסקירה הכללית בחלק 5.</li>
+    <li>Claude (Anthropic), דרך Claude Code: עזרה בפיתוח, בניסוח המסמך ובשרטוט התרשימים. כל התוכן נבדק מול הקוד והאפיון של הפרויקט.</li>
+  </ol>
+  <h3>בדיקה אחרונה לפני הגשה</h3>
+  <ul class="check">
+    <li>שם האפליקציה, חברי הצוות וחלוקת האחריות בתחילת המסמך (שער, חלק 1).</li>
+    <li>כל 15 החלקים קיימים, בסדר של ההנחיות.</li>
+    <li>חלק שלא רלוונטי מסומן ומוסבר (מיקום בחלק 12; AI ב-MVP בחלק 11; מתחזק המערכת בחלק 4).</li>
+    <li>ה-MVP מוגדר, וכתוב מה לא נכלל (חלק 7).</li>
+    <li>לכל דרישה פונקציונלית יש מזהה, תיאור, סוג משתמש ועדיפות (חלק 8).</li>
+    <li>לסיפורי המשתמש יש קריטריוני קבלה שאפשר לבדוק (חלק 9).</li>
+    <li>יש התייחסות לתהליך התקין, למצבי שגיאה ולמקרים חריגים (חלק 9, תרשים 2).</li>
+    <li>מצורפים Wireframes של כל המסכים וצילומי מסך (תרשימים 5א–5ד, 6).</li>
+    <li>לכל תרשים יש כותרת והסבר, והוא תואם לשמות ולמזהים בטקסט.</li>
+    <li>הדרישות הלא פונקציונליות מתייחסות לחיבור חלש ולהיעדר חיבור (חלק 13).</li>
+    <li>שמות ומזהים זהים בכל המסמך: FR, US, S, NFR, R, Q ושמות האוספים.</li>
+    <li>המקורות מצוינים (הנספח הזה).</li>
+    <li>המסמך שמור כקובץ PDF אחד.</li>
+  </ul>
+</section>
+</div>
+
+</body>
+</html>

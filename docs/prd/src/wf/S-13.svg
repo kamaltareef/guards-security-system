@@ -1,0 +1,18 @@
+<!-- S-13 רישום שומר (חלונית) -->
+<g>
+<!--SHEET:84-->
+<text x="178" y="102" class="wf-t wf-b">רישום שומר</text>
+<text x="178" y="115" class="wf-s">מרגע הרישום אפשר להיכנס עם תעודת הזהות.</text>
+<text x="178" y="134" class="wf-s wf-b">שם מלא</text>
+<rect x="10" y="138" width="170" height="20" rx="5" class="wf-box"/>
+<text x="178" y="172" class="wf-s wf-b">תעודת זהות</text>
+<rect x="10" y="176" width="170" height="20" rx="5" class="wf-box"/>
+<text x="178" y="210" class="wf-s wf-b">טלפון נייד</text>
+<rect x="10" y="214" width="170" height="20" rx="5" class="wf-box"/><text x="172" y="228" class="wf-s" style="fill:#999">050-1234567</text>
+<text x="178" y="248" class="wf-s wf-b">תפקיד</text>
+<rect x="97" y="252" width="83" height="22" rx="5" class="wf-box wf-sel"/><text x="172" y="267" class="wf-s wf-b">שומר</text>
+<rect x="10" y="252" width="83" height="22" rx="5" class="wf-box"/><text x="85" y="267" class="wf-s">קב"ט</text>
+<rect x="10" y="284" width="170" height="16" rx="4" class="wf-box wf-dashed"/><text x="95" y="295" text-anchor="middle" class="wf-s">הודעת שגיאה (ת.ז רשומה, נייד לא תקין)</text>
+<rect x="10" y="310" width="170" height="26" rx="6" class="wf-dark"/><text x="95" y="327" text-anchor="middle" class="wf-t wf-inv">רישום</text>
+<!--CO:1,2,148--><!--CO:2,2,186--><!--CO:3,2,224--><!--CO:4,2,263--><!--CO:5,188,323-->
+</g>

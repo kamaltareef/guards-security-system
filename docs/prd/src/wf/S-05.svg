@@ -1,0 +1,35 @@
+<!-- S-05 יומן משמרת -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<text x="178" y="65" class="wf-s">יומן משותף לכל השומרים. כל יום בלוח הוא לילה אחד.</text>
+<rect x="132" y="72" width="48" height="15" rx="4" class="wf-box"/><text x="156" y="82" text-anchor="middle" class="wf-s">השבוע הקודם</text>
+<text x="95" y="83" text-anchor="middle" class="wf-s wf-b">שבוע <tspan class="ltrs">15.11–21.11</tspan></text>
+<rect x="10" y="72" width="44" height="15" rx="4" class="wf-box wf-dashed"/><text x="32" y="82" text-anchor="middle" class="wf-s" style="fill:#aaa">השבוע הבא</text>
+<g class="wf-week">
+<rect x="157" y="93" width="23" height="32" rx="4" class="wf-box"/><rect x="133" y="93" width="23" height="32" rx="4" class="wf-box"/><rect x="109" y="93" width="23" height="32" rx="4" class="wf-box"/><rect x="85" y="93" width="23" height="32" rx="4" class="wf-box"/>
+<rect x="61" y="93" width="23" height="32" rx="4" class="wf-dark"/><rect x="37" y="93" width="23" height="32" rx="4" class="wf-box wf-dashed"/><rect x="13" y="93" width="23" height="32" rx="4" class="wf-box wf-dashed"/>
+<text x="168" y="104" text-anchor="middle">א׳</text><text x="144" y="104" text-anchor="middle">ב׳</text><text x="120" y="104" text-anchor="middle">ג׳</text><text x="96" y="104" text-anchor="middle">ד׳</text><text x="72" y="104" text-anchor="middle" style="fill:#fff">ה׳</text><text x="48" y="104" text-anchor="middle">ו׳</text><text x="24" y="104" text-anchor="middle">ש׳</text>
+<text x="168" y="119" text-anchor="middle">–</text><text x="144" y="119" text-anchor="middle">3</text><text x="120" y="119" text-anchor="middle">4</text><text x="96" y="119" text-anchor="middle">2</text><text x="72" y="119" text-anchor="middle" style="fill:#fff">2</text>
+</g>
+<text x="178" y="138" class="wf-s wf-b">הלילה, <tspan class="ltrs">19.11–20.11</tspan> · 2 דיווחים</text>
+<rect x="152" y="143" width="28" height="14" rx="7" class="wf-dark"/><text x="166" y="153" text-anchor="middle" class="wf-s wf-inv">הכול</text>
+<rect x="100" y="143" width="48" height="14" rx="7" class="wf-box"/><text x="124" y="153" text-anchor="middle" class="wf-s">סגירת שערים</text>
+<rect x="48" y="143" width="48" height="14" rx="7" class="wf-box"/><text x="72" y="153" text-anchor="middle" class="wf-s">פתיחת שערים</text>
+<rect x="10" y="143" width="34" height="14" rx="7" class="wf-box"/><text x="27" y="153" text-anchor="middle" class="wf-s">סיור</text>
+<rect x="132" y="161" width="48" height="14" rx="7" class="wf-dark"/><text x="156" y="171" text-anchor="middle" class="wf-s wf-inv">כל השומרים</text>
+<rect x="100" y="161" width="28" height="14" rx="7" class="wf-box"/><text x="114" y="171" text-anchor="middle" class="wf-s">אני</text>
+<rect x="10" y="182" width="170" height="52" rx="6" class="wf-box"/>
+<circle cx="168" cy="196" r="7" class="wf-fill"/><text x="156" y="199" class="wf-t wf-b">אירוע חריג</text><text x="18" y="199" class="wf-s" style="direction:ltr;text-anchor:start">00:14</text>
+<text x="172" y="213" class="wf-s">דלת צדדית במבנה 2 נמצאה פתוחה. נסגרה…</text>
+<rect x="152" y="219" width="20" height="11" rx="3" class="wf-fill"/><text x="162" y="227" text-anchor="middle" class="wf-s">אני</text>
+<rect x="114" y="219" width="34" height="11" rx="3" class="wf-fill"/><text x="131" y="227" text-anchor="middle" class="wf-s">2 תמונות</text>
+<rect x="10" y="240" width="170" height="52" rx="6" class="wf-box"/>
+<circle cx="168" cy="254" r="7" class="wf-fill"/><text x="156" y="257" class="wf-t wf-b">סגירת שערים</text><text x="18" y="257" class="wf-s" style="direction:ltr;text-anchor:start">21:34</text>
+<rect x="148" y="277" width="24" height="11" rx="3" class="wf-fill"/><text x="160" y="285" text-anchor="middle" class="wf-s">שומר</text>
+<rect x="92" y="277" width="52" height="11" rx="3" class="wf-fill"/><text x="118" y="285" text-anchor="middle" class="wf-s">אזעקה נדרכה · מלאה</text>
+<rect x="34" y="277" width="54" height="11" rx="3" class="wf-box wf-dashed"/><text x="61" y="285" text-anchor="middle" class="wf-s">ממתין לשליחה</text>
+<text x="172" y="271" class="wf-s">שערים 1–3 נסגרו.</text>
+<!--TABS:2-->
+<!--CO:1,2,80--><!--CO:2,188,109--><!--CO:3,188,158--><!--CO:4,2,208--><!--CO:5,2,283-->
+</g>

@@ -1,0 +1,28 @@
+<!-- S-09 שכבות -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">שכבות</text>
+<text x="178" y="65" class="wf-s">מה שמוסיפים כאן מופיע מיד במפה אצל כולם.</text>
+<text x="178" y="79" class="wf-s wf-b">מערכים</text>
+<rect x="146" y="83" width="34" height="14" rx="7" class="wf-dark"/><text x="163" y="93" text-anchor="middle" class="wf-s wf-inv">כל האתר</text>
+<rect x="100" y="83" width="42" height="14" rx="7" class="wf-box"/><text x="121" y="93" text-anchor="middle" class="wf-s">שטח חיצוני</text>
+<rect x="64" y="83" width="32" height="14" rx="7" class="wf-box"/><text x="80" y="93" text-anchor="middle" class="wf-s">מבנה 1</text>
+<rect x="28" y="83" width="32" height="14" rx="7" class="wf-box"/><text x="44" y="93" text-anchor="middle" class="wf-s">מבנה 2</text>
+<text x="178" y="112" class="wf-s wf-b">שכבות</text>
+<rect x="138" y="116" width="42" height="14" rx="7" class="wf-dark"/><text x="159" y="126" text-anchor="middle" class="wf-s wf-inv">כל השכבות</text>
+<rect x="80" y="116" width="54" height="14" rx="7" class="wf-box"/><text x="107" y="126" text-anchor="middle" class="wf-s">ציוד כיבוי אש 15</text>
+<rect x="34" y="116" width="42" height="14" rx="7" class="wf-box"/><text x="55" y="126" text-anchor="middle" class="wf-s">אזעקה 11</text>
+<rect x="110" y="134" width="70" height="14" rx="7" class="wf-box"/><text x="145" y="144" text-anchor="middle" class="wf-s">מצלמות ושופרים 7</text>
+<rect x="56" y="134" width="50" height="14" rx="7" class="wf-box"/><text x="81" y="144" text-anchor="middle" class="wf-s">גלאי עשן 6</text>
+<line x1="10" y1="156" x2="180" y2="156" class="wf-line"/>
+<circle cx="172" cy="170" r="7" class="wf-fill"/><text x="160" y="173" class="wf-t wf-b">ציוד כיבוי אש (15)</text>
+<rect x="10" y="162" width="40" height="16" rx="4" class="wf-box"/><text x="30" y="173" text-anchor="middle" class="wf-s">+ הוספה</text>
+<text x="178" y="192" class="wf-s">ארון ציוד כיבוי אש (7)</text>
+<rect x="10" y="197" width="170" height="28" rx="5" class="wf-box"/><circle cx="166" cy="211" r="7" class="wf-fill"/><text x="154" y="209" class="wf-t">ארון כיבוי 1-א</text><text x="154" y="220" class="wf-s">מבנה 1 • ארון אדום עם ציוד כיבוי אש.</text>
+<rect x="10" y="229" width="170" height="28" rx="5" class="wf-box"/><circle cx="166" cy="243" r="7" class="wf-fill"/><text x="154" y="241" class="wf-t">ארון כיבוי 2-א</text><text x="154" y="252" class="wf-s">מבנה 2 • ארון אדום עם ציוד כיבוי אש.</text>
+<text x="178" y="271" class="wf-s">גלגלון כיבוי אש (4)</text>
+<rect x="10" y="276" width="170" height="28" rx="5" class="wf-box"/><circle cx="166" cy="290" r="7" class="wf-fill"/><text x="154" y="288" class="wf-t">גלגלון 1-א</text><text x="154" y="299" class="wf-s">מבנה 1 • גלגלון בארון אדום.</text>
+<rect x="10" y="308" width="170" height="28" rx="5" class="wf-box"/><circle cx="166" cy="322" r="7" class="wf-fill"/><text x="154" y="320" class="wf-t">גלגלון חיצוני 1</text><text x="154" y="331" class="wf-s">שטח חיצוני • גלגלון בארון אדום.</text>
+<!--TABS:4-->
+<!--CO:1,188,90--><!--CO:2,188,123--><!--CO:3,2,170--><!--CO:4,2,211-->
+</g>

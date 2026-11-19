@@ -1,0 +1,29 @@
+<!-- S-08 עריכת רשימה (חלונית) -->
+<g>
+<!--SHEET:66-->
+<text x="178" y="80" class="wf-t wf-b">עריכת רשימה</text>
+<text x="178" y="92" class="wf-s">אותה רשימה לכל לילה. השעה היא להכוונה בלבד.</text>
+<rect x="10" y="100" width="170" height="90" rx="6" class="wf-box" style="fill:#f6f6f6"/>
+<rect x="56" y="107" width="116" height="18" rx="4" class="wf-box"/><text x="166" y="119" class="wf-s">סגירת שערים</text>
+<rect x="18" y="107" width="34" height="18" rx="4" class="wf-box"/><text x="35" y="119" text-anchor="middle" class="wf-s">21:30</text>
+<rect x="128" y="131" width="44" height="14" rx="7" class="wf-box"/><text x="150" y="141" text-anchor="middle" class="wf-s">סימון בלבד</text>
+<rect x="94" y="131" width="30" height="14" rx="7" class="wf-box"/><text x="109" y="141" text-anchor="middle" class="wf-s">סיור</text>
+<rect x="40" y="131" width="50" height="14" rx="7" class="wf-dark"/><text x="65" y="141" text-anchor="middle" class="wf-s wf-inv">סגירת שערים</text>
+<rect x="118" y="149" width="54" height="14" rx="7" class="wf-box"/><text x="145" y="159" text-anchor="middle" class="wf-s">פתיחת שערים</text>
+<rect x="140" y="169" width="32" height="14" rx="4" class="wf-box wf-dashed"/><text x="156" y="179" text-anchor="middle" class="wf-s" style="fill:#aaa">למעלה</text>
+<rect x="104" y="169" width="32" height="14" rx="4" class="wf-box"/><text x="120" y="179" text-anchor="middle" class="wf-s">למטה</text>
+<rect x="18" y="169" width="30" height="14" rx="4" class="wf-box"/><text x="33" y="179" text-anchor="middle" class="wf-s">הסרה</text>
+<rect x="10" y="196" width="170" height="90" rx="6" class="wf-box" style="fill:#f6f6f6"/>
+<rect x="56" y="203" width="116" height="18" rx="4" class="wf-box"/><text x="166" y="215" class="wf-s">בדיקת גדר מזרחית</text>
+<rect x="18" y="203" width="34" height="18" rx="4" class="wf-box"/><text x="35" y="215" text-anchor="middle" class="wf-s">23:30</text>
+<rect x="128" y="227" width="44" height="14" rx="7" class="wf-dark"/><text x="150" y="237" text-anchor="middle" class="wf-s wf-inv">סימון בלבד</text>
+<rect x="94" y="227" width="30" height="14" rx="7" class="wf-box"/><text x="109" y="237" text-anchor="middle" class="wf-s">סיור</text>
+<rect x="40" y="227" width="50" height="14" rx="7" class="wf-box"/><text x="65" y="237" text-anchor="middle" class="wf-s">סגירת שערים</text>
+<rect x="118" y="245" width="54" height="14" rx="7" class="wf-box"/><text x="145" y="255" text-anchor="middle" class="wf-s">פתיחת שערים</text>
+<rect x="140" y="265" width="32" height="14" rx="4" class="wf-box"/><text x="156" y="275" text-anchor="middle" class="wf-s">למעלה</text>
+<rect x="104" y="265" width="32" height="14" rx="4" class="wf-box"/><text x="120" y="275" text-anchor="middle" class="wf-s">למטה</text>
+<rect x="18" y="265" width="30" height="14" rx="4" class="wf-box"/><text x="33" y="275" text-anchor="middle" class="wf-s">הסרה</text>
+<rect x="10" y="294" width="170" height="20" rx="5" class="wf-box wf-dashed"/><text x="95" y="307" text-anchor="middle" class="wf-s">+ משימה</text>
+<rect x="10" y="322" width="170" height="24" rx="6" class="wf-dark"/><text x="95" y="338" text-anchor="middle" class="wf-s wf-inv wf-b">שמירת הרשימה</text>
+<!--CO:1,188,116--><!--CO:2,2,138--><!--CO:3,2,176--><!--CO:4,2,304--><!--CO:5,188,334-->
+</g>

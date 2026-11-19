@@ -1,0 +1,164 @@
+<svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" class="fig erd">
+  <!-- relations first (under boxes) -->
+  <g class="d-line">
+    <line x1="230" y1="68" x2="270" y2="68"/>
+    <line x1="490" y1="68" x2="530" y2="68"/>
+    <line x1="380" y1="162" x2="380" y2="230"/>
+    <line x1="270" y1="300" x2="230" y2="300"/>
+    <line x1="490" y1="330" x2="530" y2="330"/>
+    <path d="M830,126 L830,200 L700,200 L700,230"/>
+    <path d="M450,162 L450,212 L600,212 L600,230"/>
+    <path d="M830,408 L830,455 L640,455 L640,490"/>
+    <line x1="930" y1="408" x2="930" y2="490"/>
+    <line x1="270" y1="540" x2="230" y2="540"/>
+  </g>
+  <g class="card">
+    <text x="240" y="62">1</text><text x="258" y="62">1</text>
+    <text x="500" y="62">1</text><text x="518" y="62">N</text>
+    <text x="388" y="178">1</text><text x="388" y="224">N</text>
+    <text x="260" y="294">1</text><text x="236" y="294">N</text>
+    <text x="500" y="324">1</text><text x="508" y="346">0..1</text>
+    <text x="838" y="142">1</text><text x="708" y="226">N</text>
+    <text x="458" y="178">1</text><text x="608" y="226">N</text>
+    <text x="838" y="424">N</text><text x="648" y="486">1</text>
+    <text x="938" y="424">N</text><text x="938" y="486">1</text>
+    <text x="260" y="534">1</text><text x="236" y="534">1</text>
+  </g>
+  <g class="rel">
+    <text x="250" y="86" text-anchor="middle">uid</text>
+    <text x="510" y="86" text-anchor="middle">uid</text>
+    <text x="330" y="200" text-anchor="middle">guardUid</text>
+    <text x="250" y="318" text-anchor="middle">reportId</text>
+    <text x="510" y="316" text-anchor="middle">reportId</text>
+    <text x="765" y="194" text-anchor="middle">itemId</text>
+    <text x="525" y="206" text-anchor="middle">guardUid</text>
+    <text x="735" y="449" text-anchor="middle">areaId</text>
+    <text x="965" y="452" text-anchor="middle">layerId</text>
+    <text x="250" y="558" text-anchor="middle">image</text>
+  </g>
+
+  <!-- userPrivate -->
+  <g transform="translate(20,20)" class="ent">
+    <rect width="210" height="88" rx="6" class="ent-box"/><rect width="210" height="26" rx="6" class="ent-head"/><rect y="20" width="210" height="6" class="ent-head"/>
+    <text x="105" y="18" text-anchor="middle" class="ent-title">userPrivate · פרטים אישיים</text>
+    <text x="10" y="44" class="f">uid</text><text x="200" y="44" class="k">PK, FK</text>
+    <text x="10" y="62" class="f">idNumber (9 digits)</text>
+    <text x="10" y="80" class="f">phone (05XXXXXXXX)?</text>
+  </g>
+  <!-- users -->
+  <g transform="translate(270,20)" class="ent">
+    <rect width="220" height="142" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">users · משתמשים</text>
+    <text x="10" y="44" class="f">uid</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">name</text>
+    <text x="10" y="80" class="f">role: guard | officer</text>
+    <text x="10" y="98" class="f">active: bool</text>
+    <text x="10" y="116" class="f">createdAt</text>
+    <text x="10" y="134" class="f">createdBy → users</text><text x="210" y="134" class="k">FK</text>
+  </g>
+  <!-- audit -->
+  <g transform="translate(530,20)" class="ent">
+    <rect width="220" height="160" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">audit · יומן פעולות ניהול</text>
+    <text x="10" y="44" class="f">id</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">action: user.create | update |</text>
+    <text x="10" y="80" class="f">  deactivate | activate</text>
+    <text x="10" y="98" class="f">actorUid, actorName</text><text x="210" y="98" class="k">FK</text>
+    <text x="10" y="116" class="f">targetUid, targetName</text><text x="210" y="116" class="k">FK</text>
+    <text x="10" y="134" class="f">at (server time)</text>
+    <text x="10" y="152" class="f d-muted">no edit / delete</text>
+  </g>
+  <!-- checklist -->
+  <g transform="translate(780,20)" class="ent">
+    <rect width="200" height="106" rx="6" class="ent-box"/><rect width="200" height="26" rx="6" class="ent-head"/><rect y="20" width="200" height="6" class="ent-head"/>
+    <text x="100" y="18" text-anchor="middle" class="ent-title">checklist · רשימת משימות</text>
+    <text x="10" y="44" class="f">id = "main"</text><text x="190" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">items[] ≤ 50 {id, title,</text>
+    <text x="10" y="80" class="f">  time, link}</text>
+    <text x="10" y="98" class="f">updatedBy, updatedAt</text><text x="190" y="98" class="k">FK</text>
+  </g>
+  <!-- reportPhotos -->
+  <g transform="translate(20,230)" class="ent">
+    <rect width="210" height="106" rx="6" class="ent-box"/><rect width="210" height="26" rx="6" class="ent-head"/><rect y="20" width="210" height="6" class="ent-head"/>
+    <text x="105" y="18" text-anchor="middle" class="ent-title">reportPhotos · תמונות</text>
+    <text x="10" y="44" class="f">id = {reportId}-{n}</text><text x="200" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">reportId → reports</text><text x="200" y="62" class="k">FK</text>
+    <text x="10" y="80" class="f">guardUid → users</text><text x="200" y="80" class="k">FK</text>
+    <text x="10" y="98" class="f">data: bytes &lt; 1MB</text>
+  </g>
+  <!-- reports -->
+  <g transform="translate(270,230)" class="ent">
+    <rect width="220" height="196" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">reports · דיווחים</text>
+    <text x="10" y="44" class="f">id</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">type: close | open | patrol |</text>
+    <text x="10" y="80" class="f">  incident | problem</text>
+    <text x="10" y="98" class="f">guardUid, guardName</text><text x="210" y="98" class="k">FK</text>
+    <text x="10" y="116" class="f">note (≤ 2000)</text>
+    <text x="10" y="134" class="f">alarm?, alarmMode?</text>
+    <text x="10" y="152" class="f">photos[] {path, w, h}</text>
+    <text x="10" y="170" class="f">shift (YYYY-MM-DD)</text>
+    <text x="10" y="188" class="f">clientTime, createdAt</text>
+  </g>
+  <!-- checks -->
+  <g transform="translate(530,230)" class="ent">
+    <rect width="220" height="178" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">checks · סימוני "בוצע"</text>
+    <text x="10" y="44" class="f">id</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">shift (YYYY-MM-DD)</text>
+    <text x="10" y="80" class="f">itemId → checklist.items</text>
+    <text x="10" y="98" class="f">title</text>
+    <text x="10" y="116" class="f">guardUid, guardName</text><text x="210" y="116" class="k">FK</text>
+    <text x="10" y="134" class="f">clientTime, at</text>
+    <text x="10" y="152" class="f">reportId? → reports</text><text x="210" y="152" class="k">FK</text>
+    <text x="10" y="170" class="f d-muted">no edit / delete</text>
+  </g>
+  <!-- points -->
+  <g transform="translate(780,230)" class="ent">
+    <rect width="200" height="178" rx="6" class="ent-box"/><rect width="200" height="26" rx="6" class="ent-head"/><rect y="20" width="200" height="6" class="ent-head"/>
+    <text x="100" y="18" text-anchor="middle" class="ent-title">points · נקודות במפה</text>
+    <text x="10" y="44" class="f">id</text><text x="190" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">areaId → areas</text><text x="190" y="62" class="k">FK</text>
+    <text x="10" y="80" class="f">layerId → layers</text><text x="190" y="80" class="k">FK</text>
+    <text x="10" y="98" class="f">subId? → layers.subs</text>
+    <text x="10" y="116" class="f">x, y (<tspan class="ltrs">0–10000</tspan>)</text>
+    <text x="10" y="134" class="f">name, desc</text>
+    <text x="10" y="152" class="f">details[] ≤ 30 {k, v}</text>
+    <text x="10" y="170" class="f">updatedBy, updatedAt</text><text x="190" y="170" class="k">FK</text>
+  </g>
+  <!-- mapImages -->
+  <g transform="translate(20,490)" class="ent">
+    <rect width="210" height="70" rx="6" class="ent-box"/><rect width="210" height="26" rx="6" class="ent-head"/><rect y="20" width="210" height="6" class="ent-head"/>
+    <text x="105" y="18" text-anchor="middle" class="ent-title">mapImages · תמונת המפה</text>
+    <text x="10" y="44" class="f">id</text><text x="200" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">data: bytes &lt; 1MB</text>
+  </g>
+  <!-- maps -->
+  <g transform="translate(270,490)" class="ent">
+    <rect width="220" height="124" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">maps · האתר</text>
+    <text x="10" y="44" class="f">id = "site"</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">name</text>
+    <text x="10" y="80" class="f">image → mapImages</text><text x="210" y="80" class="k">FK</text>
+    <text x="10" y="98" class="f">width, height</text>
+    <text x="10" y="116" class="f">focus {x1, y1, x2, y2}</text>
+  </g>
+  <!-- areas -->
+  <g transform="translate(530,490)" class="ent">
+    <rect width="220" height="106" rx="6" class="ent-box"/><rect width="220" height="26" rx="6" class="ent-head"/><rect y="20" width="220" height="6" class="ent-head"/>
+    <text x="110" y="18" text-anchor="middle" class="ent-title">areas · מערכים</text>
+    <text x="10" y="44" class="f">id</text><text x="210" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">name, order</text>
+    <text x="10" y="80" class="f">poly[] (polygon)</text>
+    <text x="10" y="98" class="f">null = outdoor area</text>
+  </g>
+  <!-- layers -->
+  <g transform="translate(780,490)" class="ent">
+    <rect width="200" height="106" rx="6" class="ent-box"/><rect width="200" height="26" rx="6" class="ent-head"/><rect y="20" width="200" height="6" class="ent-head"/>
+    <text x="100" y="18" text-anchor="middle" class="ent-title">layers · שכבות</text>
+    <text x="10" y="44" class="f">id</text><text x="190" y="44" class="k">PK</text>
+    <text x="10" y="62" class="f">name, color, icon, order</text>
+    <text x="10" y="80" class="f">subs[] {id, name, group,</text>
+    <text x="10" y="98" class="f">  color, icon, fill}</text>
+  </g>
+</svg>

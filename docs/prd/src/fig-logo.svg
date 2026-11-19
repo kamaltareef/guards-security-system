@@ -1,0 +1,14 @@
+<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- הלוגו של המערכת. המקור לאייקונים הוא AppLogoPainter (lib/core/widgets/app_logo.dart). -->
+  <defs>
+    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="8" fill="#F2B705"/>
+    </pattern>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#14202A"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="#F2B705" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="#14202A" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="url(#stripes)" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="50" cy="42.5" r="7" fill="#F2B705"/>
+  <path d="M46 45.5 L44 58.5 H56 L54 45.5 Z" fill="#F2B705"/>
+</svg>

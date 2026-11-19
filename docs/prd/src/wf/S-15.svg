@@ -1,0 +1,16 @@
+<!-- S-15 אישור יציאה (חלון) -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<rect x="10" y="70" width="170" height="40" rx="6" class="wf-box"/>
+<rect x="10" y="116" width="170" height="40" rx="6" class="wf-box"/>
+<rect x="1" y="1" width="188" height="388" rx="15" class="wf-dim"/>
+<rect x="16" y="140" width="158" height="104" rx="10" class="wf-sheet"/>
+<text x="164" y="162" class="wf-s">יש דיווח אחד עם תמונות שעוד לא</text>
+<text x="164" y="174" class="wf-s">נשלחו. יציאה תמחק אותם מהטלפון.</text>
+<text x="164" y="190" class="wf-t wf-b">לצאת בכל זאת?</text>
+<rect x="98" y="208" width="68" height="22" rx="5" class="wf-dark"/><text x="132" y="223" text-anchor="middle" class="wf-s wf-inv wf-b">יציאה</text>
+<rect x="24" y="208" width="68" height="22" rx="5" class="wf-box"/><text x="58" y="223" text-anchor="middle" class="wf-s">ביטול</text>
+<!--TABS:2-->
+<!--CO:1,23,40--><!--CO:2,188,168--><!--CO:3,188,219--><!--CO:4,2,219-->
+</g>

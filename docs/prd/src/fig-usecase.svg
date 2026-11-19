@@ -1,0 +1,52 @@
+<svg viewBox="0 0 900 530" xmlns="http://www.w3.org/2000/svg" class="fig">
+  <rect x="70" y="12" width="600" height="505" rx="14" class="d-sys"/>
+  <text x="170" y="36" text-anchor="middle" class="d-title">גבול המערכת: NightGuard</text>
+  <line x1="80" y1="305" x2="660" y2="305" class="d-line d-dash"/>
+  <text x="170" y="324" text-anchor="middle" class="d-small d-muted">קב"ט בלבד</text>
+  <text x="170" y="292" text-anchor="middle" class="d-small d-muted">כל משתמש פעיל</text>
+
+  <!-- use cases: guard -->
+  <g class="uc">
+    <ellipse cx="500" cy="65" rx="125" ry="22"/><text x="500" y="63" text-anchor="middle">כניסה עם תעודת זהות</text><text x="500" y="77" text-anchor="middle" class="d-ref">FR-01 – FR-05</text>
+    <ellipse cx="500" cy="115" rx="125" ry="22"/><text x="500" y="113" text-anchor="middle">צפייה במפת האתר ובנקודות</text><text x="500" y="127" text-anchor="middle" class="d-ref">FR-06 – FR-10</text>
+    <ellipse cx="500" cy="165" rx="125" ry="22"/><text x="500" y="163" text-anchor="middle">שליחת דיווח עם תמונות</text><text x="500" y="177" text-anchor="middle" class="d-ref">FR-11 – FR-16</text>
+    <ellipse cx="500" cy="215" rx="125" ry="22"/><text x="500" y="213" text-anchor="middle">צפייה ביומן המשמרת</text><text x="500" y="227" text-anchor="middle" class="d-ref">FR-19 – FR-21</text>
+    <ellipse cx="500" cy="265" rx="125" ry="22"/><text x="500" y="263" text-anchor="middle">סימון משימה בצ'ק ליסט</text><text x="500" y="277" text-anchor="middle" class="d-ref">FR-22 – FR-24</text>
+  </g>
+  <!-- include / extend -->
+  <g class="uc uc-sys">
+    <ellipse cx="205" cy="165" rx="100" ry="22"/><text x="205" y="163" text-anchor="middle">שמירה בתור ושליחה חוזרת</text><text x="205" y="177" text-anchor="middle" class="d-ref">FR-17 – FR-18</text>
+  </g>
+  <line x1="375" y1="165" x2="308" y2="165" class="d-line d-dash" marker-end="url(#arr-open)"/>
+  <text x="341" y="157" text-anchor="middle" class="d-small">«include»</text>
+  <path d="M378,262 C330,252 330,190 383,176" class="d-line d-dash" marker-end="url(#arr-open)"/>
+  <text x="318" y="226" text-anchor="middle" class="d-small">«extend»</text>
+  <text x="318" y="239" text-anchor="middle" class="d-small d-muted">סימון דרך דיווח</text>
+
+  <!-- use cases: officer -->
+  <g class="uc uc-off">
+    <ellipse cx="500" cy="345" rx="125" ry="22"/><text x="500" y="343" text-anchor="middle">עריכת רשימת המשימות</text><text x="500" y="357" text-anchor="middle" class="d-ref">FR-25 – FR-26</text>
+    <ellipse cx="500" cy="395" rx="125" ry="22"/><text x="500" y="393" text-anchor="middle">ניהול נקודות במפה</text><text x="500" y="407" text-anchor="middle" class="d-ref">FR-27 – FR-30</text>
+    <ellipse cx="500" cy="445" rx="125" ry="22"/><text x="500" y="443" text-anchor="middle">רישום ועריכת משתמשים</text><text x="500" y="457" text-anchor="middle" class="d-ref">FR-31 – FR-33, FR-36</text>
+    <ellipse cx="500" cy="495" rx="125" ry="20"/><text x="500" y="493" text-anchor="middle">השבתה, הפעלה ושינויים אחרונים</text><text x="500" y="506" text-anchor="middle" class="d-ref">FR-34 – FR-35</text>
+  </g>
+
+  <!-- actor lines -->
+  <g class="d-line">
+    <line x1="800" y1="135" x2="625" y2="65"/><line x1="800" y1="135" x2="625" y2="115"/><line x1="800" y1="135" x2="625" y2="165"/>
+    <line x1="800" y1="135" x2="625" y2="215"/><line x1="800" y1="135" x2="625" y2="265"/>
+    <line x1="800" y1="395" x2="625" y2="345"/><line x1="800" y1="395" x2="625" y2="395"/><line x1="800" y1="395" x2="625" y2="445"/><line x1="800" y1="395" x2="625" y2="495"/>
+  </g>
+  <!-- actors -->
+  <g class="actor" transform="translate(820,150)">
+    <circle cx="0" cy="-35" r="10"/><line x1="0" y1="-25" x2="0" y2="5"/><line x1="-15" y1="-15" x2="15" y2="-15"/><line x1="0" y1="5" x2="-12" y2="25"/><line x1="0" y1="5" x2="12" y2="25"/>
+    <text x="0" y="44" text-anchor="middle" class="d-title">שומר</text>
+  </g>
+  <g class="actor" transform="translate(820,410)">
+    <circle cx="0" cy="-35" r="10"/><line x1="0" y1="-25" x2="0" y2="5"/><line x1="-15" y1="-15" x2="15" y2="-15"/><line x1="0" y1="5" x2="-12" y2="25"/><line x1="0" y1="5" x2="12" y2="25"/>
+    <text x="0" y="44" text-anchor="middle" class="d-title">קב"ט</text>
+  </g>
+  <line x1="820" y1="362" x2="820" y2="210" class="d-line" marker-end="url(#arr-gen)"/>
+  <text x="862" y="280" text-anchor="middle" class="d-small d-muted">יורש את כל</text>
+  <text x="862" y="294" text-anchor="middle" class="d-small d-muted">יכולות השומר</text>
+</svg>

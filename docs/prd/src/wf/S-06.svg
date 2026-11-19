@@ -1,0 +1,11 @@
+<!-- S-06 תמונה מוגדלת -->
+<g>
+<rect width="190" height="390" rx="16" class="wf-frame"/>
+<rect x="2" y="2" width="186" height="386" rx="14" style="fill:#2a2a2a"/>
+<rect x="10" y="110" width="170" height="160" rx="2" style="fill:#9a9a9a"/>
+<line x1="10" y1="110" x2="180" y2="270" style="stroke:#777"/><line x1="180" y1="110" x2="10" y2="270" style="stroke:#777"/>
+<text x="95" y="300" text-anchor="middle" class="wf-s" style="fill:#ddd">תמונה מהדיווח, במסך מלא</text>
+<text x="95" y="330" text-anchor="middle" class="wf-s" style="fill:#ddd">לחיצה בכל מקום או "חזרה" סוגרת</text>
+<text x="95" y="341" text-anchor="middle" class="wf-s" style="fill:#ddd">וחוזרת לכרטיס הדיווח ביומן</text>
+<!--CO:1,188,190--><!--CO:2,2,330-->
+</g>

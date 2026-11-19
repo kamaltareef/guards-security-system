@@ -1,0 +1,19 @@
+<!-- S-14 כרטיס משתמש (חלונית) -->
+<g>
+<!--SHEET:96-->
+<circle cx="168" cy="116" r="11" class="wf-fill"/><text x="168" y="119" text-anchor="middle" class="wf-s">של</text>
+<text x="152" y="114" class="wf-t wf-b">שומר לדוגמה</text><text x="152" y="126" class="wf-s">שומר</text>
+<text x="178" y="146" class="wf-s">תעודת זהות</text><text x="70" y="146" class="wf-t wf-b">000000026</text>
+<text x="178" y="162" class="wf-s">טלפון</text><text x="70" y="162" class="wf-t wf-b" style="text-decoration:underline">050-0000002</text>
+<text x="178" y="182" class="wf-s wf-b">שם מלא</text>
+<rect x="10" y="186" width="170" height="20" rx="5" class="wf-box"/><text x="172" y="199" class="wf-s">שומר לדוגמה</text>
+<text x="178" y="220" class="wf-s wf-b">טלפון נייד</text>
+<rect x="10" y="224" width="170" height="20" rx="5" class="wf-box"/><text x="172" y="237" class="wf-s">050-0000002</text>
+<text x="178" y="258" class="wf-s wf-b">תפקיד</text>
+<rect x="97" y="262" width="83" height="20" rx="5" class="wf-box wf-sel"/><text x="172" y="275" class="wf-s wf-b">שומר</text>
+<rect x="10" y="262" width="83" height="20" rx="5" class="wf-box"/><text x="85" y="275" class="wf-s">קב"ט</text>
+<rect x="10" y="290" width="170" height="20" rx="5" class="wf-dark wf-ghost"/><text x="95" y="303" text-anchor="middle" class="wf-s wf-inv">שמירת שינויים (אחרי שינוי)</text>
+<rect x="10" y="318" width="170" height="22" rx="5" class="wf-box wf-danger"/><text x="95" y="332" text-anchor="middle" class="wf-s">השבתה (חוסם גישה מיד)</text>
+<text x="95" y="354" text-anchor="middle" class="wf-s">לחיצה שנייה: "לחצו שוב לאישור השבתה"</text>
+<!--CO:1,188,146--><!--CO:2,2,162--><!--CO:3,2,234--><!--CO:4,2,272--><!--CO:5,188,300--><!--CO:6,188,329-->
+</g>

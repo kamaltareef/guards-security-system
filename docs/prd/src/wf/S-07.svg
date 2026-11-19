@@ -1,0 +1,27 @@
+<!-- S-07 צ'ק ליסט -->
+<g>
+<!--HEADER-->
+<text x="178" y="56" class="wf-t wf-b">צ'ק ליסט משמרת</text>
+<rect x="10" y="45" width="46" height="16" rx="4" class="wf-box"/><text x="33" y="56" text-anchor="middle" class="wf-s">עריכת רשימה</text>
+<text x="178" y="70" class="wf-s">לילה <tspan class="ltrs">19.11–20.11</tspan>. בוצעו 1 מתוך 3.</text>
+<rect x="130" y="77" width="50" height="16" rx="8" class="wf-box"/><text x="155" y="88" text-anchor="middle" class="wf-s">הלילה הקודם</text>
+<rect x="92" y="77" width="34" height="16" rx="8" class="wf-dark"/><text x="109" y="88" text-anchor="middle" class="wf-s wf-inv">הלילה</text>
+<rect x="44" y="77" width="44" height="16" rx="8" class="wf-box wf-dashed"/><text x="66" y="88" text-anchor="middle" class="wf-s" style="fill:#aaa">הלילה הבא</text>
+<rect x="10" y="100" width="170" height="70" rx="6" class="wf-box"/>
+<circle cx="167" cy="114" r="7" class="wf-fill"/><text x="155" y="117" class="wf-t wf-b">סגירת שערים</text><text x="18" y="117" class="wf-s" style="direction:ltr;text-anchor:start">21:30</text>
+<text x="155" y="131" class="wf-s">מסתמן אוטומטית כשנשלח הדיווח.</text>
+<rect x="80" y="141" width="75" height="18" rx="5" class="wf-box wf-sel"/><text x="117" y="153" text-anchor="middle" class="wf-s wf-b">לדיווח עם תמונות</text>
+<rect x="10" y="176" width="170" height="62" rx="6" class="wf-box"/>
+<circle cx="167" cy="190" r="7" class="wf-dark"/><text x="167" y="193" text-anchor="middle" class="wf-s wf-inv">✓</text>
+<text x="155" y="193" class="wf-t wf-b">סיור</text><text x="18" y="193" class="wf-s" style="direction:ltr;text-anchor:start">22:00</text>
+<text x="155" y="208" class="wf-s">קב"ט לדוגמה, 00:14</text>
+<rect x="135" y="216" width="20" height="12" rx="3" class="wf-fill"/><text x="145" y="225" text-anchor="middle" class="wf-s">בוצע</text>
+<rect x="96" y="216" width="35" height="12" rx="3" class="wf-fill"/><text x="113" y="225" text-anchor="middle" class="wf-s">דרך דיווח</text>
+<rect x="10" y="244" width="170" height="70" rx="6" class="wf-box"/>
+<circle cx="167" cy="258" r="7" class="wf-fill"/><text x="155" y="261" class="wf-t wf-b">פתיחת שערים</text><text x="18" y="261" class="wf-s" style="direction:ltr;text-anchor:start">05:00</text>
+<text x="155" y="275" class="wf-s">מסתמן אוטומטית כשנשלח הדיווח.</text>
+<rect x="80" y="285" width="75" height="18" rx="5" class="wf-box"/><text x="117" y="297" text-anchor="middle" class="wf-s">לדיווח עם תמונות</text>
+<rect x="56" y="322" width="78" height="20" rx="10" class="wf-dark"/><text x="95" y="335" text-anchor="middle" class="wf-s wf-inv">הסיור נרשם</text>
+<!--TABS:3-->
+<!--CO:1,2,53--><!--CO:2,188,85--><!--CO:3,2,150--><!--CO:4,188,206--><!--CO:5,188,332-->
+</g>

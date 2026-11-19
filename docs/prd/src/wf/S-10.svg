@@ -1,0 +1,27 @@
+<!-- S-10 טופס נקודה (חלונית) -->
+<g>
+<!--SHEET:52-->
+<circle cx="168" cy="72" r="10" class="wf-fill"/>
+<text x="154" y="71" class="wf-t wf-b">הוספה</text><text x="154" y="82" class="wf-s">ציוד כיבוי אש</text>
+<text x="178" y="100" class="wf-s wf-b">סוג</text>
+<rect x="98" y="104" width="82" height="20" rx="5" class="wf-box wf-sel"/><circle cx="170" cy="114" r="5" class="wf-fill"/><text x="162" y="117" class="wf-s wf-b">ארון ציוד כיבוי אש</text>
+<rect x="10" y="104" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="114" r="5" class="wf-fill"/><text x="74" y="117" class="wf-s">גלגלון כיבוי אש</text>
+<rect x="98" y="128" width="82" height="20" rx="5" class="wf-box"/><circle cx="170" cy="138" r="5" class="wf-fill"/><text x="162" y="141" class="wf-s">עגלות צהובות</text>
+<rect x="10" y="128" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="138" r="5" class="wf-fill"/><text x="74" y="141" class="wf-s">תותחים</text>
+<text x="178" y="162" class="wf-s wf-b">מערך</text>
+<rect x="136" y="166" width="44" height="14" rx="7" class="wf-box"/><text x="158" y="176" text-anchor="middle" class="wf-s">שטח חיצוני</text>
+<rect x="98" y="166" width="34" height="14" rx="7" class="wf-dark"/><text x="115" y="176" text-anchor="middle" class="wf-s wf-inv">מבנה 1</text>
+<rect x="60" y="166" width="34" height="14" rx="7" class="wf-box"/><text x="77" y="176" text-anchor="middle" class="wf-s">מבנה 2</text>
+<rect x="22" y="166" width="34" height="14" rx="7" class="wf-box"/><text x="39" y="176" text-anchor="middle" class="wf-s">מבנה 3</text>
+<text x="178" y="194" class="wf-s wf-b">שם</text>
+<rect x="10" y="198" width="170" height="18" rx="4" class="wf-box"/><text x="172" y="210" class="wf-s">ארון כיבוי 3</text>
+<text x="178" y="228" class="wf-s wf-b">תיאור (רשות)</text>
+<rect x="10" y="232" width="170" height="24" rx="4" class="wf-box"/><text x="172" y="244" class="wf-s" style="fill:#999">איפה בדיוק, ומה חשוב לדעת?</text>
+<text x="178" y="268" class="wf-s">בדיקה אחרונה (רשות)</text>
+<rect x="10" y="272" width="170" height="14" rx="4" class="wf-box"/>
+<rect x="110" y="290" width="70" height="13" rx="4" class="wf-box wf-dashed"/><text x="145" y="299" text-anchor="middle" class="wf-s">+ פרט נוסף</text>
+<rect x="10" y="308" width="170" height="18" rx="5" class="wf-box wf-sel"/><text x="95" y="320" text-anchor="middle" class="wf-s wf-b">המשך: סימון במפה</text>
+<rect x="96" y="331" width="84" height="18" rx="5" class="wf-dark"/><text x="138" y="343" text-anchor="middle" class="wf-s wf-inv">שמירה</text>
+<rect x="10" y="331" width="82" height="18" rx="5" class="wf-box wf-dashed"/><text x="51" y="343" text-anchor="middle" class="wf-s">מחיקה (בעריכה)</text>
+<!--CO:1,2,126--><!--CO:2,2,173--><!--CO:3,2,207--><!--CO:4,188,296--><!--CO:5,2,317--><!--CO:6,188,340-->
+</g>

@@ -1,0 +1,85 @@
+<svg viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg" class="fig">
+  <!-- 1 start -->
+  <rect x="390" y="12" width="220" height="40" rx="20" class="d-box d-start"/>
+  <text x="500" y="37" text-anchor="middle">השומר לוחץ "שליחת דיווח"</text>
+  <line x1="500" y1="52" x2="500" y2="76" class="d-line" marker-end="url(#arr)"/>
+  <!-- 2 valid? -->
+  <polygon points="500,78 590,110 500,142 410,110" class="d-box d-decision"/>
+  <text x="500" y="107" text-anchor="middle" class="d-small">הטופס תקין?</text>
+  <text x="500" y="122" text-anchor="middle" class="d-ref">validateDraft</text>
+  <line x1="590" y1="110" x2="688" y2="110" class="d-line" marker-end="url(#arr)"/>
+  <text x="635" y="103" text-anchor="middle" class="d-small d-muted">לא</text>
+  <rect x="690" y="86" width="270" height="50" rx="8" class="d-box d-err"/>
+  <text x="825" y="106" text-anchor="middle">הודעה מתחת לכפתור, למשל:</text>
+  <text x="825" y="124" text-anchor="middle" class="d-small">"צריך לצרף לפחות תמונה אחת של השערים."</text>
+  <path d="M825,86 L825,32 L612,32" class="d-line d-dash" marker-end="url(#arr)"/>
+  <text x="740" y="26" text-anchor="middle" class="d-small d-muted">הטיוטה נשמרת, מתקנים ושולחים שוב</text>
+  <line x1="500" y1="142" x2="500" y2="168" class="d-line" marker-end="url(#arr)"/>
+  <text x="512" y="160" class="d-small d-muted">כן</text>
+  <!-- 3 -->
+  <rect x="380" y="170" width="240" height="42" rx="8" class="d-box"/>
+  <text x="500" y="188" text-anchor="middle">נקבעים מזהה, שם השומר, שעה ולילה</text>
+  <text x="500" y="204" text-anchor="middle" class="d-small">(המזהה נקבע פעם אחת: אין כפילות בשליחה חוזרת)</text>
+  <line x1="500" y1="212" x2="500" y2="236" class="d-line" marker-end="url(#arr)"/>
+  <!-- 4 photos? -->
+  <polygon points="500,238 580,268 500,298 420,268" class="d-box d-decision"/>
+  <text x="500" y="273" text-anchor="middle" class="d-small">יש תמונות?</text>
+  <line x1="420" y1="268" x2="302" y2="268" class="d-line" marker-end="url(#arr)"/>
+  <text x="362" y="261" text-anchor="middle" class="d-small d-muted">לא (סיור, אירוע בלי תמונות)</text>
+  <rect x="40" y="246" width="260" height="46" rx="8" class="d-box"/>
+  <text x="170" y="265" text-anchor="middle">כתיבה ישירה למסד הנתונים</text>
+  <text x="170" y="282" text-anchor="middle" class="d-small">המטמון בטלפון מחזיק אותה עד שחוזרת קליטה</text>
+  <line x1="170" y1="292" x2="170" y2="320" class="d-line" marker-end="url(#arr)"/>
+  <polygon points="170,322 240,350 170,378 100,350" class="d-box d-decision"/>
+  <text x="170" y="355" text-anchor="middle" class="d-small">יש קליטה?</text>
+  <line x1="170" y1="378" x2="170" y2="408" class="d-line" marker-end="url(#arr)"/>
+  <text x="182" y="398" class="d-small d-muted">כן</text>
+  <rect x="80" y="410" width="180" height="36" rx="18" class="d-box d-ok"/>
+  <text x="170" y="433" text-anchor="middle">"הדיווח נשלח"</text>
+  <line x1="100" y1="350" x2="40" y2="350" class="d-line"/>
+  <line x1="40" y1="350" x2="40" y2="470" class="d-line" marker-end="url(#arr)"/>
+  <text x="70" y="343" text-anchor="middle" class="d-small d-muted">לא</text>
+  <rect x="20" y="472" width="280" height="46" rx="8" class="d-box d-warn"/>
+  <text x="160" y="491" text-anchor="middle">"אין קליטה. הדיווח נשמר בטלפון</text>
+  <text x="160" y="508" text-anchor="middle">ויישלח כשתחזור"</text>
+
+  <line x1="500" y1="298" x2="500" y2="326" class="d-line" marker-end="url(#arr)"/>
+  <text x="512" y="317" class="d-small d-muted">כן</text>
+  <!-- 5 outbox -->
+  <rect x="370" y="328" width="260" height="44" rx="8" class="d-box d-accent"/>
+  <text x="500" y="347" text-anchor="middle" class="d-strong">שמירה בתור בטלפון (Outbox)</text>
+  <text x="500" y="364" text-anchor="middle" class="d-small">קובץ JSON ו-JPEG לכל דיווח, שורד סגירה</text>
+  <line x1="500" y1="372" x2="500" y2="398" class="d-line" marker-end="url(#arr)"/>
+  <!-- 6 online? -->
+  <polygon points="500,400 580,430 500,460 420,430" class="d-box d-decision"/>
+  <text x="500" y="435" text-anchor="middle" class="d-small">יש קליטה?</text>
+  <line x1="580" y1="430" x2="688" y2="430" class="d-line" marker-end="url(#arr)"/>
+  <text x="630" y="423" text-anchor="middle" class="d-small d-muted">לא</text>
+  <rect x="690" y="404" width="280" height="52" rx="8" class="d-box d-warn"/>
+  <text x="830" y="424" text-anchor="middle">"אין קליטה. הדיווח נשמר בטלפון…"</text>
+  <text x="830" y="442" text-anchor="middle" class="d-small">בכותרת: "דיווח אחד · אין קליטה"</text>
+  <line x1="830" y1="456" x2="830" y2="488" class="d-line" marker-end="url(#arr)"/>
+  <rect x="690" y="490" width="280" height="56" rx="8" class="d-box"/>
+  <text x="830" y="510" text-anchor="middle">ממתינים לניסיון הבא:</text>
+  <text x="830" y="528" text-anchor="middle" class="d-small">פתיחת האפליקציה · חזרת קליטה ·</text>
+  <text x="830" y="541" text-anchor="middle" class="d-small">חזרה לאפליקציה · כל דקה</text>
+  <path d="M690,518 L620,518 L620,445 L566,436" class="d-line" marker-end="url(#arr)"/>
+  <line x1="500" y1="460" x2="500" y2="486" class="d-line" marker-end="url(#arr)"/>
+  <text x="512" y="478" class="d-small d-muted">כן</text>
+  <!-- 7 send -->
+  <rect x="350" y="488" width="300" height="58" rx="8" class="d-box"/>
+  <text x="500" y="507" text-anchor="middle">אם הדיווח עוד לא בשרת: העלאת התמונות,</text>
+  <text x="500" y="523" text-anchor="middle">ואז הדיווח וסימון המשימה בפעולה אחת</text>
+  <text x="500" y="539" text-anchor="middle" class="d-ref">reportPhotos → reports + checks</text>
+  <line x1="500" y1="546" x2="500" y2="572" class="d-line" marker-end="url(#arr)"/>
+  <!-- 8 accepted? -->
+  <polygon points="500,574 580,604 500,634 420,604" class="d-box d-decision"/>
+  <text x="500" y="609" text-anchor="middle" class="d-small">השרת אישר?</text>
+  <line x1="580" y1="604" x2="830" y2="604" class="d-line"/>
+  <line x1="830" y1="604" x2="830" y2="548" class="d-line" marker-end="url(#arr)"/>
+  <text x="700" y="597" text-anchor="middle" class="d-small d-muted">לא / נקטע: נשאר בתור</text>
+  <line x1="500" y1="634" x2="500" y2="652" class="d-line" marker-end="url(#arr)"/>
+  <text x="512" y="647" class="d-small d-muted">כן</text>
+  <rect x="370" y="654" width="260" height="38" rx="19" class="d-box d-ok"/>
+  <text x="500" y="678" text-anchor="middle">יוצא מהתור · מופיע ביומן אצל כולם</text>
+</svg>

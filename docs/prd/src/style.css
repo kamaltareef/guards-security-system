@@ -205,3 +205,6 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 10px; }
 .shots div { text-align: center; font-size: 8.2pt; font-weight: 600; }
 .shots img { width: 100%; border: 1px solid #c9ced6; border-radius: 10px; display: block; margin-bottom: 3px; }
+
+.cover-team { margin: -4px 0 14px; display: flex; align-items: baseline; gap: 12px; }
+.cover-team .v { font-size: 12pt; }

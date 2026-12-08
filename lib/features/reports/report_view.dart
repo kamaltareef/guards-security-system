@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../checklist/checklist_data.dart';
 import '../checklist/models.dart';
 import '../checklist/shift.dart';
+import '../patrol/patrol_panel.dart';
 import 'models.dart';
 import 'outbox.dart';
 import 'report_data.dart';
@@ -170,63 +171,71 @@ class _ReportViewState extends ConsumerState<ReportView> {
               ),
             ),
           const SizedBox(height: 10),
-          if (type != null && type.photos) ...[
-            FormLabel(type.noteRequired ? 'תמונות (רשות)' : 'תמונות'),
-            PhotoGrid(
-              photos: _draft.photos,
-              canAdd: _draft.photos.length < maxPhotos,
-              onAdd: _addPhotos,
-              onRemove: _removePhoto,
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (type != null && type.alarm != null) ...[
-            AlarmFields(
-              type: type,
-              alarm: _draft.alarm,
-              mode: _draft.alarmMode,
-              onAlarm: (v) => setState(() => _draft = _draft.withAlarm(v)),
-              onMode: (m) => setState(() => _draft = _draft.withAlarmMode(m)),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (type != null) ...[
-            FormLabel(
-              type == ReportType.problem
-                  ? 'מה הבעיה?'
-                  : type.noteRequired
-                  ? 'הערה'
-                  : 'הערה (רשות)',
-            ),
-            NoteField(
-              controller: _note,
-              hint: switch (type) {
-                ReportType.problem =>
-                  'מה לא תקין ואיפה? (למשל: שער 2 לא נסגר עד הסוף)',
-                ReportType.incident => 'מה קרה ואיפה?',
-                _ => 'משהו שכדאי לדעת?',
-              },
-              onChanged: (v) => setState(() => _draft = _draft.withNote(v)),
-            ),
-            const SizedBox(height: 18 - 8),
-            // `.err`: תמיד תופס שורה, כדי שהכפתור לא יקפוץ.
-            Semantics(
-              liveRegion: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 14 * 1.5),
-                child: Text(
-                  _err,
-                  key: const Key('report-error'),
-                  style: const TextStyle(fontSize: 14, color: AppTokens.danger),
+          // סיור: רק מתועד, דרך דף הסיור (FR-43.16).
+          if (type == ReportType.patrol)
+            PatrolPanel(profile: widget.profile)
+          else ...[
+            if (type != null && type.photos) ...[
+              FormLabel(type.noteRequired ? 'תמונות (רשות)' : 'תמונות'),
+              PhotoGrid(
+                photos: _draft.photos,
+                canAdd: _draft.photos.length < maxPhotos,
+                onAdd: _addPhotos,
+                onRemove: _removePhoto,
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (type != null && type.alarm != null) ...[
+              AlarmFields(
+                type: type,
+                alarm: _draft.alarm,
+                mode: _draft.alarmMode,
+                onAlarm: (v) => setState(() => _draft = _draft.withAlarm(v)),
+                onMode: (m) => setState(() => _draft = _draft.withAlarmMode(m)),
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (type != null) ...[
+              FormLabel(
+                type == ReportType.problem
+                    ? 'מה הבעיה?'
+                    : type.noteRequired
+                    ? 'הערה'
+                    : 'הערה (רשות)',
+              ),
+              NoteField(
+                controller: _note,
+                hint: switch (type) {
+                  ReportType.problem =>
+                    'מה לא תקין ואיפה? (למשל: שער 2 לא נסגר עד הסוף)',
+                  ReportType.incident => 'מה קרה ואיפה?',
+                  _ => 'משהו שכדאי לדעת?',
+                },
+                onChanged: (v) => setState(() => _draft = _draft.withNote(v)),
+              ),
+              const SizedBox(height: 18 - 8),
+              // `.err`: תמיד תופס שורה, כדי שהכפתור לא יקפוץ.
+              Semantics(
+                liveRegion: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 14 * 1.5),
+                  child: Text(
+                    _err,
+                    key: const Key('report-error'),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppTokens.danger,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            PrimaryButton(
-              key: const Key('report-send'),
-              text: _busy ? 'שולח…' : 'שליחת דיווח',
-              onPressed: _busy ? null : _send,
-            ),
+              const SizedBox(height: 14),
+              PrimaryButton(
+                key: const Key('report-send'),
+                text: _busy ? 'שולח…' : 'שליחת דיווח',
+                onPressed: _busy ? null : _send,
+              ),
+            ],
           ],
         ],
       ),

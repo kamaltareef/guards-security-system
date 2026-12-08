@@ -221,7 +221,7 @@ service cloud.firestore {
           || getAfter(/databases/$(database)/documents/reports/$(c.reportId)).data.guardUid == request.auth.uid);
     }
 
-    // דיווח חדש: מי ומתי, ואז התוכן. patrolId רק בדיווח סיור מתועד.
+    // דיווח חדש: מי ומתי, ואז התוכן. דיווח סיור חייב patrolId.
     function validReport(id, r) {
       return r.keys().hasOnly(['type', 'guardUid', 'guardName', 'note', 'alarm', 'alarmMode', 'photos', 'shift', 'clientTime', 'createdAt', 'patrolId'])
         && validShift(r.shift)
@@ -231,7 +231,8 @@ service cloud.firestore {
         && r.clientTime is timestamp
         && r.clientTime < request.time + duration.value(5, 'm')
         && validContent(r)
-        && (!('patrolId' in r) || validReportPatrol(id, r));
+        // אין סיור בלי תיעוד (FR-43.18): דיווח סיור רק עם סיור done באותו batch.
+        && (r.type == 'patrol' ? validReportPatrol(id, r) : !('patrolId' in r));
     }
 
     // הכללים של הטופס (כמו validateDraft באפליקציה), ליצירה ולתיקון.

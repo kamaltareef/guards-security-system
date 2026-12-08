@@ -7,16 +7,19 @@ import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/providers.dart';
+import 'package:guards_security_system/features/patrol/patrol_controller.dart';
+import 'package:guards_security_system/features/patrol/patrol_store.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
 import 'package:guards_security_system/main.dart';
 
 /// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
-/// הרשת היא [MockNetwork] (`backend.network`), והתור בזיכרון.
+/// הרשת היא [MockNetwork] (`backend.network`), והתור והסיור הפעיל בזיכרון.
 Future<MockBackend> pumpApp(
   WidgetTester tester, {
   String? idNumber,
   List<Override> overrides = const [],
+  PatrolStore? patrolStore,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
@@ -30,6 +33,9 @@ Future<MockBackend> pumpApp(
         networkProvider.overrideWithValue(network),
         mockBackendProvider.overrideWithValue(backend),
         outboxStoreProvider.overrideWithValue(MemoryOutboxStore()),
+        patrolStoreProvider.overrideWithValue(
+          patrolStore ?? MemoryPatrolStore(),
+        ),
         ...overrides,
       ],
       child: const GuardsApp(),

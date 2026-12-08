@@ -96,9 +96,12 @@ void main() {
     await _type(tester, 'open');
     expect(find.text('אזעקה נוטרלה'), findsOneWidget);
 
+    // סיור עובר לדף הסיור (FR-43.17): בלי שדות ובלי שליחה.
     await _type(tester, 'patrol');
+    expect(find.byKey(const Key('patrol-panel')), findsOneWidget);
     expect(find.byKey(const Key('add-photo')), findsNothing);
     expect(find.byKey(const Key('alarm')), findsNothing);
+    expect(find.byKey(const Key('report-send')), findsNothing);
 
     await _type(tester, 'incident');
     expect(find.text('תמונות (רשות)'), findsOneWidget);
@@ -161,13 +164,18 @@ void main() {
     expect(app.backend.checksOnServer.values.single['itemId'], 'close');
   });
 
-  testWidgets('a second patrol does not mark the task again', (tester) async {
+  testWidgets('a second close does not mark the task again', (tester) async {
     final app = await _open(tester);
-    await _type(tester, 'patrol');
+    await _type(tester, 'close');
+    await _addFromGallery(tester);
     await _send(tester);
-    expect(find.text('הדיווח נשלח, "סיור" סומן בצ\'ק ליסט'), findsOneWidget);
+    expect(
+      find.text('הדיווח נשלח, "סגירת שערים" סומן בצ\'ק ליסט'),
+      findsOneWidget,
+    );
 
-    await _type(tester, 'patrol');
+    await _type(tester, 'close');
+    await _addFromGallery(tester);
     await _send(tester);
     expect(find.text('הדיווח נשלח'), findsOneWidget);
     expect(app.backend.reportsOnServer, hasLength(2));
@@ -264,7 +272,8 @@ void main() {
   ) async {
     final app = await _open(tester);
     app.network.online = false;
-    await _type(tester, 'patrol');
+    await _type(tester, 'problem');
+    await tester.enterText(find.byKey(const Key('report-note')), 'נורה שרופה');
     await _send(tester);
     expect(
       find.text('אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור'),
@@ -283,10 +292,7 @@ void main() {
     await _type(tester, 'patrol');
     await _type(tester, 'close');
     expect(find.byKey(const Key('remove-photo-0')), findsNothing);
-
-    await _type(tester, 'patrol');
-    await _send(tester);
-    expect(app.backend.reportsOnServer.values.single['photos'], isEmpty);
+    expect(app.backend.reportsOnServer, isEmpty);
   });
 
   testWidgets('switching between close and open resets the alarm (bug 6)', (

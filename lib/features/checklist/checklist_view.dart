@@ -12,6 +12,10 @@ import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../../data/providers.dart';
 import '../map/sub_chips.dart';
+import '../patrol/patrol_controller.dart';
+import '../patrol/patrol_data.dart';
+import '../patrol/patrol_panel.dart';
+import '../patrol/patrol_view.dart';
 import '../reports/models.dart';
 import '../reports/outbox.dart';
 import '../reports/report_data.dart';
@@ -72,27 +76,29 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
       widget.onReport(link!);
       return;
     }
+    // סיור רק מתועד (FR-43.1): "התחלת סיור", או חזרה לסיור הפעיל.
+    if (link == ReportType.patrol) {
+      setState(() => _busyId = item.id);
+      final active = ref.read(patrolControllerProvider);
+      if (active != null) {
+        await openPatrol(context);
+      } else {
+        await startPatrol(context, ref, widget.profile, itemId: item.id);
+      }
+      if (mounted) setState(() => _busyId = null);
+      return;
+    }
     setState(() => _busyId = item.id);
     try {
-      final result = link == ReportType.patrol
-          ? await sendReport(
-              reports: ref.read(reportsRepositoryProvider),
-              outbox: ref.read(outboxProvider),
-              network: ref.read(networkProvider),
-              profile: widget.profile,
-              draft: const Draft().withType(ReportType.patrol),
-              checkItem: item,
-            )
-          : await markDone(
-              checklist: ref.read(checklistRepositoryProvider),
-              network: ref.read(networkProvider),
-              profile: widget.profile,
-              shift: shift,
-              item: item,
-            );
+      final result = await markDone(
+        checklist: ref.read(checklistRepositoryProvider),
+        network: ref.read(networkProvider),
+        profile: widget.profile,
+        shift: shift,
+        item: item,
+      );
       toast(switch (result) {
         SendResult.queued => 'אין קליטה. הסימון יישלח כשתחזור',
-        _ when link == ReportType.patrol => 'הסיור נרשם',
         _ => 'סומן כבוצע',
       });
     } catch (_) {
@@ -226,6 +232,7 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
                   for (final row in model.rows)
                     _TaskTile(
                       row: row,
+                      shift: shift,
                       busy: _busyId == row.item.id,
                       onAct: () => _act(row.item, shift),
                     ),
@@ -241,18 +248,29 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
 }
 
 /// `.entry` של משימה.
-class _TaskTile extends StatelessWidget {
-  const _TaskTile({required this.row, required this.busy, required this.onAct});
+class _TaskTile extends ConsumerWidget {
+  const _TaskTile({
+    required this.row,
+    required this.shift,
+    required this.busy,
+    required this.onAct,
+  });
 
   final ChecklistRow row;
+  final String shift;
   final bool busy;
   final VoidCallback onAct;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final item = row.item;
     final c = row.done;
     final type = item.link;
+    final patrol = type == ReportType.patrol;
+    // סיור פעיל (FR-43.1): במשימה שממנה התחיל "להמשך", בשאר כבוי.
+    final active = patrol ? ref.watch(patrolControllerProvider) : null;
+    final mine = active != null && active.itemId == item.id;
+    final blocked = active != null && !mine;
     return _Tile(
       key: Key('task-${item.id}'),
       pin: c != null
@@ -267,18 +285,23 @@ class _TaskTile extends StatelessWidget {
           ? '${c.guardName}, ${fmtTime(c.time)}'
           : row.autoHint
           ? 'מסתמן אוטומטית כשנשלח הדיווח.'
+          : row.canAct && blocked
+          ? hasActivePatrol
           : null,
       tags: [
         if (c != null) const AppTag('בוצע', kind: TagKind.ok),
-        if (c?.reportId != null) const AppTag('דרך דיווח'),
+        if (c?.reportId case final id? when patrol)
+          PatrolDoneTag(reportId: id, shift: shift)
+        else if (c?.reportId != null)
+          const AppTag('דרך דיווח'),
         if (c?.pending == true || row.waiting) const AppTag('ממתין לשליחה'),
         if (row.missed) const AppTag('לא בוצע', kind: TagKind.off),
       ],
       action: row.canAct
           ? GhostButton(
               key: Key('act-${item.id}'),
-              onPressed: busy ? null : onAct,
-              child: Text(actionLabel(item)),
+              onPressed: busy || blocked ? null : onAct,
+              child: Text(mine ? 'סיור פעיל · להמשך' : actionLabel(item)),
             )
           : null,
     );

@@ -96,7 +96,7 @@ ChecklistModel buildChecklist({
 /// הכפתור של משימה.
 String actionLabel(ChecklistItem item) => switch (item.link) {
   ReportType.close || ReportType.open => 'לדיווח עם תמונות',
-  ReportType.patrol => 'ביצעתי סיור',
+  ReportType.patrol => 'התחלת סיור',
   _ => 'סימון בוצע',
 };
 

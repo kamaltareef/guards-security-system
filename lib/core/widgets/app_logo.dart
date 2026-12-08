@@ -10,10 +10,7 @@ import '../theme/tokens.dart';
 /// `background` ריק = רק הצורות הצהובות על רקע שקוף (השכבה הקדמית של האייקון
 /// המתאים באנדרואיד). `radius` הוא רדיוס הפינות של הרקע, ביחידות של 100.
 class AppLogoPainter extends CustomPainter {
-  const AppLogoPainter({
-    this.background = logoBackground,
-    this.radius = 22,
-  });
+  const AppLogoPainter({this.background = logoBackground, this.radius = 22});
 
   /// `ink` של המצב הבהיר.
   static const logoBackground = Color(0xFF14202A);

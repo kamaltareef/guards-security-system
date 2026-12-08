@@ -6,6 +6,7 @@ import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/features/checklist/checklist_data.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
 import 'package:guards_security_system/features/checklist/shift.dart';
+import 'package:guards_security_system/features/patrol/patrol_data.dart';
 
 import 'app_harness.dart';
 
@@ -22,8 +23,12 @@ const _plain = ChecklistItem(
 /// השעון של האפליקציה, שאפשר להזיז בבדיקה (פער 27).
 DateTime _clock = DateTime.now();
 
-Future<MockBackend> _open(WidgetTester tester, String id) async {
-  _clock = DateTime.now();
+Future<MockBackend> _open(
+  WidgetTester tester,
+  String id, {
+  DateTime? at,
+}) async {
+  _clock = at ?? DateTime.now();
   final backend = await pumpApp(
     tester,
     idNumber: id,
@@ -55,7 +60,7 @@ void main() {
     final night = shiftKey(_clock);
     expect(
       _lead(tester),
-      'לילה ${ltr(shiftDates(night))}, ${ltr(shiftHours)}. בוצעו 0 מתוך 3.',
+      'לילה ${ltr(shiftDates(night))}, ${ltr(shiftHours)}. בוצעו 0 מתוך 5.',
     );
     expect(find.byKey(const Key('edit-template')), findsNothing);
     expect(find.byKey(const Key('night-prev')), findsNothing);
@@ -64,7 +69,8 @@ void main() {
       findsOneWidget,
     );
     expect(_inTask('close', find.text('לדיווח עם תמונות')), findsOneWidget);
-    expect(_inTask('patrol', find.text('ביצעתי סיור')), findsOneWidget);
+    expect(_inTask('patrol', find.text('התחלת סיור')), findsOneWidget);
+    expect(_inTask('patrol-3', find.text('התחלת סיור')), findsOneWidget);
   });
 
   testWidgets('"for a report with photos" opens the form on that type', (
@@ -76,18 +82,37 @@ void main() {
     expect(find.text('אזעקה נוטרלה'), findsOneWidget);
   });
 
-  testWidgets('"I did a patrol" writes a patrol report and marks the task', (
+  testWidgets('a patrol task starts a documented patrol (FR-43.1)', (
     tester,
   ) async {
-    final backend = await _open(tester, _guardId);
+    final now = DateTime.now();
+    final backend = await _open(
+      tester,
+      _guardId,
+      at: DateTime(now.year, now.month, now.day, 23),
+    );
+    await _tap(tester, find.byKey(const Key('act-patrol-2')));
+    expect(find.byKey(const Key('patrol-page')), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('patrol-back')));
+    // רק המשימה שממנה התחיל ממשיכה; האחרות כבויות עד הסוף.
+    expect(_inTask('patrol-2', find.text('סיור פעיל · להמשך')), findsOneWidget);
+    expect(_inTask('patrol', find.text('יש לך סיור פעיל')), findsOneWidget);
+    expect(find.byKey(const Key('patrol-bar')), findsOneWidget);
+    // אין דיווח בלי תיעוד (FR-43.18).
+    expect(backend.reportsOnServer, isEmpty);
+    expect(backend.checksOnServer, isEmpty);
+  });
+
+  testWidgets('outside shift hours a patrol does not start', (tester) async {
+    final now = DateTime.now();
+    await _open(
+      tester,
+      _guardId,
+      at: DateTime(now.year, now.month, now.day, 14),
+    );
     await _tap(tester, find.byKey(const Key('act-patrol')));
-    expect(find.text('הסיור נרשם'), findsOneWidget);
-    expect(_inTask('patrol', find.text('בוצע')), findsOneWidget);
-    expect(_inTask('patrol', find.text('דרך דיווח')), findsOneWidget);
-    expect(_lead(tester), endsWith('בוצעו 1 מתוך 3.'));
-    expect(backend.reportsOnServer.values.single['type'], 'patrol');
-    final check = backend.checksOnServer.values.single;
-    expect(check['reportId'], backend.reportsOnServer.keys.single);
+    expect(find.byKey(const Key('patrol-page')), findsNothing);
+    expect(find.text(notInShiftHours), findsOneWidget);
   });
 
   testWidgets('a plain task, and offline it is pending (gap 28)', (
@@ -114,11 +139,13 @@ void main() {
     tester,
   ) async {
     final backend = await _open(tester, _guardId);
-    await _tap(tester, find.byKey(const Key('act-patrol')));
     backend.setTemplate(const ChecklistTemplate([_plain]));
     await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(const Key('act-fence')));
+    backend.setTemplate(defaultTemplate);
+    await tester.pumpAndSettle();
     expect(find.text('הוסרה מהרשימה'), findsOneWidget);
-    expect(_lead(tester), endsWith('בוצעו 0 מתוך 1.'));
+    expect(_lead(tester), endsWith('בוצעו 0 מתוך 5.'));
   });
 
   testWidgets('an officer moves between nights; past nights are not done', (
@@ -132,7 +159,7 @@ void main() {
 
     await _tap(tester, find.byKey(const Key('night-prev')));
     expect(_lead(tester), contains(ltr(shiftDates(addNights(night, -1)))));
-    expect(find.text('לא בוצע'), findsNWidgets(3));
+    expect(find.text('לא בוצע'), findsNWidgets(5));
     expect(find.byKey(const Key('act-patrol')), findsNothing);
 
     await _tap(tester, find.byKey(const Key('night-next')));
@@ -159,34 +186,43 @@ void main() {
       tester,
     ) async {
       final backend = await _open(tester, _officerId);
+      // מסך גבוה: עם שלושת הסיורים הרשימה ארוכה מהמסך של הבדיקה.
+      tester.view.physicalSize = const Size(375, 1600);
+      await tester.pumpAndSettle();
       await _tap(tester, find.byKey(const Key('edit-template')));
       expect(find.byKey(const Key('template-editor')), findsOneWidget);
-      expect(find.byKey(const Key('item-title-2')), findsOneWidget);
+      expect(find.byKey(const Key('item-title-4')), findsOneWidget);
 
       await _tap(tester, find.byKey(const Key('add-item')));
       await _tap(tester, find.byKey(const Key('save-template')));
       expect(find.text('לכל משימה צריך שם.'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const Key('item-title-3')), 'גדר');
-      await tester.enterText(find.byKey(const Key('item-time-3')), '25:00');
+      await tester.enterText(find.byKey(const Key('item-title-5')), 'גדר');
+      await tester.enterText(find.byKey(const Key('item-time-5')), '25:00');
       await _tap(tester, find.byKey(const Key('save-template')));
       expect(find.text('שעה בפורמט 21:30, או ריק.'), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('item-time-3')), '23:15');
+      await tester.enterText(find.byKey(const Key('item-time-5')), '23:15');
 
-      // הסיור (שני) עולה ראשון, ופתיחת השערים (שלישית) נמחקת.
+      // הסיור (שני) עולה ראשון, ופתיחת השערים (חמישית) נמחקת.
       await _tap(tester, find.byKey(const Key('item-up-1')));
-      await _tap(tester, find.byKey(const Key('item-remove-2')));
-      await _tap(tester, find.byKey(const Key('item-link-2-patrol')));
+      await _tap(tester, find.byKey(const Key('item-remove-4')));
+      await _tap(tester, find.byKey(const Key('item-link-4-patrol')));
       await _tap(tester, find.byKey(const Key('save-template')));
 
       expect(find.text('הרשימה נשמרה'), findsOneWidget);
       expect(find.byKey(const Key('template-editor')), findsNothing);
       final items = (backend.templateOnServer!['items'] as List).cast<Map>();
-      expect(items.map((i) => i['id']), ['patrol', 'close', items[2]['id']]);
-      expect(items[2]['title'], 'גדר');
-      expect(items[2]['time'], '23:15');
-      expect(items[2]['link'], 'patrol');
-      expect(_lead(tester), endsWith('בוצעו 0 מתוך 3.'));
+      expect(items.map((i) => i['id']), [
+        'patrol',
+        'close',
+        'patrol-2',
+        'patrol-3',
+        items[4]['id'],
+      ]);
+      expect(items[4]['title'], 'גדר');
+      expect(items[4]['time'], '23:15');
+      expect(items[4]['link'], 'patrol');
+      expect(_lead(tester), endsWith('בוצעו 0 מתוך 5.'));
     });
 
     testWidgets('saving without reception gives up after a minute (bug 5)', (
@@ -214,11 +250,11 @@ void main() {
       await _open(tester, _officerId);
       await _tap(tester, find.byKey(const Key('edit-template')));
       await _tap(tester, find.byKey(const Key('item-remove-0')));
-      expect(find.byKey(const Key('item-title-2')), findsNothing);
+      expect(find.byKey(const Key('item-title-4')), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await _tap(tester, find.byKey(const Key('edit-template')));
-      expect(find.byKey(const Key('item-title-2')), findsOneWidget);
+      expect(find.byKey(const Key('item-title-4')), findsOneWidget);
     });
   });
 }

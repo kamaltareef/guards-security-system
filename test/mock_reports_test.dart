@@ -26,10 +26,10 @@ Future<(MockBackend, MockNetwork)> _signedIn() async {
 
 ReportWrite _report(
   String id, {
-  ReportType type = ReportType.patrol,
+  ReportType type = ReportType.problem,
   String guardUid = 'u-guard',
   String guardName = 'שומר לדוגמה',
-  String note = '',
+  String note = 'בעיה',
   bool? alarm,
   AlarmMode? alarmMode,
   List<ReportPhoto> photos = const [],
@@ -56,7 +56,7 @@ void main() {
     expect(b.newReportId(), matches(RegExp(r'^[A-Za-z0-9]{20}$')));
   });
 
-  test('a valid patrol reaches the server with a check', () async {
+  test('a valid report reaches the server with a check', () async {
     final (b, _) = await _signedIn();
     final id = b.newReportId();
     await b.commitReport(
@@ -77,7 +77,22 @@ void main() {
   test('the rules reject what validReport rejects', () async {
     final (b, _) = await _signedIn();
     final photo = [const ReportPhoto(path: 'p', w: 1, h: 1)];
-    await _rejected(b.commitReport(_report(b.newReportId(), photos: photo)));
+    await _rejected(
+      b.commitReport(
+        _report(
+          b.newReportId(),
+          type: ReportType.patrol,
+          note: '',
+          photos: photo,
+        ),
+      ),
+    );
+    // סיור בלי patrolId (FR-43.18).
+    await _rejected(
+      b.commitReport(
+        _report(b.newReportId(), type: ReportType.patrol, note: ''),
+      ),
+    );
     await _rejected(
       b.commitReport(_report(b.newReportId(), type: ReportType.close)),
     );
@@ -92,7 +107,9 @@ void main() {
       ),
     );
     await _rejected(
-      b.commitReport(_report(b.newReportId(), type: ReportType.incident)),
+      b.commitReport(
+        _report(b.newReportId(), type: ReportType.incident, note: ''),
+      ),
     );
     await _rejected(b.commitReport(_report(b.newReportId(), note: 'x' * 2001)));
     await _rejected(
@@ -149,7 +166,7 @@ void main() {
     final (b, network) = await _signedIn();
     network.online = false;
     final write = b.commitReport(
-      _report(b.newReportId(), type: ReportType.incident),
+      _report(b.newReportId(), type: ReportType.incident, note: ''),
     );
     expect(
       await b.watchShiftReports('2026-11-04', '2026-11-04').first,

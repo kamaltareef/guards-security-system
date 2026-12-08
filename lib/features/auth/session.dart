@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/profile.dart';
 import '../../data/providers.dart';
+import '../patrol/patrol_controller.dart';
 import '../reports/report_data.dart';
 
 // `session.ts` (סעיף 5.4 במפרט): המשתמש המחובר, בזמן אמת. משתמש שהושבת מנותק מיד.
@@ -42,15 +43,20 @@ final noticeProvider = NotifierProvider<NoticeNotifier, String>(
 /// `signOutAndClear(notice?)`: יציאה, כולל מחיקת תור הדיווחים מהטלפון. המטמון
 /// של Firestore יימחק כאן כשיהיה Firebase.
 ///
-/// התור נמחק גם אם היציאה עצמה נכשלה, כדי שדיווחים ותמונות של המשתמש לא
-/// יישארו בטלפון.
+/// סיור פעיל מסתיים קודם (FR-43.10). התור והסיור נמחקים גם אם היציאה עצמה
+/// נכשלה, כדי שדיווחים ותמונות של המשתמש לא יישארו בטלפון.
 Future<void> signOutAndClear(Ref ref, [String? notice]) async {
   if (notice != null) ref.read(noticeProvider.notifier).set(notice);
   final outbox = ref.read(outboxProvider);
+  // סיור פעיל מסתיים לפני היציאה, כל עוד יש בשם מי לכתוב (FR-43.10).
+  await ref.read(patrolControllerProvider.notifier).endForSignOut();
   try {
     await ref.read(authRepositoryProvider).signOut();
   } finally {
     await outbox.clear();
+    try {
+      await ref.read(patrolStoreProvider).clear();
+    } catch (_) {}
   }
 }
 

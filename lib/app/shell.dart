@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/format.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/brand_mark.dart';
@@ -20,6 +21,8 @@ import '../features/checklist/checklist_data.dart';
 import '../features/checklist/checklist_view.dart';
 import '../features/log/log_view.dart';
 import '../features/map/map_page.dart';
+import '../features/patrol/patrol_controller.dart';
+import '../features/patrol/patrol_view.dart';
 import '../features/reports/models.dart';
 import '../features/reports/outbox.dart';
 import '../features/reports/report_data.dart';
@@ -93,6 +96,28 @@ class _ShellState extends ConsumerState<Shell> {
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => flush());
     // תיקון שלא נשמר (FR-48, חלק 9): הודעה, איפה שהשומר נמצא.
     _notices = outbox.notices.listen((n) => toast(correctionNoticeText(n)));
+    _restorePatrol();
+  }
+
+  /// סיור שנשאר פתוח בטלפון (FR-43.9): "להמשיך" או "לסיים עכשיו".
+  Future<void> _restorePatrol() async {
+    final controller = ref.read(patrolControllerProvider.notifier);
+    final p = await controller.restore(widget.profile);
+    if (p == null || !mounted) return;
+    final resume = await showConfirmDialog(
+      context,
+      text: 'יש סיור פתוח מ-${fmtTime(p.start)}.',
+      confirm: 'להמשיך',
+      cancel: 'לסיים עכשיו',
+      dismissible: false,
+    );
+    if (!mounted) return;
+    if (resume) {
+      await openPatrol(context);
+    } else {
+      final end = await controller.endNow();
+      toast(end == PatrolEnd.saved ? 'הסיור נרשם' : autoEndCancelled);
+    }
   }
 
   @override
@@ -120,6 +145,7 @@ class _ShellState extends ConsumerState<Shell> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(dark: dark, profile: widget.profile),
+                const ActivePatrolBar(),
                 Expanded(
                   child: IndexedStack(
                     index: _tab,

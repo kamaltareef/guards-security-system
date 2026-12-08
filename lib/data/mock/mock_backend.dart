@@ -1425,15 +1425,17 @@ class MockBackend
         reportAfter['patrolId'] == id;
   }
 
-  /// `validReport` עם `patrolId`: הסיור, אחרי ה-batch, הוא של אותו שומר,
-  /// `done`, ומצביע על הדיווח הזה. [patrolsAfter]: `getAfter`.
+  /// `validReport` עם `patrolId`: דיווח סיור חייב סיור, ואחר אסור לו. הסיור,
+  /// אחרי ה-batch, הוא של אותו שומר, `done`, ומצביע על הדיווח הזה.
+  /// [patrolsAfter]: `getAfter`.
   bool _validReportPatrol(
     String reportId,
     Map<String, Object?> r,
     Map<String, Map<String, Object?>> patrolsAfter,
   ) {
     final pid = r['patrolId'];
-    if (pid == null) return true;
+    // אין סיור בלי תיעוד (FR-43.18): דיווח סיור חייב סיור.
+    if (pid == null) return r['type'] != 'patrol';
     final p = pid is String ? patrolsAfter[pid] : null;
     return r['type'] == 'patrol' &&
         p != null &&

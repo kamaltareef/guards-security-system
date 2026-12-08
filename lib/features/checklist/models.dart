@@ -5,7 +5,7 @@ import '../reports/models.dart';
 
 /// משימה ברשימה. `link` קובע איך היא מסומנת:
 /// - `null`: סימון "בוצע" פשוט.
-/// - `patrol`: לחיצה אחת, ונרשם גם דיווח סיור ביומן.
+/// - `patrol`: "התחלת סיור", ומסתמנת כשהסיור נשמר (FR-43.1).
 /// - `close` / `open`: רק דרך דיווח עם תמונות; המשימה מסתמנת כשהדיווח נשלח.
 class ChecklistItem {
   const ChecklistItem({
@@ -56,6 +56,19 @@ const defaultTemplate = ChecklistTemplate([
     id: 'patrol',
     title: 'סיור',
     time: '22:00',
+    link: ReportType.patrol,
+  ),
+  // כמה סיורים בלילה, כל אחד מסתמן בנפרד (FR-43.1).
+  ChecklistItem(
+    id: 'patrol-2',
+    title: 'סיור',
+    time: '00:30',
+    link: ReportType.patrol,
+  ),
+  ChecklistItem(
+    id: 'patrol-3',
+    title: 'סיור',
+    time: '03:00',
     link: ReportType.patrol,
   ),
   ChecklistItem(

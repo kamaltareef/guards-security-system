@@ -9,6 +9,8 @@ import 'package:guards_security_system/data/profile.dart';
 import 'package:guards_security_system/data/providers.dart';
 import 'package:guards_security_system/data/repositories.dart';
 import 'package:guards_security_system/features/auth/session.dart';
+import 'package:guards_security_system/features/patrol/patrol_controller.dart';
+import 'package:guards_security_system/features/patrol/patrol_store.dart';
 import 'package:guards_security_system/features/reports/models.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
@@ -49,6 +51,7 @@ Future<_Env> _env({
       networkProvider.overrideWithValue(network),
       mockBackendProvider.overrideWithValue(backend),
       outboxStoreProvider.overrideWithValue(store),
+      patrolStoreProvider.overrideWithValue(MemoryPatrolStore()),
       if (auth != null) authRepositoryProvider.overrideWithValue(auth(backend)),
       if (users != null) usersRepositoryProvider.overrideWithValue(users),
     ],

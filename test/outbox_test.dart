@@ -101,7 +101,10 @@ void main() {
 
   test('without photos, online: written directly', () async {
     final env = await _env();
-    final result = await _send(env, const Draft().withType(ReportType.patrol));
+    final result = await _send(
+      env,
+      const Draft().withType(ReportType.problem).withNote('בעיה'),
+    );
     expect(result, SendResult.sent);
     final doc = env.backend.reportsOnServer.values.single;
     expect(doc['alarm'], isNull);
@@ -111,7 +114,10 @@ void main() {
   test('without photos, offline: queued in the cache, sent later', () async {
     final env = await _env();
     env.network.online = false;
-    final result = await _send(env, const Draft().withType(ReportType.patrol));
+    final result = await _send(
+      env,
+      const Draft().withType(ReportType.problem).withNote('בעיה'),
+    );
     expect(result, SendResult.queued);
     expect(env.backend.reportsOnServer, isEmpty);
     env.network.online = true;

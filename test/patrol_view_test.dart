@@ -1,0 +1,307 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guards_security_system/core/format.dart';
+import 'package:guards_security_system/data/mock/mock_backend.dart';
+import 'package:guards_security_system/features/checklist/checklist_data.dart';
+import 'package:guards_security_system/features/patrol/mock_checkpoints.dart';
+import 'package:guards_security_system/features/patrol/models.dart';
+import 'package:guards_security_system/features/patrol/patrol_controller.dart'
+    show autoEndCancelled;
+import 'package:guards_security_system/features/patrol/patrol_data.dart';
+import 'package:guards_security_system/features/patrol/patrol_store.dart';
+
+import 'app_harness.dart';
+
+// סיור מתועד בלי מיקום (FR-43, FR-44, שלב T1.2), כשומר לדוגמה (`000000026`).
+// הסריקה היא הסריקה המדומה של גרסת הפיתוח.
+
+const _guardId = '000000026';
+
+/// 23:00 הלילה: בתוך שעות המשמרת.
+DateTime _night() {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day, 23);
+}
+
+DateTime _clock = _night();
+
+Future<MockBackend> _open(
+  WidgetTester tester, {
+  DateTime? at,
+  MemoryPatrolStore? store,
+}) async {
+  _clock = at ?? _night();
+  final backend = await pumpApp(
+    tester,
+    idNumber: _guardId,
+    patrolStore: store,
+    overrides: [clockProvider.overrideWithValue(() => _clock)],
+  );
+  // מסך גבוה, כדי שכל שש נקודות הסריקה המדומה ייכנסו.
+  tester.view.physicalSize = const Size(375, 1400);
+  await tester.pumpAndSettle();
+  return backend;
+}
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scan(WidgetTester tester, String name) async {
+  await _tap(tester, find.byKey(const Key('patrol-scan')));
+  await _tap(tester, find.byKey(Key('fake-scan-$name')));
+}
+
+Future<void> _scanAll(WidgetTester tester) async {
+  for (final name in mockCheckpointCodes.keys) {
+    await _scan(tester, name);
+  }
+}
+
+String _text(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(Key(key))).data!;
+
+Finder _inTask(String id, Finder f) =>
+    find.descendant(of: find.byKey(Key('task-$id')), matching: f);
+
+ActivePatrol _saved({
+  required DateTime start,
+  List<PatrolScan> scans = const [],
+}) => ActivePatrol(
+  id: 'p1',
+  guardUid: 'u-guard',
+  guardName: 'שומר לדוגמה',
+  shift: '2026-11-04',
+  start: start,
+  route: false,
+  expected: [for (final c in mockCheckpoints) (id: c.id, name: c.name)],
+  itemId: 'patrol',
+  scans: scans,
+);
+
+void main() {
+  testWidgets('from the checklist: scan everything, save, the task is marked', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    await _tap(tester, find.text("צ'ק ליסט"));
+    await _tap(tester, find.byKey(const Key('act-patrol')));
+    expect(find.byKey(const Key('patrol-page')), findsOneWidget);
+    expect(_text(tester, 'patrol-count'), '0 מתוך 6 נקודות ביקורת');
+
+    await _scan(tester, 'שער ראשי');
+    expect(find.text('שער ראשי נסרק · ${fmtTime(_clock)}'), findsOneWidget);
+    // אותה נקודה פעמיים (FR-44.7).
+    await _scan(tester, 'שער ראשי');
+    expect(find.text(scanAgain), findsOneWidget);
+    await _scan(tester, 'שער אושרה');
+    await _scan(tester, 'שער 1');
+    await _scan(tester, 'שער 2');
+    await _scan(tester, 'שער 3');
+    await _scan(tester, 'מצלמה דרומית');
+    expect(_text(tester, 'patrol-count'), '6 מתוך 6 נקודות ביקורת');
+
+    await _tap(tester, find.byKey(const Key('patrol-end')));
+    expect(_text(tester, 'summary-count'), '6 מתוך 6');
+    expect(find.byKey(const Key('summary-missing')), findsNothing);
+    await tester.enterText(find.byKey(const Key('summary-note')), 'הכול שקט');
+    await _tap(tester, find.byKey(const Key('summary-save')));
+
+    expect(find.text('הסיור נרשם'), findsOneWidget);
+    expect(find.byKey(const Key('patrol-bar')), findsNothing);
+    expect(_inTask('patrol', find.text('בוצע')), findsOneWidget);
+    expect(_inTask('patrol', find.text('סיור מתועד · 6/6')), findsOneWidget);
+
+    final patrol = backend.patrolsOnServer.values.single;
+    final report = backend.reportsOnServer.entries.single;
+    expect(patrol['status'], 'done');
+    expect(patrol['reportId'], report.key);
+    expect(report.value['type'], 'patrol');
+    expect(report.value['note'], 'הכול שקט');
+    expect(report.value['patrolId'], backend.patrolsOnServer.keys.single);
+    expect(backend.checksOnServer.values.single['itemId'], 'patrol');
+  });
+
+  testWidgets('from the report tab: a missing point blocks saving; cancel', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    await _tap(tester, find.text('דיווח'));
+    await _tap(tester, find.byKey(const Key('type-patrol')));
+    await _tap(tester, find.byKey(const Key('panel-start')));
+    await _scan(tester, 'שער ראשי');
+    await _scan(tester, 'שער 1');
+    // קוד שלא של האתר (FR-44.7).
+    await _tap(tester, find.byKey(const Key('patrol-scan')));
+    await _tap(tester, find.byKey(const Key('fake-scan-unknown')));
+    expect(find.text(scanUnknown), findsOneWidget);
+
+    // חזרה למעטפת: הפס הפעיל בכל לשונית, ו"להמשך" בטופס.
+    await _tap(tester, find.byKey(const Key('patrol-back')));
+    expect(find.byKey(const Key('patrol-bar')), findsOneWidget);
+    expect(find.text('סיור פעיל · להמשך'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('patrol-bar')));
+    expect(find.byKey(const Key('patrol-page')), findsOneWidget);
+
+    await _tap(tester, find.byKey(const Key('patrol-end')));
+    expect(_text(tester, 'summary-count'), '2 מתוך 6');
+    expect(
+      _text(tester, 'summary-missing'),
+      missingText(['שער אושרה', 'שער 2', 'שער 3', 'מצלמה דרומית']),
+    );
+    await _tap(tester, find.byKey(const Key('summary-save')));
+    expect(find.byKey(const Key('patrol-summary')), findsOneWidget);
+
+    // ביטול בשתי לחיצות.
+    await _tap(tester, find.byKey(const Key('summary-cancel')));
+    expect(find.text('לחצו שוב כדי לבטל את הסיור'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('summary-cancel')));
+    expect(find.text('הסיור בוטל ולא נרשם'), findsOneWidget);
+    expect(find.byKey(const Key('patrol-bar')), findsNothing);
+    expect(backend.patrolsOnServer.values.single['status'], 'cancelled');
+    expect(backend.reportsOnServer, isEmpty);
+  });
+
+  testWidgets('its own task, then the first undone patrol task (FR-43.1)', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    Future<void> finish() async {
+      await _scanAll(tester);
+      await _tap(tester, find.byKey(const Key('patrol-end')));
+      await _tap(tester, find.byKey(const Key('summary-save')));
+    }
+
+    await _tap(tester, find.text("צ'ק ליסט"));
+    await _tap(tester, find.byKey(const Key('act-patrol-3')));
+    await finish();
+    expect(backend.checksOnServer.values.single['itemId'], 'patrol-3');
+
+    // מלשונית הדיווח אין משימה: הראשונה שלא בוצעה.
+    await _tap(tester, find.text('דיווח'));
+    await _tap(tester, find.byKey(const Key('type-patrol')));
+    await _tap(tester, find.byKey(const Key('panel-start')));
+    await finish();
+    expect(backend.checksOnServer.values.map((c) => c['itemId']).toSet(), {
+      'patrol-3',
+      'patrol',
+    });
+    expect(backend.reportsOnServer, hasLength(2));
+  });
+
+  testWidgets('outside shift hours the panel says why', (tester) async {
+    final now = DateTime.now();
+    await _open(tester, at: DateTime(now.year, now.month, now.day, 14));
+    await _tap(tester, find.text('דיווח'));
+    await _tap(tester, find.byKey(const Key('type-patrol')));
+    await _tap(tester, find.byKey(const Key('panel-start')));
+    expect(find.text(notInShiftHours), findsOneWidget);
+    expect(find.byKey(const Key('patrol-page')), findsNothing);
+  });
+
+  group('a patrol left open on the phone (FR-43.9)', () {
+    testWidgets('"continue" opens it', (tester) async {
+      final store = MemoryPatrolStore(
+        _saved(start: _night().subtract(const Duration(minutes: 10))),
+      );
+      await _open(tester, store: store);
+      expect(
+        _text(tester, 'confirm-text'),
+        'יש סיור פתוח מ-${fmtTime(_night().subtract(const Duration(minutes: 10)))}.',
+      );
+      await _tap(tester, find.byKey(const Key('confirm-ok')));
+      expect(find.byKey(const Key('patrol-page')), findsOneWidget);
+      expect(_text(tester, 'patrol-count'), '0 מתוך 6 נקודות ביקורת');
+    });
+
+    testWidgets('"end now" without all the points cancels it', (tester) async {
+      final store = MemoryPatrolStore(
+        _saved(start: _night().subtract(const Duration(minutes: 10))),
+      );
+      await _open(tester, store: store);
+      await _tap(tester, find.byKey(const Key('confirm-cancel')));
+      expect(find.text(autoEndCancelled), findsOneWidget);
+      expect(find.byKey(const Key('patrol-bar')), findsNothing);
+      expect(store.saved, isNull);
+    });
+
+    testWidgets('past the deadline it ends without asking', (tester) async {
+      final store = MemoryPatrolStore(
+        _saved(start: _night().subtract(const Duration(hours: 4))),
+      );
+      await _open(tester, store: store);
+      expect(find.byKey(const Key('confirm-ok')), findsNothing);
+      expect(find.text(autoEndCancelled), findsOneWidget);
+      expect(store.saved, isNull);
+    });
+
+    testWidgets("another user's patrol is dropped", (tester) async {
+      final store = MemoryPatrolStore(
+        ActivePatrol(
+          id: 'p2',
+          guardUid: 'u-guard2',
+          guardName: 'שומר שני',
+          shift: '2026-11-04',
+          start: _night(),
+          route: false,
+          expected: const [],
+        ),
+      );
+      await _open(tester, store: store);
+      expect(find.byKey(const Key('confirm-ok')), findsNothing);
+      expect(store.saved, isNull);
+    });
+  });
+
+  testWidgets('signing out ends the active patrol (FR-43.10)', (tester) async {
+    final store = MemoryPatrolStore();
+    final backend = await _open(tester, store: store);
+    await _tap(tester, find.text("צ'ק ליסט"));
+    await _tap(tester, find.byKey(const Key('act-patrol')));
+    await _scan(tester, 'שער ראשי');
+    await _tap(tester, find.byKey(const Key('patrol-back')));
+    await _tap(tester, find.byKey(const Key('sign-out')));
+    expect(store.saved, isNull);
+    expect(backend.patrolsOnServer.values.single['status'], 'cancelled');
+  });
+
+  test('the saved patrol survives a JSON round trip', () {
+    final p = _saved(
+      start: DateTime(2026, 11, 4, 23, 5),
+      scans: [
+        PatrolScan(
+          checkpointId: mockCheckpoints.first.id,
+          name: mockCheckpoints.first.name,
+          time: DateTime(2026, 11, 4, 23, 7),
+        ),
+      ],
+    );
+    final back = ActivePatrol.fromJson(
+      jsonDecode(jsonEncode(p.toJson())) as Map<String, Object?>,
+    );
+    expect(back.id, p.id);
+    expect(back.start, p.start);
+    expect(back.itemId, 'patrol');
+    expect(back.expected, p.expected);
+    expect(back.scannedIds, [mockCheckpoints.first.id]);
+    expect(back.scans.single.time, DateTime(2026, 11, 4, 23, 7));
+    expect(back.missing, hasLength(5));
+  });
+
+  test('the file store writes, reads and clears', () async {
+    final dir = await Directory.systemTemp.createTemp('patrol');
+    addTearDown(() => dir.delete(recursive: true));
+    final store = FilePatrolStore(() async => dir);
+    expect(await store.load(), isNull);
+    await store.save(_saved(start: DateTime(2026, 11, 4, 23)));
+    expect((await store.load())!.id, 'p1');
+    await store.clear();
+    expect(await store.load(), isNull);
+  });
+}

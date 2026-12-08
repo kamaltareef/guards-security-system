@@ -100,7 +100,7 @@ void main() {
 
   test('action labels', () {
     expect(actionLabel(defaultTemplate.items[0]), 'לדיווח עם תמונות');
-    expect(actionLabel(defaultTemplate.items[1]), 'ביצעתי סיור');
+    expect(actionLabel(defaultTemplate.items[1]), 'התחלת סיור');
     expect(actionLabel(_plain), 'סימון בוצע');
   });
 

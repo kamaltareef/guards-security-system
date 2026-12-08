@@ -31,11 +31,12 @@ def gantt() -> str:
         ("כניסה, דיווחים, תור ויומן", (5, 11), (5, 11), "done"),
         ("צ'ק ליסט, שכבות ושומרים", (6, 11), (7, 11), "done"),
         ("הקשחה, אבטחה ובדיקות", (9, 11), (15, 11), "done"),
-        ("מסמך PRD (הגשה)", (16, 11), (21, 11), "now"),
-        ("חיבור Firebase (Auth, Firestore, Rules)", (22, 11), (12, 12), "next"),
-        ("בדיקות שימושיות עם שומרים", (6, 12), (26, 12), "next"),
-        ("יכולות אחרי ה-MVP (תיקון, מעקב, עובדים)", (27, 12), (16, 1), "next"),
-        ("הקפאת קוד, תיעוד והדגמה", (17, 1), (30, 1), "next"),
+        ("מסמך PRD (הגשה)", (16, 11), (21, 11), "done"),
+        ("תיקון דיווח ומעקב בשטח", (8, 12), (28, 12), "now"),
+        ("חיבור Firebase (Auth, Firestore, Rules)", (29, 12), (13, 1), "next"),
+        ("בדיקות שימושיות עם שומרים", (7, 1), (20, 1), "next"),
+        ("יכולות נוספות לפי הזמן (עובדים)", (14, 1), (23, 1), "next"),
+        ("הקפאת קוד, תיעוד והדגמה", (24, 1), (30, 1), "next"),
     ]
 
     def x_of(d: dt.date, end=False) -> float:
@@ -61,9 +62,9 @@ def gantt() -> str:
         # ltr text: "end" puts its right edge at x (left of the bar), "start" its left edge.
         out.append(f'<text x="{xb-5:.1f}" y="{y+14}" text-anchor="end" class="wk">{txt}</text>'
                    if xb > 90 else f'<text x="{xa+5:.1f}" y="{y+14}" text-anchor="start" class="wk">{txt}</text>')
-    today = x_of(dt.date(2026, 11, 19)) - ww / 14
+    today = x_of(dt.date(2026, 12, 8)) - ww / 14
     out.append(f'<line x1="{today:.1f}" y1="24" x2="{today:.1f}" y2="{h-8}" class="today"/>')
-    out.append(f'<text x="{today:.1f}" y="{h-1}" text-anchor="middle" class="wk" style="fill:#D93A3F">היום 19.11</text>')
+    out.append(f'<text x="{today:.1f}" y="{h-1}" text-anchor="middle" class="wk" style="fill:#D93A3F">היום 8.12</text>')
     out.append("</svg>")
     return "\n".join(out)
 

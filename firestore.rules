@@ -114,7 +114,7 @@ service cloud.firestore {
     // דיווחים: יומן משותף – כל משתמש פעיל רואה את כל הדיווחים. כל שומר כותב רק בשמו. אין מחיקה.
     match /reports/{id} {
       allow read: if canUseApp();
-      allow create: if canUseApp() && validReport(request.resource.data);
+      allow create: if canUseApp() && validReport(id, request.resource.data);
       // תיקון (FR-48, הרחבה מכוונת): רק התוכן, הגרסה עולה באחד, תמונות רק נוספות,
       // והגרסה הקודמת נשמרת ב-versions באותו batch.
       allow update: if canUseApp() && canCorrect(resource.data)
@@ -221,16 +221,17 @@ service cloud.firestore {
           || getAfter(/databases/$(database)/documents/reports/$(c.reportId)).data.guardUid == request.auth.uid);
     }
 
-    // דיווח חדש: מי ומתי, ואז התוכן.
-    function validReport(r) {
-      return r.keys().hasOnly(['type', 'guardUid', 'guardName', 'note', 'alarm', 'alarmMode', 'photos', 'shift', 'clientTime', 'createdAt'])
+    // דיווח חדש: מי ומתי, ואז התוכן. patrolId רק בדיווח סיור מתועד.
+    function validReport(id, r) {
+      return r.keys().hasOnly(['type', 'guardUid', 'guardName', 'note', 'alarm', 'alarmMode', 'photos', 'shift', 'clientTime', 'createdAt', 'patrolId'])
         && validShift(r.shift)
         && r.guardUid == request.auth.uid
         && r.guardName == me().name
         && r.createdAt == request.time
         && r.clientTime is timestamp
         && r.clientTime < request.time + duration.value(5, 'm')
-        && validContent(r);
+        && validContent(r)
+        && (!('patrolId' in r) || validReportPatrol(id, r));
     }
 
     // הכללים של הטופס (כמו validateDraft באפליקציה), ליצירה ולתיקון.
@@ -244,6 +245,115 @@ service cloud.firestore {
           || (r.type == 'patrol' && r.photos.size() == 0 && r.alarm == null && r.get('alarmMode', null) == null)
           || (r.type in ['incident', 'problem'] && r.note.matches('(?s).*\\S.*') && r.alarm == null && r.get('alarmMode', null) == null)
         );
+    }
+
+    // ---- מעקב בשטח (FR-43, FR-44; הרחבה מכוונת, PRD-field-tracking חלק 10) ----
+
+    // נקודות ביקורת: כל משתמש פעיל קורא; קב"ט כותב, יחד עם הקוד. המזהה הוא הנקודה במפה.
+    match /checkpoints/{id} {
+      allow read: if canUseApp();
+      allow create, update: if isOfficer() && validCheckpoint(id, request.resource.data);
+    }
+
+    // הקוד עצמו: רק קב"ט. לשאר רק ה-hash, כך ששומר לא יכול להפיק קוד מהנתונים.
+    match /checkpointCodes/{id} {
+      allow read: if isOfficer();
+      allow create, update: if isOfficer()
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^NG1:[A-Za-z0-9]{20}$')
+        && getAfter(/databases/$(database)/documents/checkpoints/$(id)).data.codeHash
+             == hashing.sha256(request.resource.data.code).toHexString().lower();
+    }
+
+    // ה-hash הוא של הקוד שיהיה בשרת אחרי ה-batch (חדש, או הקיים).
+    function validCheckpoint(id, c) {
+      return c.keys().hasOnly(['pointId', 'name', 'codeHash', 'active', 'updatedBy', 'updatedAt'])
+        && c.pointId == id
+        && exists(/databases/$(database)/documents/points/$(id))
+        && c.name is string && c.name.matches('(?s).*\\S.*') && c.name.size() <= 100
+        && c.codeHash is string && c.codeHash.matches('^[0-9a-f]{64}$')
+        && c.active is bool
+        && c.updatedBy == request.auth.uid
+        && c.updatedAt == request.time
+        && c.codeHash == hashing.sha256(getAfter(/databases/$(database)/documents/checkpointCodes/$(id)).data.code).toHexString().lower();
+    }
+
+    // סיורים: הקב"ט והשומר שסייר קוראים. השומר יוצר בשמו, ומעדכן רק כל עוד active
+    // (done ו-cancelled סופיים). אין מחיקה.
+    match /patrols/{id} {
+      allow read: if isOfficer() || (canUseApp() && resource.data.guardUid == request.auth.uid);
+      allow create: if canUseApp() && validPatrolStart(request.resource.data);
+      allow update: if canUseApp()
+        && resource.data.guardUid == request.auth.uid
+        && resource.data.status == 'active'
+        && validPatrolUpdate(id, resource.data, request.resource.data);
+    }
+
+    // expected: נקודות הביקורת הפעילות בתחילת הסיור. את זה שהן באמת כל הפעילות
+    // הכללים לא יכולים לבדוק (אין שאילתה); את זה האפליקציה קובעת.
+    function validPatrolStart(p) {
+      return p.keys().hasOnly(['guardUid', 'guardName', 'shift', 'clientStart', 'startedAt', 'status', 'route', 'expected', 'scannedIds', 'scans', 'itemId'])
+        && p.guardUid == request.auth.uid
+        && p.guardName == me().name
+        && validShift(p.shift)
+        && p.clientStart is timestamp
+        && p.clientStart < request.time + duration.value(5, 'm')
+        && p.startedAt == request.time
+        && p.status == 'active'
+        && p.route is bool
+        && p.expected is list && p.expected.size() >= 1 && p.expected.size() <= 100
+        && p.scannedIds == [] && p.scans == []
+        && (!('itemId' in p) || (p.itemId is string && p.itemId.size() <= 60));
+    }
+
+    // סריקה בסיור פעיל, "שמירת הסיור" (done: כל הנקודות נסרקו, ודיווח הסיור באותו
+    // batch מצביע עליו), או "ביטול הסיור". השדות הקבועים לא משתנים.
+    function validPatrolUpdate(id, before, after) {
+      let changed = after.diff(before).affectedKeys();
+      return (changed.hasOnly(['scans', 'scannedIds']) && validScans(before, after))
+        || (changed.hasOnly(['status', 'scans', 'scannedIds', 'points', 'distanceM', 'clientEnd', 'endedAt', 'reportId'])
+          && after.status == 'done'
+          && validScans(before, after)
+          && after.expected.size() > 0
+          && after.scannedIds.hasAll(after.expected)
+          && after.points is list && after.points.size() <= 1500
+          && (after.route || after.points.size() == 0)
+          && after.distanceM is number && after.distanceM >= 0
+          && validPatrolEnd(after)
+          && after.reportId is string
+          && getAfter(/databases/$(database)/documents/reports/$(after.reportId)).data.patrolId == id)
+        || (changed.hasOnly(['status', 'clientEnd', 'endedAt'])
+          && after.status == 'cancelled'
+          && validPatrolEnd(after));
+    }
+
+    // רק נקודות מ-expected, כל אחת פעם אחת. סריקה שנרשמה לא נמחקת ולא משתנה.
+    function validScans(before, after) {
+      return after.scans is list && after.scannedIds is list
+        && after.scans.size() <= 100
+        && after.scans.size() == after.scannedIds.size()
+        && after.scannedIds.toSet().size() == after.scannedIds.size()
+        && after.scannedIds.hasOnly(before.expected)
+        && after.scannedIds.hasAll(before.scannedIds)
+        && after.scans.size() >= before.scans.size()
+        && after.scans[0:before.scans.size()] == before.scans;
+    }
+
+    function validPatrolEnd(p) {
+      return p.clientEnd is timestamp
+        && p.clientEnd < request.time + duration.value(5, 'm')
+        && p.endedAt == request.time;
+    }
+
+    // דיווח סיור מתועד (FR-43.18): הסיור, אחרי ה-batch, של אותו שומר, done, ומצביע על הדיווח.
+    function validReportPatrol(id, r) {
+      let p = getAfter(/databases/$(database)/documents/patrols/$(r.patrolId)).data;
+      return r.type == 'patrol'
+        && r.patrolId is string
+        && p.guardUid == request.auth.uid
+        && p.status == 'done'
+        && p.reportId == id;
     }
 
     match /{document=**} {

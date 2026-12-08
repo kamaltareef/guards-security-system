@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../features/checklist/models.dart';
 import '../features/map/models.dart';
+import '../features/patrol/models.dart';
 import '../features/reports/correction_data.dart';
 import '../features/reports/models.dart';
 import 'profile.dart';
@@ -172,6 +173,50 @@ abstract interface class ChecklistRepository {
   /// `markDone`: סימון בלי דיווח, עם `at` של השרת. נראה מיד אצל המאזינים,
   /// ומסתיים כשהשרת אישר; בלי קליטה ממתין.
   Future<void> commitCheck(CheckWrite check);
+}
+
+/// `checkpoints` ו-`checkpointCodes` (FR-44).
+abstract interface class CheckpointRepository {
+  /// כל נקודות הביקורת, פעילות ולא פעילות, בזמן אמת. כל משתמש פעיל. כתיבה
+  /// נראית מיד (`pending`).
+  Stream<List<Checkpoint>> watchCheckpoints();
+
+  /// batch של `checkpoints/{pointId}` עם `updatedAt` של השרת, ואם יש קוד
+  /// חדש גם `checkpointCodes/{pointId}`. רק קב"ט. בלי קליטה ממתין. דחייה
+  /// מבטלת את הכתיבה המקומית ונכשלת עם [DataFailure].
+  Future<void> setCheckpoint(CheckpointWrite w);
+
+  /// `getDoc(checkpointCodes/{id}).code`, להדפסה. רק קב"ט. `null` אם אין.
+  /// בלי קליטה נכשל (`unavailable`).
+  Future<String?> loadCode(String id);
+}
+
+/// `patrols` (FR-43). כתיבה נראית מיד אצל המאזינים (`pending`), ובלי קליטה
+/// ממתינה. דחייה של השרת מבטלת את הכתיבה המקומית ונכשלת עם [DataFailure].
+abstract interface class PatrolRepository {
+  /// `doc(collection(db, 'patrols')).id`: 20 אותיות וספרות, בלי רשת.
+  String newPatrolId();
+
+  /// `setDoc(patrols/{id})` עם `status: active` ו-`startedAt` של השרת.
+  Future<void> startPatrol(PatrolStart p);
+
+  /// עדכון `scans` ו-`scannedIds` של סיור פעיל (FR-44.6).
+  Future<void> recordScans(String patrolId, List<PatrolScan> scans);
+
+  /// "שמירת הסיור" (FR-43.11): batch של הסיור (`done`, `endedAt` של השרת),
+  /// דיווח הסיור (`patrolId`), והסימון של משימת הסיור אם יש.
+  Future<void> finishPatrol(
+    PatrolFinish f, {
+    required ReportWrite report,
+    CheckWrite? check,
+  });
+
+  /// "ביטול הסיור" (FR-43.18): `cancelled`, בלי דיווח ובלי סימון.
+  Future<void> cancelPatrol(String patrolId, {required DateTime clientEnd});
+
+  /// `patrols/{id}` בזמן אמת, או `null` אם אין. רק הקב"ט והשומר שסייר;
+  /// לאחר: שגיאה (`permission-denied`).
+  Stream<Patrol?> watchPatrol(String id);
 }
 
 /// `online.ts`: האם יש רשת במכשיר.

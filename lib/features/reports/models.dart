@@ -132,6 +132,7 @@ class Report {
     this.editedByName,
     this.editedAt,
     this.editReason,
+    this.patrolId,
   });
 
   final String id;
@@ -153,6 +154,9 @@ class Report {
   final String? editedByName;
   final DateTime? editedAt;
   final String? editReason;
+
+  /// דיווח סיור מתועד: הסיור שמאחוריו (`patrols/{id}`, FR-43.18).
+  final String? patrolId;
 
   bool get edited => version > 1;
 
@@ -201,6 +205,7 @@ class Report {
     editedByName: d['editedByName'] as String?,
     editedAt: d['editedAt'] as DateTime?,
     editReason: d['editReason'] as String?,
+    patrolId: d['patrolId'] as String?,
   );
 }
 
@@ -316,6 +321,7 @@ class ReportWrite {
     required this.photos,
     required this.shift,
     required this.clientTime,
+    this.patrolId,
   });
 
   final String id;
@@ -329,6 +335,9 @@ class ReportWrite {
   final String shift;
   final DateTime clientTime;
 
+  /// רק בדיווח סיור: הסיור שנשמר באותו batch.
+  final String? patrolId;
+
   Map<String, Object?> toDoc() => {
     'type': type.value,
     'guardUid': guardUid,
@@ -339,6 +348,7 @@ class ReportWrite {
     'photos': [for (final p in photos) p.toDoc()],
     'shift': shift,
     'clientTime': clientTime,
+    'patrolId': ?patrolId,
   };
 }
 

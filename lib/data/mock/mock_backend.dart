@@ -6,6 +6,8 @@ import '../../core/ids.dart';
 import '../../features/checklist/models.dart';
 import '../../features/map/mock_map_data.dart';
 import '../../features/map/models.dart';
+import '../../features/patrol/mock_checkpoints.dart';
+import '../../features/patrol/models.dart';
 import '../../features/reports/correction_data.dart';
 import '../../features/reports/models.dart';
 import '../profile.dart';
@@ -97,7 +99,9 @@ class MockBackend
         UsersRepository,
         MapRepository,
         ReportsRepository,
-        ChecklistRepository {
+        ChecklistRepository,
+        CheckpointRepository,
+        PatrolRepository {
   MockBackend({
     List<MockUser> users = mockUsers,
     this.latency = const Duration(milliseconds: 400),
@@ -874,7 +878,9 @@ class MockBackend
     final ok =
         _canUseApp &&
         (report == null ||
-            (!_reports.containsKey(b.reportId) && _validReport(report, now))) &&
+            (!_reports.containsKey(b.reportId) &&
+                _validReport(report, now) &&
+                _validReportPatrol(b.reportId!, report, _patrols))) &&
         (check == null || _validCheck(check, now, reportAfter: report));
     if (ok) {
       if (report != null) _reports[b.reportId!] = report;
@@ -914,6 +920,7 @@ class MockBackend
         'shift',
         'clientTime',
         'createdAt',
+        'patrolId',
       }) &&
       _validShift(r['shift']) &&
       r['guardUid'] == _uid.value &&
@@ -1031,6 +1038,408 @@ class MockBackend
     _pendingChecks[batch.checkId!] = batch.check!;
     _rev.value++;
     return _enqueue((now) => _apply(batch, now));
+  }
+
+  // ---- checkpoints, checkpointCodes (FR-44) ----
+
+  // מה שבשרת, ומה שנכתב בטלפון ועוד לא הגיע.
+  late final _checkpoints = <String, Map<String, Object?>>{
+    for (final c in mockCheckpoints)
+      c.id: {
+        'pointId': c.id,
+        'name': c.name,
+        'codeHash': checkpointCodeHash(c.code),
+        'active': true,
+        'updatedBy': 'u-officer',
+        'updatedAt': DateTime(2026, 12),
+      },
+  };
+  late final _codes = <String, String>{
+    for (final c in mockCheckpoints) c.id: c.code,
+  };
+  final _pendingCheckpoints = <String, Map<String, Object?>>{};
+  final _cpRev = _Live<int>(0);
+
+  // הכתיבה האחרונה לכל מסמך (`patrols/{id}`, `checkpoints/{id}`). רק היא
+  // מורידה את העותק המקומי כשהיא מגיעה.
+  final _lastWrite = <String, int>{};
+
+  /// מחזיר פונקציה שאומרת, כשהכתיבה מגיעה, אם היא האחרונה למסמך [key].
+  bool Function() _track(String key) {
+    final seq = ++_writeSeq;
+    _lastWrite[key] = seq;
+    return () {
+      if (_lastWrite[key] != seq) return false;
+      _lastWrite.remove(key);
+      return true;
+    };
+  }
+
+  /// `checkpoints` שבשרת, לבדיקות.
+  Map<String, Map<String, Object?>> get checkpointsOnServer =>
+      Map.unmodifiable(_checkpoints);
+
+  /// `checkpointCodes` שבשרת, לבדיקות.
+  Map<String, String> get codesOnServer => Map.unmodifiable(_codes);
+
+  @override
+  Stream<List<Checkpoint>> watchCheckpoints() => _cpRev.watch().map((_) {
+    if (!_canUseApp) throw const DataFailure('permission-denied');
+    return [
+      for (final e in _checkpoints.entries)
+        if (!_pendingCheckpoints.containsKey(e.key))
+          Checkpoint.fromDoc(e.key, e.value),
+      for (final e in _pendingCheckpoints.entries)
+        Checkpoint.fromDoc(e.key, e.value, pending: true),
+    ];
+  });
+
+  @override
+  Future<void> setCheckpoint(CheckpointWrite w) {
+    final id = w.pointId;
+    final doc = w.toDoc();
+    final last = _track('checkpoints/$id');
+    _pendingCheckpoints[id] = doc;
+    _cpRev.value++;
+    return _enqueue((now) {
+      if (last()) _pendingCheckpoints.remove(id);
+      final after = {...doc, 'updatedAt': now};
+      final ok = _validCheckpoint(id, after, w.code, now);
+      if (ok) {
+        _checkpoints[id] = after;
+        if (w.code != null) _codes[id] = w.code!;
+      }
+      _cpRev.value++;
+      return ok;
+    });
+  }
+
+  /// `allow write` של `checkpoints` ושל `checkpointCodes` באותו batch: קב"ט,
+  /// נקודה קיימת במפה, וה-hash הוא של הקוד שיהיה בשרת אחרי ה-batch.
+  bool _validCheckpoint(
+    String id,
+    Map<String, Object?> c,
+    String? newCode,
+    DateTime now,
+  ) {
+    final name = c['name'];
+    final hash = c['codeHash'];
+    final code = newCode ?? _codes[id];
+    return _isOfficer &&
+        _hasOnly(c, const {
+          'pointId',
+          'name',
+          'codeHash',
+          'active',
+          'updatedBy',
+          'updatedAt',
+        }) &&
+        c['pointId'] == id &&
+        _points.containsKey(id) &&
+        name is String &&
+        RegExp(r'\S').hasMatch(name) &&
+        name.length <= 100 &&
+        hash is String &&
+        RegExp(r'^[0-9a-f]{64}$').hasMatch(hash) &&
+        c['active'] is bool &&
+        c['updatedBy'] == _uid.value &&
+        c['updatedAt'] == now &&
+        (newCode == null || isCheckpointCode(newCode)) &&
+        code != null &&
+        checkpointCodeHash(code) == hash;
+  }
+
+  @override
+  Future<String?> loadCode(String id) async {
+    await _readServer();
+    if (!_isOfficer) throw const DataFailure('permission-denied');
+    return _codes[id];
+  }
+
+  // ---- patrols (FR-43) ----
+
+  final _patrols = <String, Map<String, Object?>>{};
+  final _pendingPatrols = <String, Map<String, Object?>>{};
+
+  /// `patrols` שבשרת, לבדיקות.
+  Map<String, Map<String, Object?>> get patrolsOnServer =>
+      Map.unmodifiable(_patrols);
+
+  /// סיור שכבר בשרת, בלי הכללים (למשל של שומר אחר). לבדיקות.
+  void seedPatrol(String id, Map<String, Object?> doc) {
+    _patrols[id] = doc;
+    _rev.value++;
+  }
+
+  @override
+  String newPatrolId() => _autoId();
+
+  @override
+  Stream<Patrol?> watchPatrol(String id) => _rev.watch().map((_) {
+    if (!_canUseApp) throw const DataFailure('permission-denied');
+    final local = _pendingPatrols[id];
+    final d = local ?? _patrols[id];
+    if (d == null) return null;
+    if (!_isOfficer && d['guardUid'] != _uid.value) {
+      throw const DataFailure('permission-denied');
+    }
+    return Patrol.fromDoc(id, d, pending: local != null);
+  });
+
+  /// כותב את [update] על העותק המקומי של הסיור, ומחזיר את הפונקציה של
+  /// [_track].
+  bool Function() _localPatrol(String id, Map<String, Object?> update) {
+    final last = _track('patrols/$id');
+    final base = _pendingPatrols[id] ?? _patrols[id];
+    _pendingPatrols[id] = {...?base, ...update};
+    _rev.value++;
+    return last;
+  }
+
+  @override
+  Future<void> startPatrol(PatrolStart p) {
+    final doc = p.toDoc();
+    final last = _localPatrol(p.id, doc);
+    return _enqueue((now) {
+      if (last()) _pendingPatrols.remove(p.id);
+      final created = {...doc, 'startedAt': now};
+      // `allow create` בלבד: סיור שכבר קיים הוא עדכון, והוא נדחה.
+      final ok =
+          _canUseApp &&
+          !_patrols.containsKey(p.id) &&
+          _validPatrolStart(created, now);
+      if (ok) _patrols[p.id] = created;
+      _rev.value++;
+      return ok;
+    });
+  }
+
+  @override
+  Future<void> recordScans(String patrolId, List<PatrolScan> scans) {
+    final update = {
+      'scans': [for (final s in scans) s.toDoc()],
+      'scannedIds': scannedIdsOf(scans),
+    };
+    final last = _localPatrol(patrolId, update);
+    return _enqueue((now) {
+      if (last()) _pendingPatrols.remove(patrolId);
+      final before = _patrols[patrolId];
+      final after = before == null ? null : {...before, ...update};
+      final ok =
+          after != null &&
+          _validPatrolUpdate(before!, after, const {'scans', 'scannedIds'}) &&
+          after['status'] == PatrolStatus.active.value &&
+          _validScans(before, after);
+      if (ok) _patrols[patrolId] = after;
+      _rev.value++;
+      return ok;
+    });
+  }
+
+  @override
+  Future<void> finishPatrol(
+    PatrolFinish f, {
+    required ReportWrite report,
+    CheckWrite? check,
+  }) {
+    final id = f.patrolId;
+    final update = f.toUpdate();
+    final last = _localPatrol(id, update);
+    final reportDoc = report.toDoc();
+    final checkId = check == null ? null : _autoId();
+    final checkDoc = check?.toDoc();
+    _pendingReports[report.id] = reportDoc;
+    if (checkId != null) _pendingChecks[checkId] = checkDoc!;
+    _rev.value++;
+    return _enqueue((now) {
+      if (last()) _pendingPatrols.remove(id);
+      _pendingReports.remove(report.id);
+      if (checkId != null) _pendingChecks.remove(checkId);
+      final before = _patrols[id];
+      final after = before == null
+          ? null
+          : {...before, ...update, 'endedAt': now};
+      final reportAfter = {...reportDoc, 'createdAt': now};
+      final checkAfter = checkDoc == null ? null : {...checkDoc, 'at': now};
+      final ok =
+          after != null &&
+          _validPatrolDone(id, before!, after, now, reportAfter: reportAfter) &&
+          !_reports.containsKey(report.id) &&
+          _validReport(reportAfter, now) &&
+          _validReportPatrol(report.id, reportAfter, {
+            ..._patrols,
+            id: after,
+          }) &&
+          (checkAfter == null ||
+              _validCheck(checkAfter, now, reportAfter: reportAfter));
+      if (ok) {
+        _patrols[id] = after;
+        _reports[report.id] = reportAfter;
+        if (checkId != null) _checks[checkId] = checkAfter!;
+      }
+      _rev.value++;
+      return ok;
+    });
+  }
+
+  @override
+  Future<void> cancelPatrol(String patrolId, {required DateTime clientEnd}) {
+    final update = {
+      'status': PatrolStatus.cancelled.value,
+      'clientEnd': clientEnd,
+    };
+    final last = _localPatrol(patrolId, update);
+    return _enqueue((now) {
+      if (last()) _pendingPatrols.remove(patrolId);
+      final before = _patrols[patrolId];
+      final after = before == null
+          ? null
+          : {...before, ...update, 'endedAt': now};
+      final ok =
+          after != null &&
+          _validPatrolUpdate(before!, after, const {
+            'status',
+            'clientEnd',
+            'endedAt',
+          }) &&
+          _fresh(after['clientEnd'], now) &&
+          after['endedAt'] == now;
+      if (ok) _patrols[patrolId] = after;
+      _rev.value++;
+      return ok;
+    });
+  }
+
+  /// `allow create` של `patrols`: השומר בשמו, `active`, בלי סריקות.
+  bool _validPatrolStart(Map<String, Object?> p, DateTime now) {
+    final expected = p['expected'];
+    final scanned = p['scannedIds'];
+    final scans = p['scans'];
+    final itemId = p['itemId'];
+    return _hasOnly(p, const {
+          'guardUid',
+          'guardName',
+          'shift',
+          'clientStart',
+          'startedAt',
+          'status',
+          'route',
+          'expected',
+          'scannedIds',
+          'scans',
+          'itemId',
+        }) &&
+        p['guardUid'] == _uid.value &&
+        p['guardName'] == _me?.name &&
+        _validShift(p['shift']) &&
+        _fresh(p['clientStart'], now) &&
+        p['startedAt'] == now &&
+        p['status'] == PatrolStatus.active.value &&
+        p['route'] is bool &&
+        expected is List &&
+        expected.isNotEmpty &&
+        expected.length <= maxScans &&
+        expected.every((e) => e is String) &&
+        scanned is List &&
+        scanned.isEmpty &&
+        scans is List &&
+        scans.isEmpty &&
+        (itemId == null || (itemId is String && itemId.length <= 60));
+  }
+
+  /// `allow update` של `patrols`: רק השומר, רק סיור `active`, רק [allowed]
+  /// משתנים (השדות הקבועים לא).
+  bool _validPatrolUpdate(
+    Map<String, Object?> before,
+    Map<String, Object?> after,
+    Set<String> allowed,
+  ) {
+    final changed = {
+      for (final k in {...before.keys, ...after.keys})
+        if (!_deepEq(before[k], after[k])) k,
+    };
+    return _canUseApp &&
+        before['guardUid'] == _uid.value &&
+        before['status'] == PatrolStatus.active.value &&
+        allowed.containsAll(changed);
+  }
+
+  /// `validScans`: רק נקודות מ-`expected`, כל אחת פעם אחת, וסריקה שנרשמה לא
+  /// נמחקת ולא משתנה.
+  static bool _validScans(
+    Map<String, Object?> before,
+    Map<String, Object?> after,
+  ) {
+    final scans = after['scans'];
+    final ids = after['scannedIds'];
+    final expected = after['expected']! as List;
+    final oldScans = before['scans']! as List;
+    final oldIds = before['scannedIds']! as List;
+    return scans is List &&
+        ids is List &&
+        scans.length <= maxScans &&
+        scans.length == ids.length &&
+        ids.toSet().length == ids.length &&
+        ids.every(expected.contains) &&
+        oldIds.every(ids.contains) &&
+        scans.length >= oldScans.length &&
+        _deepEq(scans.sublist(0, oldScans.length), oldScans);
+  }
+
+  /// `allow update` ל-`done`: כל הנקודות נסרקו, ודיווח הסיור באותו batch
+  /// מצביע על הסיור.
+  bool _validPatrolDone(
+    String id,
+    Map<String, Object?> before,
+    Map<String, Object?> after,
+    DateTime now, {
+    required Map<String, Object?> reportAfter,
+  }) {
+    final expected = after['expected']! as List;
+    final ids = after['scannedIds'];
+    final points = after['points'];
+    final dist = after['distanceM'];
+    return _validPatrolUpdate(before, after, const {
+          'status',
+          'scans',
+          'scannedIds',
+          'points',
+          'distanceM',
+          'clientEnd',
+          'endedAt',
+          'reportId',
+        }) &&
+        after['status'] == PatrolStatus.done.value &&
+        _validScans(before, after) &&
+        ids is List &&
+        expected.isNotEmpty &&
+        expected.every(ids.contains) &&
+        points is List &&
+        points.length <= maxRoutePoints &&
+        (after['route'] == true || points.isEmpty) &&
+        dist is num &&
+        dist >= 0 &&
+        _fresh(after['clientEnd'], now) &&
+        after['endedAt'] == now &&
+        after['reportId'] is String &&
+        reportAfter['patrolId'] == id;
+  }
+
+  /// `validReport` עם `patrolId`: הסיור, אחרי ה-batch, הוא של אותו שומר,
+  /// `done`, ומצביע על הדיווח הזה. [patrolsAfter]: `getAfter`.
+  bool _validReportPatrol(
+    String reportId,
+    Map<String, Object?> r,
+    Map<String, Map<String, Object?>> patrolsAfter,
+  ) {
+    final pid = r['patrolId'];
+    if (pid == null) return true;
+    final p = pid is String ? patrolsAfter[pid] : null;
+    return r['type'] == 'patrol' &&
+        p != null &&
+        p['guardUid'] == _uid.value &&
+        p['status'] == PatrolStatus.done.value &&
+        p['reportId'] == reportId;
   }
 }
 

@@ -44,6 +44,14 @@ final checklistRepositoryProvider = Provider<ChecklistRepository>(
   (ref) => ref.watch(mockBackendProvider),
 );
 
+final checkpointRepositoryProvider = Provider<CheckpointRepository>(
+  (ref) => ref.watch(mockBackendProvider),
+);
+
+final patrolRepositoryProvider = Provider<PatrolRepository>(
+  (ref) => ref.watch(mockBackendProvider),
+);
+
 final mapDataProvider = StreamProvider<MapData>(
   (ref) => ref.watch(mapRepositoryProvider).watchMap(),
 );

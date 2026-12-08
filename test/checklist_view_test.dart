@@ -92,6 +92,8 @@ void main() {
       at: DateTime(now.year, now.month, now.day, 23),
     );
     await _tap(tester, find.byKey(const Key('act-patrol-2')));
+    // הסיור מתחיל בברקוד ההתחלה (FR-43.19).
+    await _tap(tester, find.byKey(const Key('fake-scan-start')));
     expect(find.byKey(const Key('patrol-page')), findsOneWidget);
     await _tap(tester, find.byKey(const Key('patrol-back')));
     // רק המשימה שממנה התחיל ממשיכה; האחרות כבויות עד הסוף.

@@ -75,16 +75,64 @@ class ScanError extends ScanOutcome {
   final String message;
 }
 
+/// ברקוד הסיום (FR-43.20). אם כל הנקודות נסרקו, הסיור נשמר.
+class ScanEnd extends ScanOutcome {
+  const ScanEnd();
+}
+
+/// ברקוד הסיום שמר את הסיור. [queued]: בלי קליטה, יישלח כשתחזור.
+class ScanSaved extends ScanOutcome {
+  const ScanSaved({required this.queued});
+
+  final bool queued;
+}
+
+const scanStartFirst = 'קודם סורקים את ברקוד ההתחלה.';
+const scanAlreadyStarted = 'הסיור כבר התחיל.';
+
+/// ההודעות במצלמה (FR-43.19, FR-44.5).
+const scanStartHint = 'סרקו את ברקוד ההתחלה';
+const scanPointHint = 'כוונו את המצלמה לקוד שעל הנקודה';
+
+/// איזה ברקוד (התחלה או סיום) הוא [code], אם בכלל.
+MarkerKind? markerOf(String code, List<PatrolMarker> markers) {
+  for (final m in markers) {
+    if (m.matches(code)) return m.kind;
+  }
+  return null;
+}
+
+/// סריקה לפני שהסיור התחיל (FR-43.19): `null` אם [code] הוא ברקוד ההתחלה,
+/// ואחרת ההודעה.
+String? checkStartScan(String code, List<PatrolMarker> markers) {
+  final text = code.trim();
+  if (!isCheckpointCode(text)) return scanUnknown;
+  final kind = markerOf(text, markers);
+  if (kind == MarkerKind.start) return null;
+  // נקודת ביקורת, ברקוד הסיום, או קוד שלא מכירים.
+  return scanStartFirst;
+}
+
 /// מה שנסרק ([code]) מול נקודות הביקורת. [expected]: הנקודות של הסיור,
 /// [scanned]: מה שכבר נסרק בו.
+///
+/// ברקוד ההתחלה וברקוד הסיום ([markers]) נסרקים באותה מצלמה, בכל סדר.
 ScanOutcome checkScan(
   String code,
   List<Checkpoint> all, {
   required List<String> expected,
   required List<String> scanned,
+  List<PatrolMarker> markers = const [],
 }) {
   final text = code.trim();
   if (!isCheckpointCode(text)) return const ScanError(scanUnknown);
+  switch (markerOf(text, markers)) {
+    case MarkerKind.start:
+      return const ScanError(scanAlreadyStarted);
+    case MarkerKind.end:
+      return const ScanEnd();
+    case null:
+  }
   Checkpoint? hit;
   for (final c in all) {
     if (c.matches(text)) hit = c;

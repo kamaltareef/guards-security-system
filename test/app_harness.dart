@@ -8,6 +8,7 @@ import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/providers.dart';
 import 'package:guards_security_system/features/patrol/patrol_controller.dart';
+import 'package:guards_security_system/features/patrol/patrol_scanner.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
@@ -36,6 +37,8 @@ Future<MockBackend> pumpApp(
         patrolStoreProvider.overrideWithValue(
           patrolStore ?? MemoryPatrolStore(),
         ),
+        // אין מצלמה בבדיקות: סורקים בסריקה המדומה של גרסת הפיתוח.
+        cameraViewProvider.overrideWithValue((_) => const SizedBox.expand()),
         ...overrides,
       ],
       child: const GuardsApp(),

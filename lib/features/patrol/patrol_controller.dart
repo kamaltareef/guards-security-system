@@ -35,6 +35,11 @@ final checkpointsProvider = StreamProvider<List<Checkpoint>>(
   (ref) => ref.watch(checkpointRepositoryProvider).watchCheckpoints(),
 );
 
+/// ברקוד ההתחלה וברקוד הסיום (FR-43.19, FR-43.20).
+final markersProvider = StreamProvider<List<PatrolMarker>>(
+  (ref) => ref.watch(checkpointRepositoryProvider).watchMarkers(),
+);
+
 /// `patrols/{id}`. שומר אחר מקבל שגיאה (`permission-denied`).
 final patrolProvider = StreamProvider.autoDispose.family<Patrol?, String>(
   (ref, id) => ref.watch(patrolRepositoryProvider).watchPatrol(id),
@@ -48,6 +53,7 @@ const _signOutWait = Duration(seconds: 10);
 
 const autoEndSaved = 'הסיור הסתיים אוטומטית';
 const autoEndCancelled = 'הסיור הסתיים בלי תיעוד ולא נרשם.';
+const saveFailed = 'לא הצלחנו לשמור את הסיור. נסו שוב.';
 
 /// מה קרה לסיור שנגמר לבד, או ב"לסיים עכשיו".
 enum PatrolEnd { saved, cancelled }
@@ -76,6 +82,7 @@ class PatrolController extends Notifier<ActivePatrol?> {
       sub.close();
     }
   }
+
   PatrolStore get _store => ref.read(patrolStoreProvider);
   PatrolRepository get _repo => ref.read(patrolRepositoryProvider);
 
@@ -111,17 +118,36 @@ class PatrolController extends Notifier<ActivePatrol?> {
     return saved;
   }
 
-  /// "התחלת סיור". מחזיר למה אי אפשר (FR-43.2), או `null` כשהתחיל.
-  /// [itemId]: משימת הצ'ק ליסט שממנה התחיל.
-  Future<String?> start(Profile profile, {String? itemId}) async {
-    final now = _now();
-    final List<Checkpoint> all;
+  /// "התחלת סיור", לפני המצלמה: למה אי אפשר להתחיל (FR-43.2), או `null`.
+  Future<String?> canStart() async {
     try {
-      all = await _read(checkpointsProvider.future);
+      final all = await _read(checkpointsProvider.future);
+      return startProblem(_now(), all, hasActive: state != null);
     } catch (_) {
       return noActiveCheckpoints;
     }
-    final problem = startProblem(now, all, hasActive: state != null);
+  }
+
+  /// סריקה של ברקוד ההתחלה (FR-43.19): מחזיר למה הסיור לא התחיל, או `null`
+  /// כשהתחיל. שעת הסריקה היא שעת ההתחלה. [itemId]: משימת הצ'ק ליסט שממנה
+  /// התחיל.
+  Future<String?> start(
+    Profile profile, {
+    required String code,
+    String? itemId,
+  }) async {
+    final now = _now();
+    final List<Checkpoint> all;
+    final List<PatrolMarker> markers;
+    try {
+      all = await _read(checkpointsProvider.future);
+      markers = await _read(markersProvider.future);
+    } catch (_) {
+      return noActiveCheckpoints;
+    }
+    final problem =
+        startProblem(now, all, hasActive: state != null) ??
+        checkStartScan(code, markers);
     if (problem != null) return problem;
     final expected = expectedAtStart(all);
     final p = ActivePatrol(
@@ -156,20 +182,38 @@ class PatrolController extends Notifier<ActivePatrol?> {
     return null;
   }
 
-  /// סריקה בסיור הפעיל (FR-44.6, FR-44.7).
+  /// סריקה בסיור הפעיל (FR-44.6, FR-44.7). ברקוד הסיום שומר את הסיור אם
+  /// כל הנקודות נסרקו ([ScanSaved]), ואחרת אומר מה חסר (FR-43.20).
   Future<ScanOutcome> scan(
     String code, {
     ScanMethod method = ScanMethod.qr,
   }) async {
     final p = state;
     if (p == null) return const ScanError(scanUnknown);
-    final all = ref.read(checkpointsProvider).value ?? const <Checkpoint>[];
+    final List<Checkpoint> all;
+    final List<PatrolMarker> markers;
+    try {
+      all = await _read(checkpointsProvider.future);
+      markers = await _read(markersProvider.future);
+    } catch (_) {
+      return const ScanError(scanUnknown);
+    }
     final outcome = checkScan(
       code,
       all,
       expected: p.expectedIds,
       scanned: p.scannedIds,
+      markers: markers,
     );
+    if (outcome is ScanEnd) {
+      if (!p.complete) return ScanError(missingText(p.missing));
+      try {
+        final r = await finish();
+        return ScanSaved(queued: r.result == SendResult.queued);
+      } catch (_) {
+        return const ScanError(saveFailed);
+      }
+    }
     if (outcome is ScanOk) {
       final c = outcome.checkpoint;
       final next = p.withScans([

@@ -15,15 +15,17 @@ import 'package:guards_security_system/features/patrol/patrol_store.dart';
 
 import 'app_harness.dart';
 
-// סיור מתועד בלי מיקום (FR-43, FR-44, שלב T1.2), כשומר לדוגמה (`000000026`).
-// הסריקה היא הסריקה המדומה של גרסת הפיתוח.
+// סיור מתועד בלי מיקום (FR-43, FR-44, שלבים T1.2–T1.3), כשומר לדוגמה
+// (`000000026`). אין מצלמה בבדיקות: סורקים בסריקה המדומה של גרסת הפיתוח.
 
 const _guardId = '000000026';
 
-/// 23:00 הלילה: בתוך שעות המשמרת.
+/// 23:00 של הלילה הנוכחי: בתוך שעות המשמרת. אחרי חצות הלילה התחיל אתמול
+/// (השרת המדומה עובד בשעה האמיתית).
 DateTime _night() {
   final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day, 23);
+  final day = now.hour < 12 ? now.subtract(const Duration(days: 1)) : now;
+  return DateTime(day.year, day.month, day.day, 23);
 }
 
 DateTime _clock = _night();
@@ -56,6 +58,26 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 Future<void> _scan(WidgetTester tester, String name) async {
   await _tap(tester, find.byKey(const Key('patrol-scan')));
   await _tap(tester, find.byKey(Key('fake-scan-$name')));
+}
+
+/// קוד שלא מתקבל: ההודעה, והמצלמה נשארת פתוחה עד "סגירה".
+Future<void> _scanRejected(
+  WidgetTester tester,
+  String name,
+  String message,
+) async {
+  await _tap(tester, find.byKey(const Key('patrol-scan')));
+  await _tap(tester, find.byKey(Key('fake-scan-$name')));
+  expect(find.text(message), findsOneWidget);
+  expect(find.byKey(const Key('scanner')), findsOneWidget);
+  await _tap(tester, find.byKey(const Key('scanner-close')));
+}
+
+/// "התחלת סיור" ([key]) וסריקת ברקוד ההתחלה (FR-43.19).
+Future<void> _start(WidgetTester tester, String key) async {
+  await _tap(tester, find.byKey(Key(key)));
+  expect(_text(tester, 'scanner-hint'), scanStartHint);
+  await _tap(tester, find.byKey(const Key('fake-scan-start')));
 }
 
 Future<void> _scanAll(WidgetTester tester) async {
@@ -91,28 +113,39 @@ void main() {
   ) async {
     final backend = await _open(tester);
     await _tap(tester, find.text("צ'ק ליסט"));
+    // לפני ברקוד ההתחלה: נקודה או ברקוד הסיום לא מתחילים סיור.
     await _tap(tester, find.byKey(const Key('act-patrol')));
+    await _tap(tester, find.byKey(const Key('fake-scan-שער ראשי')));
+    expect(find.text(scanStartFirst), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('fake-scan-end')));
+    expect(find.byKey(const Key('patrol-bar')), findsNothing);
+    await _tap(tester, find.byKey(const Key('fake-scan-start')));
     expect(find.byKey(const Key('patrol-page')), findsOneWidget);
     expect(_text(tester, 'patrol-count'), '0 מתוך 6 נקודות ביקורת');
+    expect(backend.patrolsOnServer.values.single['clientStart'], _clock);
 
-    await _scan(tester, 'שער ראשי');
-    expect(find.text('שער ראשי נסרק · ${fmtTime(_clock)}'), findsOneWidget);
-    // אותה נקודה פעמיים (FR-44.7).
-    await _scan(tester, 'שער ראשי');
-    expect(find.text(scanAgain), findsOneWidget);
-    await _scan(tester, 'שער אושרה');
-    await _scan(tester, 'שער 1');
-    await _scan(tester, 'שער 2');
+    // הסדר חופשי (FR-43.18).
+    _clock = _clock.add(const Duration(minutes: 3));
     await _scan(tester, 'שער 3');
+    expect(find.text('שער 3 נסרק · ${fmtTime(_clock)}'), findsOneWidget);
+    expect(find.byKey(const Key('patrol-page')), findsOneWidget);
+    await _scanRejected(tester, 'שער 3', scanAgain);
+    await _scanRejected(tester, 'start', scanAlreadyStarted);
+    // ברקוד הסיום לפני הזמן: מה חסר, והסיור ממשיך (FR-43.20).
+    await _scanRejected(
+      tester,
+      'end',
+      missingText(['שער ראשי', 'שער אושרה', 'שער 1', 'שער 2', 'מצלמה דרומית']),
+    );
     await _scan(tester, 'מצלמה דרומית');
+    await _scan(tester, 'שער 1');
+    await _scan(tester, 'שער ראשי');
+    await _scan(tester, 'שער 2');
+    await _scan(tester, 'שער אושרה');
     expect(_text(tester, 'patrol-count'), '6 מתוך 6 נקודות ביקורת');
 
-    await _tap(tester, find.byKey(const Key('patrol-end')));
-    expect(_text(tester, 'summary-count'), '6 מתוך 6');
-    expect(find.byKey(const Key('summary-missing')), findsNothing);
-    await tester.enterText(find.byKey(const Key('summary-note')), 'הכול שקט');
-    await _tap(tester, find.byKey(const Key('summary-save')));
-
+    // ברקוד הסיום שומר מיד.
+    await _scan(tester, 'end');
     expect(find.text('הסיור נרשם'), findsOneWidget);
     expect(find.byKey(const Key('patrol-bar')), findsNothing);
     expect(_inTask('patrol', find.text('בוצע')), findsOneWidget);
@@ -123,7 +156,7 @@ void main() {
     expect(patrol['status'], 'done');
     expect(patrol['reportId'], report.key);
     expect(report.value['type'], 'patrol');
-    expect(report.value['note'], 'הכול שקט');
+    expect(report.value['note'], '');
     expect(report.value['patrolId'], backend.patrolsOnServer.keys.single);
     expect(backend.checksOnServer.values.single['itemId'], 'patrol');
   });
@@ -134,13 +167,11 @@ void main() {
     final backend = await _open(tester);
     await _tap(tester, find.text('דיווח'));
     await _tap(tester, find.byKey(const Key('type-patrol')));
-    await _tap(tester, find.byKey(const Key('panel-start')));
+    await _start(tester, 'panel-start');
     await _scan(tester, 'שער ראשי');
     await _scan(tester, 'שער 1');
     // קוד שלא של האתר (FR-44.7).
-    await _tap(tester, find.byKey(const Key('patrol-scan')));
-    await _tap(tester, find.byKey(const Key('fake-scan-unknown')));
-    expect(find.text(scanUnknown), findsOneWidget);
+    await _scanRejected(tester, 'unknown', scanUnknown);
 
     // חזרה למעטפת: הפס הפעיל בכל לשונית, ו"להמשך" בטופס.
     await _tap(tester, find.byKey(const Key('patrol-back')));
@@ -155,7 +186,14 @@ void main() {
       _text(tester, 'summary-missing'),
       missingText(['שער אושרה', 'שער 2', 'שער 3', 'מצלמה דרומית']),
     );
-    await _tap(tester, find.byKey(const Key('summary-save')));
+    expect(
+      _text(tester, 'summary-hint'),
+      'סרקו את ברקוד הסיום כדי לשמור את הסיור.',
+    );
+    // גם מהסיכום, ברקוד הסיום לא שומר כשחסר.
+    await _tap(tester, find.byKey(const Key('summary-scan')));
+    await _tap(tester, find.byKey(const Key('fake-scan-end')));
+    await _tap(tester, find.byKey(const Key('scanner-close')));
     expect(find.byKey(const Key('patrol-summary')), findsOneWidget);
 
     // ביטול בשתי לחיצות.
@@ -174,25 +212,39 @@ void main() {
     final backend = await _open(tester);
     Future<void> finish() async {
       await _scanAll(tester);
+      // ברקוד הסיום גם מהסיכום.
       await _tap(tester, find.byKey(const Key('patrol-end')));
-      await _tap(tester, find.byKey(const Key('summary-save')));
+      await _tap(tester, find.byKey(const Key('summary-scan')));
+      await _tap(tester, find.byKey(const Key('fake-scan-end')));
+      expect(find.text('הסיור נרשם'), findsOneWidget);
     }
 
     await _tap(tester, find.text("צ'ק ליסט"));
-    await _tap(tester, find.byKey(const Key('act-patrol-3')));
+    await _start(tester, 'act-patrol-3');
     await finish();
     expect(backend.checksOnServer.values.single['itemId'], 'patrol-3');
 
     // מלשונית הדיווח אין משימה: הראשונה שלא בוצעה.
     await _tap(tester, find.text('דיווח'));
     await _tap(tester, find.byKey(const Key('type-patrol')));
-    await _tap(tester, find.byKey(const Key('panel-start')));
+    await _start(tester, 'panel-start');
     await finish();
     expect(backend.checksOnServer.values.map((c) => c['itemId']).toSet(), {
       'patrol-3',
       'patrol',
     });
     expect(backend.reportsOnServer, hasLength(2));
+  });
+
+  testWidgets('closing the camera before the start code starts nothing', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    await _tap(tester, find.text("צ'ק ליסט"));
+    await _tap(tester, find.byKey(const Key('act-patrol')));
+    await _tap(tester, find.byKey(const Key('scanner-close')));
+    expect(find.byKey(const Key('patrol-bar')), findsNothing);
+    expect(backend.patrolsOnServer, isEmpty);
   });
 
   testWidgets('outside shift hours the panel says why', (tester) async {
@@ -202,7 +254,7 @@ void main() {
     await _tap(tester, find.byKey(const Key('type-patrol')));
     await _tap(tester, find.byKey(const Key('panel-start')));
     expect(find.text(notInShiftHours), findsOneWidget);
-    expect(find.byKey(const Key('patrol-page')), findsNothing);
+    expect(find.byKey(const Key('scanner')), findsNothing);
   });
 
   group('a patrol left open on the phone (FR-43.9)', () {
@@ -263,7 +315,7 @@ void main() {
     final store = MemoryPatrolStore();
     final backend = await _open(tester, store: store);
     await _tap(tester, find.text("צ'ק ליסט"));
-    await _tap(tester, find.byKey(const Key('act-patrol')));
+    await _start(tester, 'act-patrol');
     await _scan(tester, 'שער ראשי');
     await _tap(tester, find.byKey(const Key('patrol-back')));
     await _tap(tester, find.byKey(const Key('sign-out')));

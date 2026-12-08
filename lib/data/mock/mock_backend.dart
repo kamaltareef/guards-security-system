@@ -1156,6 +1156,77 @@ class MockBackend
     return _codes[id];
   }
 
+  // ---- patrolMarkers, patrolMarkerCodes (FR-43.19, FR-43.20, FR-44.13) ----
+
+  late final _markers = <MarkerKind, Map<String, Object?>>{
+    for (final e in mockMarkerCodes.entries)
+      e.key: {
+        'kind': e.key.value,
+        'codeHash': checkpointCodeHash(e.value),
+        'updatedBy': 'u-officer',
+        'updatedAt': DateTime(2026, 12),
+      },
+  };
+  late final _markerCodes = Map<MarkerKind, String>.of(mockMarkerCodes);
+  final _pendingMarkers = <MarkerKind, Map<String, Object?>>{};
+
+  /// `patrolMarkerCodes` שבשרת, לבדיקות.
+  Map<MarkerKind, String> get markerCodesOnServer =>
+      Map.unmodifiable(_markerCodes);
+
+  @override
+  Stream<List<PatrolMarker>> watchMarkers() => _cpRev.watch().map((_) {
+    if (!_canUseApp) throw const DataFailure('permission-denied');
+    return [
+      for (final k in MarkerKind.values)
+        if (_pendingMarkers[k] case final d?)
+          PatrolMarker.fromDoc(k, d, pending: true)
+        else if (_markers[k] case final d?)
+          PatrolMarker.fromDoc(k, d),
+    ];
+  });
+
+  @override
+  Future<void> setMarker(MarkerWrite w) {
+    final doc = w.toDoc();
+    final last = _track('patrolMarkers/${w.kind.value}');
+    _pendingMarkers[w.kind] = doc;
+    _cpRev.value++;
+    return _enqueue((now) {
+      if (last()) _pendingMarkers.remove(w.kind);
+      final after = {...doc, 'updatedAt': now};
+      final ok = _validMarker(w.kind, after, w.code, now);
+      if (ok) {
+        _markers[w.kind] = after;
+        _markerCodes[w.kind] = w.code;
+      }
+      _cpRev.value++;
+      return ok;
+    });
+  }
+
+  /// `allow write` של `patrolMarkers` ושל `patrolMarkerCodes` באותו batch.
+  bool _validMarker(
+    MarkerKind kind,
+    Map<String, Object?> m,
+    String code,
+    DateTime now,
+  ) =>
+      _isOfficer &&
+      _hasOnly(m, const {'kind', 'codeHash', 'updatedBy', 'updatedAt'}) &&
+      m['kind'] == kind.value &&
+      isCheckpointCode(code) &&
+      m['codeHash'] == checkpointCodeHash(code) &&
+      m['updatedBy'] == _uid.value &&
+      m['updatedAt'] == now;
+
+  @override
+  Future<String?> loadMarkerCode(MarkerKind kind) async {
+    await _readServer();
+    if (!_isOfficer) throw const DataFailure('permission-denied');
+    return _markerCodes[kind];
+  }
+
   // ---- patrols (FR-43) ----
 
   final _patrols = <String, Map<String, Object?>>{};

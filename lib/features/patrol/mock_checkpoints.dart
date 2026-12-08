@@ -1,4 +1,5 @@
 import '../map/mock_map_data.dart';
+import 'models.dart';
 
 // נקודות הביקורת של האתר המדומה: חמשת השערים והמצלמה הדרומית (ליד הצילרים),
 // כך שהסיור עובר בכל השוליים של האתר. הקודים מומצאים וקבועים, כדי שאפשר יהיה
@@ -23,3 +24,9 @@ final mockCheckpoints = <({String id, String name, String code})>[
       code: e.value,
     ),
 ];
+
+/// ברקוד ההתחלה וברקוד הסיום של האתר המדומה (FR-44.13), קבועים להדפסה.
+const mockMarkerCodes = <MarkerKind, String>{
+  MarkerKind.start: 'NG1:DemoPatrolStart00001',
+  MarkerKind.end: 'NG1:DemoPatrolEnd0000002',
+};

@@ -122,6 +122,75 @@ class CheckpointWrite {
   };
 }
 
+// ---- ברקוד התחלה וברקוד סיום (FR-43.19, FR-43.20, FR-44.13) ----
+
+/// `patrolMarkers/{kind}`: לכל אתר ברקוד התחלה אחד וברקוד סיום אחד.
+enum MarkerKind {
+  start('start', 'ברקוד התחלה'),
+  end('end', 'ברקוד סיום');
+
+  const MarkerKind(this.value, this.label);
+
+  /// מזהה המסמך.
+  final String value;
+  final String label;
+
+  static MarkerKind? parse(Object? v) {
+    for (final k in values) {
+      if (k.value == v) return k;
+    }
+    return null;
+  }
+}
+
+/// `patrolMarkers/{kind}`. כמו נקודת ביקורת: לשומר רק ה-hash.
+class PatrolMarker {
+  const PatrolMarker({
+    required this.kind,
+    required this.codeHash,
+    this.pending = false,
+  });
+
+  final MarkerKind kind;
+  final String codeHash;
+
+  /// נשמר במכשיר ועוד לא הגיע לשרת.
+  final bool pending;
+
+  bool matches(String code) => checkpointCodeHash(code) == codeHash;
+
+  factory PatrolMarker.fromDoc(
+    MarkerKind kind,
+    Map<String, Object?> d, {
+    bool pending = false,
+  }) => PatrolMarker(
+    kind: kind,
+    codeHash: d['codeHash'] as String? ?? '',
+    pending: pending,
+  );
+}
+
+/// קוד חדש לברקוד התחלה או סיום, בידי קב"ט ("החלפת קוד"), יחד עם
+/// `patrolMarkerCodes/{kind}` באותו batch.
+class MarkerWrite {
+  const MarkerWrite({
+    required this.kind,
+    required this.updatedBy,
+    required this.code,
+  });
+
+  final MarkerKind kind;
+  final String updatedBy;
+  final String code;
+
+  /// `patrolMarkers/{kind}`, בלי `updatedAt` (שעת השרת).
+  Map<String, Object?> toDoc() => {
+    'kind': kind.value,
+    'codeHash': checkpointCodeHash(code),
+    'updatedBy': updatedBy,
+  };
+}
+
 // ---- סיורים ----
 
 enum PatrolStatus {

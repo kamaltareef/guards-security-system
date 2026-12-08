@@ -137,6 +137,49 @@ void main() {
     });
   });
 
+  group('start and end barcodes (FR-43.19, FR-43.20)', () {
+    final markers = [
+      PatrolMarker(
+        kind: MarkerKind.start,
+        codeHash: checkpointCodeHash(_code('start')),
+      ),
+      PatrolMarker(
+        kind: MarkerKind.end,
+        codeHash: checkpointCodeHash(_code('end')),
+      ),
+    ];
+    final all = [_cp('a'), _cp('b')];
+    ScanOutcome scan(String code) => checkScan(
+      code,
+      all,
+      expected: const ['a', 'b'],
+      scanned: const [],
+      markers: markers,
+    );
+
+    test('before the patrol only the start code starts it', () {
+      expect(checkStartScan(_code('start'), markers), isNull);
+      expect(checkStartScan(' ${_code('start')} ', markers), isNull);
+      expect(checkStartScan(_code('a'), markers), scanStartFirst);
+      expect(checkStartScan(_code('end'), markers), scanStartFirst);
+      expect(checkStartScan(_code('zz'), markers), scanStartFirst);
+      expect(checkStartScan('hello', markers), scanUnknown);
+    });
+
+    test('during the patrol, in any order', () {
+      expect(scan(_code('b')), isA<ScanOk>());
+      expect(scan(_code('end')), isA<ScanEnd>());
+      expect((scan(_code('start')) as ScanError).message, scanAlreadyStarted);
+      expect(scan(_code('a')), isA<ScanOk>());
+    });
+
+    test('markerOf', () {
+      expect(markerOf(_code('start'), markers), MarkerKind.start);
+      expect(markerOf(_code('end'), markers), MarkerKind.end);
+      expect(markerOf(_code('a'), markers), isNull);
+    });
+  });
+
   test('missingText', () {
     expect(
       missingText(['גדר מזרחית', 'שער 3']),

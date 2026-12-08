@@ -116,6 +116,64 @@ Future<String> _active(_World w, {bool route = true}) async {
 }
 
 void main() {
+  group('start and end barcodes (FR-44.13)', () {
+    test('everyone sees the hashes; only an officer the codes', () async {
+      final w = _World();
+      await w.as(_guard);
+      final markers = await w.backend.watchMarkers().first;
+      expect(markers.map((m) => m.kind), MarkerKind.values);
+      for (final m in markers) {
+        expect(m.matches(mockMarkerCodes[m.kind]!), isTrue);
+        expect(isCheckpointCode(mockMarkerCodes[m.kind]!), isTrue);
+      }
+      await expectLater(w.backend.loadMarkerCode(MarkerKind.end), _denied);
+      await w.as(_officer);
+      expect(
+        await w.backend.loadMarkerCode(MarkerKind.end),
+        mockMarkerCodes[MarkerKind.end],
+      );
+    });
+
+    test('an officer replaces a code; a guard cannot', () async {
+      final w = _World();
+      await w.as(_guard);
+      await expectLater(
+        w.backend.setMarker(
+          const MarkerWrite(
+            kind: MarkerKind.start,
+            updatedBy: 'u-guard',
+            code: 'NG1:GuardTriesThis000001',
+          ),
+        ),
+        _denied,
+      );
+      await w.as(_officer);
+      const code = 'NG1:NewStartCode00000001';
+      await w.backend.setMarker(
+        const MarkerWrite(
+          kind: MarkerKind.start,
+          updatedBy: 'u-officer',
+          code: code,
+        ),
+      );
+      expect(w.backend.markerCodesOnServer[MarkerKind.start], code);
+      final start = (await w.backend.watchMarkers().first).first;
+      expect(start.matches(code), isTrue);
+      expect(start.matches(mockMarkerCodes[MarkerKind.start]!), isFalse);
+      // קוד שלא בפורמט נדחה.
+      await expectLater(
+        w.backend.setMarker(
+          const MarkerWrite(
+            kind: MarkerKind.end,
+            updatedBy: 'u-officer',
+            code: 'short',
+          ),
+        ),
+        _denied,
+      );
+    });
+  });
+
   group('checkpoints', () {
     test(
       'the mock site has six active checkpoints on real map points',

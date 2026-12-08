@@ -189,6 +189,16 @@ abstract interface class CheckpointRepository {
   /// `getDoc(checkpointCodes/{id}).code`, להדפסה. רק קב"ט. `null` אם אין.
   /// בלי קליטה נכשל (`unavailable`).
   Future<String?> loadCode(String id);
+
+  /// ברקוד ההתחלה וברקוד הסיום (`patrolMarkers`), בזמן אמת. כל משתמש פעיל.
+  Stream<List<PatrolMarker>> watchMarkers();
+
+  /// batch של `patrolMarkers/{kind}` ו-`patrolMarkerCodes/{kind}` ("החלפת
+  /// קוד"). רק קב"ט. בלי קליטה ממתין; דחייה נכשלת עם [DataFailure].
+  Future<void> setMarker(MarkerWrite w);
+
+  /// `getDoc(patrolMarkerCodes/{kind}).code`, להדפסה. רק קב"ט.
+  Future<String?> loadMarkerCode(MarkerKind kind);
 }
 
 /// `patrols` (FR-43). כתיבה נראית מיד אצל המאזינים (`pending`), ובלי קליטה

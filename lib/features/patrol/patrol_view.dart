@@ -1,44 +1,92 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/controls.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../checklist/checklist_data.dart';
-import '../reports/report_data.dart';
 import '../reports/report_form_parts.dart';
-import 'mock_checkpoints.dart';
 import 'patrol_controller.dart';
 import 'patrol_data.dart';
+import 'patrol_scanner.dart';
 import 'patrol_store.dart';
 
 // דף הסיור (S-20), הסיכום בסוף (FR-43.11), והפס "סיור פעיל" (FR-43.6).
 
-/// "התחלת סיור" מהצ'ק ליסט או מלשונית הדיווח: מתחיל ופותח את דף הסיור, או
-/// מציג למה אי אפשר.
+/// "התחלת סיור" מהצ'ק ליסט או מלשונית הדיווח (FR-43.19): בודק שאפשר, פותח
+/// את המצלמה, והסיור מתחיל בסריקת ברקוד ההתחלה. אחר כך דף הסיור.
 Future<void> startPatrol(
   BuildContext context,
   WidgetRef ref,
   Profile profile, {
   String? itemId,
 }) async {
-  final problem = await ref
-      .read(patrolControllerProvider.notifier)
-      .start(profile, itemId: itemId);
+  final controller = ref.read(patrolControllerProvider.notifier);
+  final problem = await controller.canStart();
   if (!context.mounted) return;
   if (problem != null) {
     toast(problem);
     return;
   }
-  await openPatrol(context);
+  final started = await openScanner<bool>(
+    context,
+    hint: scanStartHint,
+    onCode: (code) async {
+      final problem = await controller.start(
+        profile,
+        code: code,
+        itemId: itemId,
+      );
+      if (problem == null) return true;
+      toast(problem);
+      return null;
+    },
+  );
+  if (started == true && context.mounted) await openPatrol(context);
 }
+
+/// "סריקת נקודה" בסיור הפעיל (FR-44.5 – FR-44.7, FR-43.20). נקודה: רטט,
+/// הודעה, וחזרה לדף הסיור. ברקוד הסיום שמר: חזרה ללשונית.
+Future<void> scanInPatrol(BuildContext context, WidgetRef ref) async {
+  final result = await openScanner<ScanOutcome>(
+    context,
+    hint: scanPointHint,
+    onCode: (code) => _onPatrolCode(ref, code),
+  );
+  if (result is ScanSaved && context.mounted) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+}
+
+Future<ScanOutcome?> _onPatrolCode(WidgetRef ref, String code) async {
+  final outcome = await ref.read(patrolControllerProvider.notifier).scan(code);
+  switch (outcome) {
+    case ScanOk(:final checkpoint):
+      unawaited(HapticFeedback.mediumImpact());
+      final s = ref.read(patrolControllerProvider)?.scanOf(checkpoint.id);
+      toast(
+        '${checkpoint.name} נסרק'
+        '${s == null ? '' : ' · ${fmtTime(s.time)}'}',
+      );
+      return outcome;
+    case ScanSaved(:final queued):
+      unawaited(HapticFeedback.mediumImpact());
+      toast(queued ? patrolQueued : 'הסיור נרשם');
+      return outcome;
+    case ScanError(:final message):
+      toast(message);
+      return null;
+    case ScanEnd():
+      return null;
+  }
+}
+
+const patrolQueued = 'אין קליטה. הסיור נשמר בטלפון ויישלח כשתחזור';
 
 /// פותח את דף הסיור הפעיל.
 Future<void> openPatrol(BuildContext context) =>
@@ -132,16 +180,7 @@ class PatrolPage extends ConsumerStatefulWidget {
 }
 
 class _PatrolPageState extends ConsumerState<PatrolPage> {
-  Future<void> _scan() async {
-    // הסריקה במצלמה נוספת בשלב T1.3. עד אז, בגרסת פיתוח, בוחרים מה "נסרק".
-    if (!kDebugMode) {
-      toast('הסריקה במצלמה עוד לא זמינה.');
-      return;
-    }
-    final code = await showAppSheet<String>(context, (_) => const _FakeScan());
-    if (code == null || !mounted) return;
-    await scanCode(ref, code);
-  }
+  Future<void> _scan() => scanInPatrol(context, ref);
 
   @override
   Widget build(BuildContext context) {
@@ -221,22 +260,6 @@ class _PatrolPageState extends ConsumerState<PatrolPage> {
         ),
       ),
     );
-  }
-}
-
-/// סריקה: רטט והודעה (FR-44.6), או השגיאה (FR-44.7).
-Future<void> scanCode(WidgetRef ref, String code) async {
-  final outcome = await ref.read(patrolControllerProvider.notifier).scan(code);
-  switch (outcome) {
-    case ScanOk(:final checkpoint):
-      unawaited(HapticFeedback.mediumImpact());
-      final s = ref.read(patrolControllerProvider)?.scanOf(checkpoint.id);
-      toast(
-        '${checkpoint.name} נסרק'
-        '${s == null ? '' : ' · ${fmtTime(s.time)}'}',
-      );
-    case ScanError(:final message):
-      toast(message);
   }
 }
 
@@ -322,48 +345,8 @@ class _CheckpointList extends StatelessWidget {
   }
 }
 
-/// בגרסת פיתוח: במקום מצלמה, בוחרים איזה קוד "נסרק". כולל קוד שלא של האתר,
-/// כדי לראות את ההודעה.
-class _FakeScan extends ConsumerWidget {
-  const _FakeScan();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Text(
-            'סריקה מדומה (פיתוח)',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: t.ink,
-            ),
-          ),
-          for (final e in mockCheckpointCodes.entries)
-            SecondaryButton(
-              key: Key('fake-scan-${e.key}'),
-              text: e.key,
-              onPressed: () => Navigator.of(context).pop(e.value),
-            ),
-          SecondaryButton(
-            key: const Key('fake-scan-unknown'),
-            text: 'קוד שלא של האתר',
-            onPressed: () =>
-                Navigator.of(context).pop('NG1:NotOurSite000000000'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// הסיכום של "סיום סיור" (FR-43.11, FR-43.18).
+/// הסיכום של "סיום סיור" (FR-43.11, FR-43.18). השמירה בברקוד הסיום
+/// (FR-43.20); כאן רואים מה חסר, או מבטלים.
 class PatrolSummary extends ConsumerStatefulWidget {
   const PatrolSummary({super.key});
 
@@ -372,43 +355,10 @@ class PatrolSummary extends ConsumerStatefulWidget {
 }
 
 class _PatrolSummaryState extends ConsumerState<PatrolSummary> {
-  final _note = TextEditingController();
-  bool _busy = false;
   bool _confirmCancel = false;
-  String _err = '';
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
 
   void _toShell() {
     if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _err = '';
-    });
-    try {
-      final r = await ref
-          .read(patrolControllerProvider.notifier)
-          .finish(note: _note.text);
-      toast(switch (r.result) {
-        SendResult.queued => 'אין קליטה. הסיור נשמר בטלפון ויישלח כשתחזור',
-        SendResult.sent => 'הסיור נרשם',
-      });
-      _toShell();
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _err = 'לא הצלחנו לשמור את הסיור. נסו שוב.';
-        });
-      }
-    }
   }
 
   Future<void> _cancel() async {
@@ -489,18 +439,10 @@ class _PatrolSummaryState extends ConsumerState<PatrolSummary> {
                       ),
                     ],
                     const SizedBox(height: 18),
-                    const FormLabel('הערה (רשות)'),
-                    NoteField(
-                      controller: _note,
-                      fieldKey: const Key('summary-note'),
-                      hint: 'משהו שכדאי לדעת?',
-                      onChanged: (_) {},
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      _err,
-                      key: const Key('summary-error'),
-                      style: const TextStyle(color: AppTokens.danger),
+                      'סרקו את ברקוד הסיום כדי לשמור את הסיור.',
+                      key: const Key('summary-hint'),
+                      style: TextStyle(color: t.muted),
                     ),
                   ],
                 ),
@@ -512,16 +454,14 @@ class _PatrolSummaryState extends ConsumerState<PatrolSummary> {
                 spacing: 8,
                 children: [
                   PrimaryButton(
-                    key: const Key('summary-save'),
-                    text: _busy ? 'שומר…' : 'שמירת הסיור',
-                    onPressed: p.complete && !_busy ? _save : null,
+                    key: const Key('summary-scan'),
+                    text: 'סריקת ברקוד הסיום',
+                    onPressed: () => scanInPatrol(context, ref),
                   ),
                   SecondaryButton(
                     key: const Key('summary-back'),
                     text: 'חזרה לסיור',
-                    onPressed: _busy
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   SecondaryButton(
                     key: const Key('summary-cancel'),
@@ -529,7 +469,7 @@ class _PatrolSummaryState extends ConsumerState<PatrolSummary> {
                         ? 'לחצו שוב כדי לבטל את הסיור'
                         : 'ביטול הסיור',
                     danger: true,
-                    onPressed: _busy ? null : _cancel,
+                    onPressed: _cancel,
                   ),
                 ],
               ),

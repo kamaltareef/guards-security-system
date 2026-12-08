@@ -267,6 +267,31 @@ service cloud.firestore {
              == hashing.sha256(request.resource.data.code).toHexString().lower();
     }
 
+    // ברקוד התחלה וברקוד סיום של הסיור (FR-43.19, FR-43.20, FR-44.13): מסמך אחד
+    // לכל סוג. כמו נקודת ביקורת: כולם קוראים את ה-hash, רק קב"ט את הקוד.
+    match /patrolMarkers/{kind} {
+      allow read: if canUseApp();
+      allow create, update: if isOfficer()
+        && kind in ['start', 'end']
+        && request.resource.data.keys().hasOnly(['kind', 'codeHash', 'updatedBy', 'updatedAt'])
+        && request.resource.data.kind == kind
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.codeHash
+             == hashing.sha256(getAfter(/databases/$(database)/documents/patrolMarkerCodes/$(kind)).data.code).toHexString().lower();
+    }
+
+    match /patrolMarkerCodes/{kind} {
+      allow read: if isOfficer();
+      allow create, update: if isOfficer()
+        && kind in ['start', 'end']
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^NG1:[A-Za-z0-9]{20}$')
+        && getAfter(/databases/$(database)/documents/patrolMarkers/$(kind)).data.codeHash
+             == hashing.sha256(request.resource.data.code).toHexString().lower();
+    }
+
     // ה-hash הוא של הקוד שיהיה בשרת אחרי ה-batch (חדש, או הקיים).
     function validCheckpoint(id, c) {
       return c.keys().hasOnly(['pointId', 'name', 'codeHash', 'active', 'updatedBy', 'updatedAt'])

@@ -227,7 +227,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 </style>
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: מעקב בשטח (מסלול סיור ונקודות ביקורת) · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: מעקב בשטח (מסלול סיור ונקודות ביקורת) · גרסה 1.1"; } @bottom-left { content: "8.12.2026"; } }
 </style>
 </head>
 <body>
@@ -265,14 +265,15 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill next">מתוכנן</span></div></div>
     <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill should">Should</span> · לפני Firebase</div></div>
     <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-43, FR-44</div></div>
-    <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-19 – S-23</div></div>
+    <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-19 – S-25</div></div>
   </div>
   <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
 
   <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
   <table>
     <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
-    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>האפיון הראשון, לפי ההחלטות של 8.12: כיול של 3 נקודות והדמיית הליכה, QR ואחריו NFC, והרחבת כללי האבטחה.</td></tr></tbody>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>האפיון הראשון, לפי ההחלטות של 8.12: כיול של 3 נקודות והדמיית הליכה, QR ואחריו NFC, והרחבת כללי האבטחה.</td></tr>
+      <tr><td class="id">1.1</td><td>8.12.2026</td><td>כמה סיורים בכל משמרת, כל אחד עם משימה משלו בצ'ק ליסט (S-25); בחירת "סיור" בלשונית הדיווח מובילה לדף הסיור (S-24). נוספו FR-43.16, FR-43.17, US-TRK-6 והשדה <code>itemId</code>.</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -303,13 +304,15 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 <section class="sec">
   <div class="sec-h"><span class="num">1</span><h2>תקציר והחלטות היסוד</h2></div>
-  <p class="lead">היום סיור נרשם בלחיצה על "ביצעתי סיור". זה אומר שהשומר <i>אמר</i> שסייר, לא איפה הוא עבר. היכולת מוסיפה <b>סיור מתועד</b>: השומר לוחץ "התחלת סיור", האפליקציה שומרת את המסלול שלו על תמונת האתר, והוא סורק קוד בנקודות ביקורת לאורך הדרך. ב"סיום סיור" נרשם דיווח סיור כמו היום, והקב"ט רואה ביומן את המסלול, את הזמנים ואת הנקודות שנסרקו ושפוספסו.</p>
+  <p class="lead">היום סיור נרשם בלחיצה על "ביצעתי סיור". זה אומר שהשומר <i>אמר</i> שסייר, לא איפה הוא עבר. היכולת מוסיפה <b>סיור מתועד</b>: השומר לוחץ "התחלת סיור", האפליקציה שומרת את המסלול שלו על תמונת האתר, והוא סורק קוד בנקודות ביקורת לאורך הדרך. ב"סיום סיור" נרשם דיווח סיור כמו היום, והקב"ט רואה ביומן את המסלול, את הזמנים ואת הנקודות שנסרקו ושפוספסו. <b>בכל משמרת יש כמה סיורים</b>, וכל אחד מתועד בנפרד ומסמן משימה משלו בצ'ק ליסט. מתחילים סיור מהצ'ק ליסט או מלשונית הדיווח, ושתי הדרכים מובילות לאותו דף סיור.</p>
   <table>
     <thead><tr><th style="width:26%">החלטה (8.12.2026)</th><th>מה נקבע</th></tr></thead>
     <tbody>
       <tr><td><b>מסלול על תמונת האתר</b></td><td>המפה היא תמונה, לא מפה גאוגרפית. מיקום ה-GPS מומר לפיקסלים בתמונה דרך <b>3 נקודות כיול</b> לכל אתר. האתר המדומה מקבל נקודות כיול מומצאות.</td></tr>
       <tr><td><b>הדמיית הליכה</b></td><td>בגרסת פיתוח יש "הדמיית הליכה" שמזינה מסלול מדומה לאורך הדרכים במפה, כדי לבדוק ולהדגים בלי להיות באתר.</td></tr>
       <tr><td><b>רק במשמרת ובהסכמה</b></td><td>מיקום נאסף רק בין "התחלת סיור" ל"סיום סיור", רק בשעות המשמרת, ורק אחרי שהשומר הסכים (NFR-12).</td></tr>
+      <tr><td><b>כמה סיורים במשמרת</b></td><td>בצ'ק ליסט יכולות להיות כמה משימות סיור (ברירת המחדל: <span class="ltr">22:00</span>, <span class="ltr">00:30</span>, <span class="ltr">03:00</span>), וכל אחת מוצגת, מתחילה ומסתמנת בנפרד. סיור מסמן את המשימה שממנה התחיל.</td></tr>
+      <tr><td><b>סיור מלשונית הדיווח</b></td><td>בחירת "סיור" בטופס הדיווח לא שולחת דיווח מהטופס: היא מובילה לדף הסיור, עם מסלול וסריקת QR או NFC. דיווח סיור בלי תיעוד נשאר כאפשרות משנית.</td></tr>
       <tr><td><b>QR קודם, NFC אחר כך</b></td><td>QR דרך המצלמה עובד בכל טלפון ונבדק עם קוד מודפס. NFC נוסף כשלב נפרד, על אותן נקודות ביקורת.</td></tr>
       <tr><td><b>כללי האבטחה</b></td><td><code>firestore.rules</code> מורחב: נוספים <code>patrols</code>, <code>checkpoints</code> ו-<code>checkpointCodes</code>; כל כלל קיים נשאר.</td></tr>
     </tbody>
@@ -367,7 +370,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   </table>
   <div class="cols">
     <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
-      <li>סיור אחד פעיל לכל שומר בכל רגע.</li><li>נקודות ביקורת הן נקודות קיימות במפה.</li>
+      <li>סיור אחד פעיל לכל שומר בכל רגע, וכמה סיורים בכל משמרת.</li><li>כניסה לסיור מהצ'ק ליסט ומלשונית הדיווח.</li><li>נקודות ביקורת הן נקודות קיימות במפה.</li>
       <li>סריקה בסיור בלבד; כל נקודה פעם אחת בסיור.</li><li>המסלול והסריקות ביומן, בכרטיס של דיווח הסיור.</li></ul></div>
     <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
       <li>מעקב חי של הקב"ט אחרי שומר בזמן הסיור (Q-TRK-2).</li><li>מיקום מחוץ לסיור, או "איפה השומרים עכשיו".</li>
@@ -382,10 +385,13 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:7%">שלב</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
     <tbody>
       <tr class="sub-row"><td colspan="4">התחלה</td></tr>
-      <tr><td class="id">FR-43.1</td><td>בצ'ק ליסט, במשימת סיור שלא בוצעה הלילה: "התחלת סיור" (ראשי) ו"ביצעתי סיור" (משני, כמו היום, בלי תיעוד). כשיש סיור פעיל: "סיור פעיל · להמשך".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-43.1</td><td>בצ'ק ליסט יכולות להיות כמה משימות סיור בלילה, וכל אחת מוצגת ומסתמנת בנפרד (S-25). בכל משימת סיור שלא בוצעה: "התחלת סיור" (ראשי) ו"ביצעתי סיור" (משני, כמו היום, בלי תיעוד). משימה שבוצעה בסיור מתועד מציגה "סיור מתועד · X/Y". כשיש לשומר סיור פעיל: במשימה שממנה התחיל "סיור פעיל · להמשך", ובשאר משימות הסיור הכפתורים כבויים עם "יש לך סיור פעיל".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.2</td><td>אפשר להתחיל סיור רק בשעות המשמרת (<span class="ltr">21:00–05:00</span>) ורק כשאין סיור פעיל. מחוץ לשעות: "אפשר להתחיל סיור רק בשעות המשמרת."</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.3</td><td>בסיור הראשון בטלפון: חלון "תיעוד מסלול הסיור" (S-19) עם ההסבר, "מסכים, להתחיל" ו"בלי מסלול", ו"לא לשאול שוב בטלפון הזה". אחרי ההסכמה האפליקציה מבקשת הרשאת מיקום "בזמן השימוש" בלבד.</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.4</td><td>בלי הרשאת מיקום, או עם "בלי מסלול": הסיור מתחיל בלי מסלול, ומופיע "הסיור יירשם בלי מסלול." הסריקות עובדות כרגיל.</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="4">כמה סיורים, ולשונית הדיווח</td></tr>
+      <tr><td class="id">FR-43.16</td><td>בטופס הדיווח (S-24), בחירת "סיור" מחליפה את שדות הטופס ב"סיור מתועד": "התחלת סיור" פותח את דף הסיור (S-20) בדיוק כמו מהצ'ק ליסט, "משימת הסיור הבאה: {שעה}", ו"הסיורים שלך הלילה" עם השעות ו-X מתוך Y. כשיש סיור פעיל: "סיור פעיל · להמשך" בלבד. "דיווח בלי תיעוד" (משני) פותח את הטופס הרגיל, עם "הערה (רשות)" ו"שליחת דיווח", כמו היום.</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-43.17</td><td>איזו משימה מסתמנת בשמירת הסיור: המשימה שממנה התחיל (<code>itemId</code>), אם עוד לא בוצעה. אחרת, ובסיור שהתחיל מלשונית הדיווח, משימת הסיור הראשונה שלא בוצעה (כמו FR-23.2 ב-PRD-checklist). כשכל משימות הסיור בוצעו, הסיור נרשם ביומן בלי סימון. כמה שומרים יכולים לסייר באותו זמן, כל אחד בסיור משלו.</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr class="sub-row"><td colspan="4">בזמן הסיור</td></tr>
       <tr><td class="id">FR-43.5</td><td>מסך "סיור פעיל" (S-20): זמן מההתחלה, מרחק, "X מתוך Y נקודות ביקורת", מפה עם המסלול, המיקום הנוכחי ונקודות הביקורת (נסרקה / לא), ורשימת הנקודות עם שעת הסריקה. "סריקת נקודה" ו"סיום סיור".</td><td class="c">T1–T2</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.6</td><td>בכל הלשוניות, כל עוד יש סיור פעיל, פס "סיור פעיל · {זמן}" מתחת לכותרת. לחיצה חוזרת למסך הסיור.</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
@@ -394,7 +400,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">FR-43.9</td><td>הסיור הפעיל נשמר בקובץ בטלפון אחרי כל מיקום וכל סריקה. אם האפליקציה נסגרה, בפתיחה מופיע "יש סיור פתוח מ-{שעה}." עם "להמשיך" ו"לסיים עכשיו".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.10</td><td>סיור מסתיים לבד אחרי 3 שעות או ב-05:30, המוקדם ביניהם, ונרשם כאילו נלחץ "סיום סיור", עם "הסיור הסתיים אוטומטית". יציאה מהחשבון מסיימת אותו לפני היציאה.</td><td class="c">T1</td><td class="c"><span class="pill should">Should</span></td></tr>
       <tr class="sub-row"><td colspan="4">סיום וביומן</td></tr>
-      <tr><td class="id">FR-43.11</td><td>"סיום סיור" פותח סיכום: משך, מרחק, נקודות שנסרקו ושפוספסו, ו"הערה (רשות)". "שמירת הסיור" כותב ב-batch אחד: דיווח סיור (כמו היום), סימון משימת הסיור, והסיור עצמו עם <code>reportId</code>. הודעה: "הסיור נרשם".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-43.11</td><td>"סיום סיור" פותח סיכום: משך, מרחק, נקודות שנסרקו ושפוספסו, ו"הערה (רשות)". "שמירת הסיור" כותב ב-batch אחד: דיווח סיור (כמו היום), סימון משימת סיור לפי FR-43.17, והסיור עצמו עם <code>reportId</code>. הודעה: "הסיור נרשם".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.12</td><td>בכרטיס של דיווח סיור מתועד ביומן (S-22), לקב"ט ולשומר שסייר: מפה קטנה עם המסלול, נקודת התחלה וסיום ונקודות הביקורת (נסרקה / פוספסה); שעות, משך, מרחק, "X מתוך Y", ורשימת הסריקות. "מסך מלא" פותח מפה גדולה.</td><td class="c">T1–T2</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.13</td><td>שומר אחר רואה את דיווח הסיור בלי המסלול, עם "המסלול גלוי רק לקב"ט ולשומר."</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.14</td><td>בשורה ביומן: תגיות "5/6 נקודות" ו"מסלול".</td><td class="c">T1–T2</td><td class="c"><span class="pill could">Could</span></td></tr>
@@ -457,6 +463,14 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <table class="gwt"><tbody>
     <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בטופס של "ארון כיבוי 3" · <b>כאשר</b> אני מסמן "נקודת ביקורת בסיור", שומר ולוחץ "שיתוף להדפסה" · <b>אז</b> נפתח חלון השיתוף עם תמונת הקוד והשם, ובסיור הבא הנקודה ברשימת הביקורת.</td></tr>
     <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמדבקה נגנבה או צולמה · <b>כאשר</b> אני לוחץ "החלפת קוד" פעמיים · <b>אז</b> הקוד הישן מחזיר "הקוד לא שייך לנקודת ביקורת באתר."</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-TRK-6</span><span class="txt">בתור <b>שומר</b>, אני רוצה לתעד כל אחד מהסיורים של הלילה, מהצ'ק ליסט או מלשונית הדיווח.</span><span class="fr">FR-43.1, FR-43.16, FR-43.17</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבצ'ק ליסט יש סיורים ב-22:00, 00:30 ו-03:00, והראשון בוצע · <b>כאשר</b> אני לוחץ "התחלת סיור" במשימת 00:30 ושומר את הסיור · <b>אז</b> משימת 00:30 "בוצע" עם "סיור מתועד · X/Y", ומשימת 03:00 עדיין "לא בוצע".</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "דיווח" · <b>כאשר</b> אני בוחר "סיור" ולוחץ "התחלת סיור" · <b>אז</b> נפתח דף הסיור, ובשמירה מסתמנת משימת הסיור הראשונה שלא בוצעה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שכל משימות הסיור בוצעו · <b>כאשר</b> אני מסיים ושומר עוד סיור · <b>אז</b> הוא מופיע ביומן, ואף משימה לא משתנה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהתחלתי סיור ממשימת 00:30 ושומר אחר סימן אותה בינתיים · <b>כאשר</b> אני שומר את הסיור · <b>אז</b> מסתמנת משימת 03:00.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש לי סיור פעיל · <b>כאשר</b> אני בוחר "סיור" בטופס הדיווח · <b>אז</b> מופיע רק "סיור פעיל · להמשך", בלי "דיווח בלי תיעוד".</td></tr>
   </tbody></table></div>
 </section>
 </div>
@@ -627,13 +641,101 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 <tr><td class="n"><span>4</span></td><td>"כתיבה לתג NFC" (אנדרואיד, שלב 3).</td><td class="fr">FR-44.11</td></tr>
 <tr><td class="n"><span>5</span></td><td>"החלפת קוד", בשתי לחיצות.</td><td class="fr">FR-44.2</td></tr>
 </tbody></table>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1ג ·</span> Wireframes: סיור מלשונית הדיווח, וכמה סיורים בצ'ק ליסט (S-24, S-25)</div>
+    <svg viewBox="0 0 468 432" xmlns="http://www.w3.org/2000/svg" class="fig wf">
+<g transform="translate(256,8)"><!-- S-24 דיווח מסוג סיור -->
+<g>
+<rect width="190" height="390" rx="16" class="wf-frame"/>
+<rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
+<text x="158" y="20" class="wf-t wf-b">בית האריזה</text><text x="158" y="31" class="wf-s">שם, תפקיד</text>
+<rect x="8" y="12" width="30" height="16" rx="4" class="wf-box"/><text x="23" y="23" text-anchor="middle" class="wf-s">יציאה</text>
+<circle cx="50" cy="20" r="8" class="wf-box"/>
+<line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
+<text x="178" y="54" class="wf-t wf-b">דיווח חדש</text>
+<text x="178" y="65" class="wf-s">השם שלך והשעה נרשמים אוטומטית.</text>
+<text x="178" y="80" class="wf-s wf-b">סוג דיווח</text>
+<rect x="98" y="85" width="82" height="20" rx="5" class="wf-box"/><circle cx="170" cy="95" r="5" class="wf-fill"/><text x="162" y="98" class="wf-s">סגירת שערים</text>
+<rect x="10" y="85" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="95" r="5" class="wf-fill"/><text x="74" y="98" class="wf-s">פתיחת שערים</text>
+<rect x="98" y="109" width="82" height="20" rx="5" class="wf-box wf-sel"/><circle cx="170" cy="119" r="5" class="wf-fill"/><text x="162" y="122" class="wf-s wf-b">סיור</text>
+<rect x="10" y="109" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="119" r="5" class="wf-fill"/><text x="74" y="122" class="wf-s">אירוע חריג</text>
+<rect x="98" y="133" width="82" height="20" rx="5" class="wf-box"/><circle cx="170" cy="143" r="5" class="wf-fill"/><text x="162" y="146" class="wf-s">בעיה / תקלה</text>
+<rect x="10" y="162" width="170" height="92" rx="6" class="wf-box" style="fill:#f4f4f4"/>
+<text x="172" y="178" class="wf-t wf-b">סיור מתועד</text>
+<text x="172" y="192" class="wf-s">המסלול ונקודות הביקורת שנסרקו נרשמים</text>
+<text x="172" y="204" class="wf-s">בדף הסיור, והדיווח נשלח בסיום הסיור.</text>
+<rect x="18" y="214" width="154" height="22" rx="5" class="wf-dark"/><text x="95" y="229" text-anchor="middle" class="wf-s wf-inv wf-b">התחלת סיור</text>
+<text x="172" y="248" class="wf-s">משימת הסיור הבאה: <tspan class="ltrs">00:30</tspan></text>
+<text x="178" y="272" class="wf-s wf-b">הסיורים שלך הלילה</text>
+<rect x="10" y="277" width="170" height="16" rx="4" class="wf-box"/><text x="172" y="288" class="wf-s">6 מתוך 6 נקודות</text><text x="18" y="288" class="wf-s" style="direction:ltr;text-anchor:start">22:04–22:41</text>
+<rect x="60" y="305" width="70" height="18" rx="5" class="wf-box"/><text x="95" y="317" text-anchor="middle" class="wf-s">דיווח בלי תיעוד</text>
+<text x="95" y="335" text-anchor="middle" class="wf-s" style="fill:#888">לסיור שכבר נעשה, בלי מסלול וסריקות</text>
+<line x1="0" y1="352" x2="190" y2="352" class="wf-line"/><g class="wf-tabs6"><rect x="169.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="174.2" y="380" text-anchor="middle">מפה</text><rect x="132.5" y="352" width="20" height="2.5" class="wf-dark"/><rect x="137.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="142.5" y="380" text-anchor="middle" class="wf-b">דיווח</text><rect x="105.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="110.8" y="380" text-anchor="middle">יומן משמרת</text><rect x="74.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="79.2" y="380" text-anchor="middle">צ'ק ליסט</text><rect x="42.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="47.5" y="380" text-anchor="middle">שכבות</text><rect x="10.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="15.8" y="380" text-anchor="middle">שומרים</text></g>
+<g class="co"><circle cx="188" cy="119" r="8"/><text x="188" y="122.5">1</text></g><g class="co"><circle cx="2" cy="225" r="8"/><text x="2" y="228.5">2</text></g><g class="co"><circle cx="188" cy="248" r="8"/><text x="188" y="251.5">3</text></g><g class="co"><circle cx="188" cy="285" r="8"/><text x="188" y="288.5">4</text></g><g class="co"><circle cx="2" cy="314" r="8"/><text x="2" y="317.5">5</text></g>
+</g>
+</g>
+<text x="351.0" y="424" text-anchor="middle" class="wf-cap">S-24 דיווח מסוג סיור</text>
+<g transform="translate(22,8)"><!-- S-25 צ'ק ליסט עם כמה סיורים -->
+<g>
+<rect width="190" height="390" rx="16" class="wf-frame"/>
+<rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
+<text x="158" y="20" class="wf-t wf-b">בית האריזה</text><text x="158" y="31" class="wf-s">שם, תפקיד</text>
+<rect x="8" y="12" width="30" height="16" rx="4" class="wf-box"/><text x="23" y="23" text-anchor="middle" class="wf-s">יציאה</text>
+<circle cx="50" cy="20" r="8" class="wf-box"/>
+<line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
+<text x="178" y="56" class="wf-t wf-b">צ'ק ליסט משמרת</text>
+<text x="178" y="70" class="wf-s">לילה <tspan class="ltrs">8.12–9.12</tspan>. בוצעו 2 מתוך 5.</text>
+<rect x="10" y="78" width="170" height="26" rx="6" class="wf-box"/>
+<circle cx="167" cy="91" r="7" class="wf-dark"/><text x="167" y="94" text-anchor="middle" class="wf-s wf-inv">✓</text>
+<text x="155" y="94" class="wf-t wf-b">סגירת שערים</text><text x="18" y="94" class="wf-s" style="direction:ltr;text-anchor:start">21:30</text>
+<rect x="10" y="108" width="170" height="44" rx="6" class="wf-box"/>
+<circle cx="167" cy="121" r="7" class="wf-dark"/><text x="167" y="124" text-anchor="middle" class="wf-s wf-inv">✓</text>
+<text x="155" y="124" class="wf-t wf-b">סיור</text><text x="18" y="124" class="wf-s" style="direction:ltr;text-anchor:start">22:00</text>
+<text x="155" y="137" class="wf-s">שומר לדוגמה, 22:41</text>
+<rect x="18" y="130" width="64" height="12" rx="3" class="wf-fill"/><text x="50" y="139" text-anchor="middle" class="wf-s">סיור מתועד · 6/6</text>
+<rect x="10" y="156" width="170" height="62" rx="6" class="wf-box wf-sel"/>
+<circle cx="167" cy="169" r="7" class="wf-fill"/>
+<text x="155" y="172" class="wf-t wf-b">סיור</text><text x="18" y="172" class="wf-s" style="direction:ltr;text-anchor:start">00:30</text>
+<text x="155" y="186" class="wf-s">לא בוצע</text>
+<rect x="92" y="193" width="80" height="18" rx="5" class="wf-dark"/><text x="132" y="205" text-anchor="middle" class="wf-s wf-inv wf-b">התחלת סיור</text>
+<rect x="18" y="193" width="70" height="18" rx="5" class="wf-box"/><text x="53" y="205" text-anchor="middle" class="wf-s">ביצעתי סיור</text>
+<rect x="10" y="222" width="170" height="62" rx="6" class="wf-box"/>
+<circle cx="167" cy="235" r="7" class="wf-fill"/>
+<text x="155" y="238" class="wf-t wf-b">סיור</text><text x="18" y="238" class="wf-s" style="direction:ltr;text-anchor:start">03:00</text>
+<text x="155" y="252" class="wf-s">לא בוצע</text>
+<rect x="92" y="259" width="80" height="18" rx="5" class="wf-box"/><text x="132" y="271" text-anchor="middle" class="wf-s">התחלת סיור</text>
+<rect x="18" y="259" width="70" height="18" rx="5" class="wf-box"/><text x="53" y="271" text-anchor="middle" class="wf-s">ביצעתי סיור</text>
+<rect x="10" y="288" width="170" height="44" rx="6" class="wf-box"/>
+<circle cx="167" cy="301" r="7" class="wf-fill"/>
+<text x="155" y="304" class="wf-t wf-b">פתיחת שערים</text><text x="18" y="304" class="wf-s" style="direction:ltr;text-anchor:start">05:00</text>
+<rect x="80" y="312" width="75" height="14" rx="4" class="wf-box"/><text x="117" y="322" text-anchor="middle" class="wf-s">לדיווח עם תמונות</text>
+<line x1="0" y1="352" x2="190" y2="352" class="wf-line"/><g class="wf-tabs6"><rect x="169.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="174.2" y="380" text-anchor="middle">מפה</text><rect x="137.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="142.5" y="380" text-anchor="middle">דיווח</text><rect x="105.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="110.8" y="380" text-anchor="middle">יומן משמרת</text><rect x="69.2" y="352" width="20" height="2.5" class="wf-dark"/><rect x="74.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="79.2" y="380" text-anchor="middle" class="wf-b">צ'ק ליסט</text><rect x="42.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="47.5" y="380" text-anchor="middle">שכבות</text><rect x="10.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="15.8" y="380" text-anchor="middle">שומרים</text></g>
+<g class="co"><circle cx="2" cy="70" r="8"/><text x="2" y="73.5">1</text></g><g class="co"><circle cx="188" cy="130" r="8"/><text x="188" y="133.5">2</text></g><g class="co"><circle cx="2" cy="202" r="8"/><text x="2" y="205.5">3</text></g><g class="co"><circle cx="188" cy="202" r="8"/><text x="188" y="205.5">4</text></g><g class="co"><circle cx="188" cy="250" r="8"/><text x="188" y="253.5">5</text></g>
+</g>
+</g>
+<text x="117.0" y="424" text-anchor="middle" class="wf-cap">S-25 צ'ק ליסט עם כמה סיורים</text>
+</svg>
+    <table class="wf-legend"><tbody>
+<tr><td class="scr" rowspan="5">S-24</td><td class="n"><span>1</span></td><td>בחירת "סיור" מחליפה את שדות הטופס.</td><td class="fr">FR-43.16</td></tr>
+<tr><td class="n"><span>2</span></td><td>"התחלת סיור" פותח את דף הסיור (S-20).</td><td class="fr">FR-43.16</td></tr>
+<tr><td class="n"><span>3</span></td><td>המשימה שתסתמן בשמירה.</td><td class="fr">FR-43.17</td></tr>
+<tr><td class="n"><span>4</span></td><td>הסיורים של השומר הלילה.</td><td class="fr">FR-43.16</td></tr>
+<tr><td class="n"><span>5</span></td><td>"דיווח בלי תיעוד": הטופס הרגיל, כמו היום.</td><td class="fr">FR-43.16</td></tr>
+<tr><td class="scr" rowspan="5">S-25</td><td class="n"><span>1</span></td><td>כל סיור נספר כמשימה.</td><td class="fr">FR-43.1</td></tr>
+<tr><td class="n"><span>2</span></td><td>סיור שבוצע, עם "סיור מתועד · X/Y".</td><td class="fr">FR-43.1</td></tr>
+<tr><td class="n"><span>3</span></td><td>"ביצעתי סיור": בלי תיעוד.</td><td class="fr">FR-43.1</td></tr>
+<tr><td class="n"><span>4</span></td><td>"התחלת סיור": מסמן את המשימה הזו.</td><td class="fr">FR-43.17</td></tr>
+<tr><td class="n"><span>5</span></td><td>סיור נוסף באותו לילה, בנפרד.</td><td class="fr">FR-43.1</td></tr>
+</tbody></table>
     <figcaption><b>למה זה חשוב:</b> הסיור משתמש באותה מפה ובאותם רכיבים כמו לשונית המפה, ולכן לא צריך ללמוד מסך חדש. מה שהקב"ט צריך בבוקר (מה פוספס) מופיע בכרטיס עצמו, בלי לפתוח את המפה הגדולה.</figcaption>
   </figure>
   <h3>טקסטים נוספים</h3>
   <table>
     <thead><tr><th style="width:30%">מתי</th><th>הטקסט</th></tr></thead>
     <tbody>
-      <tr><td>כפתורים</td><td>"התחלת סיור" · "סיור פעיל · להמשך" · "סריקת נקודה" · "סיום סיור" · "שמירת הסיור" · "הדמיית הליכה" (פיתוח)</td></tr>
+      <tr><td>כפתורים</td><td>"התחלת סיור" · "סיור פעיל · להמשך" · "דיווח בלי תיעוד" · "סריקת נקודה" · "סיום סיור" · "שמירת הסיור" · "הדמיית הליכה" (פיתוח)</td></tr>
+      <tr><td>סיור בטופס ובצ'ק ליסט</td><td>"סיור מתועד" · "המסלול ונקודות הביקורת שנסרקו נרשמים בדף הסיור, והדיווח נשלח בסיום הסיור." · "משימת הסיור הבאה: {שעה}" · "הסיורים שלך הלילה" · "סיור מתועד · X/Y" · "יש לך סיור פעיל"</td></tr>
       <tr><td>סיכום</td><td>"משך" · "מרחק" · "נקודות ביקורת: X מתוך Y" · "לא נסרקו: {שמות}" · "הערה (רשות)"</td></tr>
       <tr><td>הודעות</td><td>"הסיור נרשם" · "הסיור יירשם בלי מסלול." · "המיקום מחוץ לשטח האתר" · "הסיור הסתיים אוטומטית" · "יש סיור פתוח מ-{שעה}." · "אפשר להתחיל סיור רק בשעות המשמרת."</td></tr>
       <tr><td>התראה באנדרואיד</td><td>"NightGuard מתעד את מסלול הסיור" · "סיור פעיל מ-{שעה}. לחצו כדי לחזור."</td></tr>
@@ -654,7 +756,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <table>
     <thead><tr><th style="width:21%">אוסף</th><th>שדות</th><th style="width:30%">קריאה / כתיבה</th></tr></thead>
     <tbody>
-      <tr><td><code>patrols/{id}</code></td><td><code>guardUid</code>, <code>guardName</code>, <code>shift</code>, <code>clientStart</code>, <code>startedAt</code>, <code>status</code> (<code>active</code> / <code>done</code>), <code>route</code> (האם יש מסלול), <code>points</code> (<code>{x, y, t}</code>, עד 1500), <code>distanceM</code>, <code>scans</code> (<code>{checkpointId, name, t, method, distM?}</code>, עד 100), <code>clientEnd</code>, <code>endedAt</code>, <code>reportId</code></td><td>קורא: קב"ט, והשומר עצמו. יוצר: השומר בשמו, <code>status: active</code>. מעדכן: השומר, רק כל עוד <code>active</code>; השדות הקבועים לא משתנים; <code>done</code> סופי. בלי מחיקה.</td></tr>
+      <tr><td><code>patrols/{id}</code></td><td><code>guardUid</code>, <code>guardName</code>, <code>shift</code>, <code>clientStart</code>, <code>startedAt</code>, <code>status</code> (<code>active</code> / <code>done</code>), <code>route</code> (האם יש מסלול), <code>points</code> (<code>{x, y, t}</code>, עד 1500), <code>distanceM</code>, <code>scans</code> (<code>{checkpointId, name, t, method, distM?}</code>, עד 100), <code>clientEnd</code>, <code>endedAt</code>, <code>reportId</code>, <code>itemId</code> (רשות: משימת הצ'ק ליסט שממנה התחיל; לא משתנה)</td><td>קורא: קב"ט, והשומר עצמו. יוצר: השומר בשמו, <code>status: active</code>. מעדכן: השומר, רק כל עוד <code>active</code>; השדות הקבועים לא משתנים; <code>done</code> סופי. בלי מחיקה.</td></tr>
       <tr><td><code>checkpoints/{id}</code></td><td><code>pointId</code>, <code>name</code>, <code>codeHash</code>, <code>active</code>, <code>updatedBy</code>, <code>updatedAt</code></td><td>קורא: כל משתמש פעיל. כותב: קב"ט.</td></tr>
       <tr><td><code>checkpointCodes/{id}</code></td><td><code>code</code></td><td>רק קב"ט, באותו batch עם <code>checkpoints</code>.</td></tr>
       <tr><td><code>maps/site</code></td><td>+ <code>calibration</code> (3 × <code>{lat, lng, x, y}</code>)</td><td>כמו היום: כולם קוראים, סקריפט כותב.</td></tr>
@@ -708,7 +810,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <thead><tr><th class="id">#</th><th style="width:26%">שלב</th><th>מה עושים</th><th style="width:22%">בדיקות</th></tr></thead>
     <tbody>
       <tr><td class="id">T1.1</td><td>שכבת נתונים</td><td><code>PatrolRepository</code>, <code>CheckpointRepository</code>; השרת המדומה עם הכללים; נקודות ביקורת מדומות.</td><td><code>mock_patrols_test</code></td></tr>
-      <tr><td class="id">T1.2</td><td>סיור בלי מיקום</td><td><code>patrol_data.dart</code> (מצב, שעות, סיום אוטומטי), <code>PatrolStore</code> בקובץ, הפס בכל הלשוניות, סיכום ושמירה.</td><td><code>patrol_data_test</code>, <code>patrol_store_test</code></td></tr>
+      <tr><td class="id">T1.2</td><td>סיור בלי מיקום</td><td><code>patrol_data.dart</code> (מצב, שעות, סיום אוטומטי, איזו משימה מסתמנת), <code>PatrolStore</code> בקובץ, הפס בכל הלשוניות, סיכום ושמירה. כמה משימות סיור בצ'ק ליסט (גם ב-<code>defaultTemplate</code>), והכניסה מלשונית הדיווח.</td><td><code>patrol_data_test</code>, <code>patrol_store_test</code></td></tr>
       <tr><td class="id">T1.3</td><td>נקודות ביקורת ו-QR</td><td>טופס נקודה, מסך הקוד, hash, סריקה ושגיאות. בטלפון: מדבקות מודפסות.</td><td><code>checkpoint_data_test</code>, <code>patrol_view_test</code></td></tr>
       <tr><td class="id">T1.4</td><td>ביומן</td><td>כרטיס סיור עם הסריקות.</td><td><code>log_view_test</code> מורחב</td></tr>
       <tr><td class="id">T2.1</td><td>כיול והמרה</td><td><code>calibration.dart</code>: טרנספורמציה, מרחק, "מחוץ לאתר"; כיול מדומה; הדמיית הליכה.</td><td><code>calibration_test</code>, <code>walk_sim_test</code></td></tr>
@@ -717,7 +819,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">T3</td><td>NFC</td><td>קריאה בסריקה, כתיבה לקב"ט באנדרואיד. בטלפון: תגי NTAG213.</td><td>בטלפון בלבד (תוסף)</td></tr>
     </tbody>
   </table>
-  <div class="callout"><div class="t">היכולת מוכנה כש…</div>US-TRK-1 – US-TRK-5 עוברים בטלפון (סיור אמיתי בבית או בחצר עם הדמיית הליכה וגם עם GPS, מצב טיסה, סגירת האפליקציה באמצע), M-TRK-3 ו-M-TRK-4 נמדדו, הבדיקות האוטומטיות עוברות, ו-CLAUDE.md והמסמך הראשי (FR-43, FR-44, NFR-12, חלק 12) מעודכנים.</div>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>US-TRK-1 – US-TRK-6 עוברים בטלפון (סיור אמיתי בבית או בחצר עם הדמיית הליכה וגם עם GPS, מצב טיסה, סגירת האפליקציה באמצע), M-TRK-3 ו-M-TRK-4 נמדדו, הבדיקות האוטומטיות עוברות, ו-CLAUDE.md והמסמך הראשי (FR-43, FR-44, NFR-12, חלק 12) מעודכנים.</div>
 </section>
 
 <section class="sec">

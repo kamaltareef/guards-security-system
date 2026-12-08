@@ -1,0 +1,32 @@
+<!-- S-25 צ'ק ליסט עם כמה סיורים -->
+<g>
+<!--HEADER-->
+<text x="178" y="56" class="wf-t wf-b">צ'ק ליסט משמרת</text>
+<text x="178" y="70" class="wf-s">לילה <tspan class="ltrs">8.12–9.12</tspan>. בוצעו 2 מתוך 5.</text>
+<rect x="10" y="78" width="170" height="26" rx="6" class="wf-box"/>
+<circle cx="167" cy="91" r="7" class="wf-dark"/><text x="167" y="94" text-anchor="middle" class="wf-s wf-inv">✓</text>
+<text x="155" y="94" class="wf-t wf-b">סגירת שערים</text><text x="18" y="94" class="wf-s" style="direction:ltr;text-anchor:start">21:30</text>
+<rect x="10" y="108" width="170" height="44" rx="6" class="wf-box"/>
+<circle cx="167" cy="121" r="7" class="wf-dark"/><text x="167" y="124" text-anchor="middle" class="wf-s wf-inv">✓</text>
+<text x="155" y="124" class="wf-t wf-b">סיור</text><text x="18" y="124" class="wf-s" style="direction:ltr;text-anchor:start">22:00</text>
+<text x="155" y="137" class="wf-s">שומר לדוגמה, 22:41</text>
+<rect x="18" y="130" width="64" height="12" rx="3" class="wf-fill"/><text x="50" y="139" text-anchor="middle" class="wf-s">סיור מתועד · 6/6</text>
+<rect x="10" y="156" width="170" height="62" rx="6" class="wf-box wf-sel"/>
+<circle cx="167" cy="169" r="7" class="wf-fill"/>
+<text x="155" y="172" class="wf-t wf-b">סיור</text><text x="18" y="172" class="wf-s" style="direction:ltr;text-anchor:start">00:30</text>
+<text x="155" y="186" class="wf-s">לא בוצע</text>
+<rect x="92" y="193" width="80" height="18" rx="5" class="wf-dark"/><text x="132" y="205" text-anchor="middle" class="wf-s wf-inv wf-b">התחלת סיור</text>
+<rect x="18" y="193" width="70" height="18" rx="5" class="wf-box"/><text x="53" y="205" text-anchor="middle" class="wf-s">ביצעתי סיור</text>
+<rect x="10" y="222" width="170" height="62" rx="6" class="wf-box"/>
+<circle cx="167" cy="235" r="7" class="wf-fill"/>
+<text x="155" y="238" class="wf-t wf-b">סיור</text><text x="18" y="238" class="wf-s" style="direction:ltr;text-anchor:start">03:00</text>
+<text x="155" y="252" class="wf-s">לא בוצע</text>
+<rect x="92" y="259" width="80" height="18" rx="5" class="wf-box"/><text x="132" y="271" text-anchor="middle" class="wf-s">התחלת סיור</text>
+<rect x="18" y="259" width="70" height="18" rx="5" class="wf-box"/><text x="53" y="271" text-anchor="middle" class="wf-s">ביצעתי סיור</text>
+<rect x="10" y="288" width="170" height="44" rx="6" class="wf-box"/>
+<circle cx="167" cy="301" r="7" class="wf-fill"/>
+<text x="155" y="304" class="wf-t wf-b">פתיחת שערים</text><text x="18" y="304" class="wf-s" style="direction:ltr;text-anchor:start">05:00</text>
+<rect x="80" y="312" width="75" height="14" rx="4" class="wf-box"/><text x="117" y="322" text-anchor="middle" class="wf-s">לדיווח עם תמונות</text>
+<!--TABS:3-->
+<!--CO:1,2,70--><!--CO:2,188,130--><!--CO:3,2,202--><!--CO:4,188,202--><!--CO:5,188,250-->
+</g>

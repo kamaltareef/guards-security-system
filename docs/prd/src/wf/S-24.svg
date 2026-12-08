@@ -1,0 +1,24 @@
+<!-- S-24 דיווח מסוג סיור -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">דיווח חדש</text>
+<text x="178" y="65" class="wf-s">השם שלך והשעה נרשמים אוטומטית.</text>
+<text x="178" y="80" class="wf-s wf-b">סוג דיווח</text>
+<rect x="98" y="85" width="82" height="20" rx="5" class="wf-box"/><circle cx="170" cy="95" r="5" class="wf-fill"/><text x="162" y="98" class="wf-s">סגירת שערים</text>
+<rect x="10" y="85" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="95" r="5" class="wf-fill"/><text x="74" y="98" class="wf-s">פתיחת שערים</text>
+<rect x="98" y="109" width="82" height="20" rx="5" class="wf-box wf-sel"/><circle cx="170" cy="119" r="5" class="wf-fill"/><text x="162" y="122" class="wf-s wf-b">סיור</text>
+<rect x="10" y="109" width="82" height="20" rx="5" class="wf-box"/><circle cx="82" cy="119" r="5" class="wf-fill"/><text x="74" y="122" class="wf-s">אירוע חריג</text>
+<rect x="98" y="133" width="82" height="20" rx="5" class="wf-box"/><circle cx="170" cy="143" r="5" class="wf-fill"/><text x="162" y="146" class="wf-s">בעיה / תקלה</text>
+<rect x="10" y="162" width="170" height="92" rx="6" class="wf-box" style="fill:#f4f4f4"/>
+<text x="172" y="178" class="wf-t wf-b">סיור מתועד</text>
+<text x="172" y="192" class="wf-s">המסלול ונקודות הביקורת שנסרקו נרשמים</text>
+<text x="172" y="204" class="wf-s">בדף הסיור, והדיווח נשלח בסיום הסיור.</text>
+<rect x="18" y="214" width="154" height="22" rx="5" class="wf-dark"/><text x="95" y="229" text-anchor="middle" class="wf-s wf-inv wf-b">התחלת סיור</text>
+<text x="172" y="248" class="wf-s">משימת הסיור הבאה: <tspan class="ltrs">00:30</tspan></text>
+<text x="178" y="272" class="wf-s wf-b">הסיורים שלך הלילה</text>
+<rect x="10" y="277" width="170" height="16" rx="4" class="wf-box"/><text x="172" y="288" class="wf-s">6 מתוך 6 נקודות</text><text x="18" y="288" class="wf-s" style="direction:ltr;text-anchor:start">22:04–22:41</text>
+<rect x="60" y="305" width="70" height="18" rx="5" class="wf-box"/><text x="95" y="317" text-anchor="middle" class="wf-s">דיווח בלי תיעוד</text>
+<text x="95" y="335" text-anchor="middle" class="wf-s" style="fill:#888">לסיור שכבר נעשה, בלי מסלול וסריקות</text>
+<!--TABS:1-->
+<!--CO:1,188,119--><!--CO:2,2,225--><!--CO:3,188,248--><!--CO:4,188,285--><!--CO:5,2,314-->
+</g>

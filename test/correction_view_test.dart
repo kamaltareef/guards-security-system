@@ -144,6 +144,14 @@ void main() {
     expect(find.text('גרסה 1 · המקור'), findsOneWidget);
     expect(find.text('למה: סימנתי לא נכון'), findsOneWidget);
     expect(find.text('סוג דריכה:'), findsOneWidget);
+    // כל ערך מבודד, כדי שהסדר לא יתהפך כשההערה באנגלית.
+    expect(
+      find.text(
+        '\u2068דרוכה לבית 2\u2069 ← \u2068דריכה מלאה\u2069',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text('אזעקה נדרכה: כן · דרוכה לבית 2 · תמונה אחת · "שער 3 נסגר."'),
       findsOneWidget,

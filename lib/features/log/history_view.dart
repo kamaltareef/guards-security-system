@@ -113,8 +113,10 @@ class _Version extends StatelessWidget {
                         Text.rich(
                           TextSpan(
                             children: [
+                              // כל ערך מבודד (FSI…PDI), כדי שהערה באנגלית לא
+                              // תהפוך את הסדר: הישן מימין והחדש משמאל.
                               TextSpan(
-                                text: c.before,
+                                text: '\u2068${c.before}\u2069',
                                 style: TextStyle(
                                   color: t.muted,
                                   decoration: TextDecoration.lineThrough,
@@ -122,7 +124,7 @@ class _Version extends StatelessWidget {
                               ),
                               const TextSpan(text: ' ← '),
                               TextSpan(
-                                text: c.after,
+                                text: '\u2068${c.after}\u2069',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                 ),

@@ -32,8 +32,10 @@ class _LogViewState extends ConsumerState<LogView> {
   ReportType? _type;
   String? _guard;
 
-  void _open(LogEntry e) =>
-      showAppSheet<void>(context, (_) => ReportCard(entry: e));
+  void _open(LogEntry e) => showAppSheet<void>(
+    context,
+    (_) => ReportCard(entry: e, profile: widget.profile),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -412,6 +414,7 @@ class _LogEntryTile extends StatelessWidget {
                                 '${r.alarmMode == null ? '' : ' · ${r.alarmMode!.label}'}',
                                 kind: TagKind.ok,
                               ),
+                            if (r.edited) const AppTag('נערך'),
                             if (r.pending) const AppTag('ממתין לשליחה'),
                           ],
                         ),

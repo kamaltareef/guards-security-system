@@ -7,21 +7,59 @@ import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/controls.dart';
 import '../../core/widgets/photo_viewer.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/pin.dart';
+import '../../data/profile.dart';
+import '../checklist/checklist_data.dart';
+import '../checklist/shift.dart';
+import '../reports/correction_data.dart';
+import '../reports/models.dart';
+import '../reports/report_data.dart';
+import 'correction_view.dart';
+import 'history_view.dart';
 import 'log_data.dart';
 
-// `ReportCard` ב-`LogView.tsx`: הדיווח המלא, בחלונית.
+// `ReportCard` ב-`LogView.tsx`: הדיווח המלא, בחלונית. מתעדכן בזמן אמת, כדי
+// שתיקון (FR-48) ייראה מיד, ועם "תיקון" ו"היסטוריית שינויים" (S-16).
 
-class ReportCard extends StatelessWidget {
-  const ReportCard({super.key, required this.entry});
+/// [r] כמו שהוא עכשיו ביומן: אחרי תיקון התוכן מתחלף.
+Report liveReport(WidgetRef ref, Report r) {
+  final week = ref.watch(weekReportsProvider(weekStart(r.shift))).value;
+  return week?.where((x) => x.id == r.id).firstOrNull ?? r;
+}
+
+/// "נערך": מי ומתי. בלילה של הדיווח רק השעה.
+String editedLine(Report r) {
+  final at = r.editedAt;
+  if (at == null) return r.editedByName ?? '';
+  final when = shiftKey(at) == r.shift
+      ? ltr(fmtTime(at))
+      : '${fmtDate(at)} בשעה ${fmtTime(at)}';
+  return '${r.editedByName}, $when';
+}
+
+class ReportCard extends ConsumerWidget {
+  const ReportCard({super.key, required this.entry, required this.profile});
 
   final LogEntry entry;
+  final Profile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
-    final r = entry.report;
+    final local = entry.local != null;
+    final r = local ? entry.report : liveReport(ref, entry.report);
     final type = r.type;
+    // "ממתין לשליחה" ו"תיקון" מתעדכנים עם התור והשעה (FR-48.3, FR-48.15).
+    ref.watch(outboxEntriesProvider);
+    final queued = ref.read(outboxProvider).hasCorrection(r.id);
+    final access = correctAccess(
+      r,
+      profile,
+      ref.watch(clockProvider)(),
+      queued: queued,
+    );
+    final hint = correctHint(access, profile);
     return Column(
       key: const Key('report-card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,6 +88,27 @@ class ReportCard extends StatelessWidget {
                       '${r.guardName}, ${fmtDate(r.time)} בשעה ${fmtTime(r.time)}',
                       style: TextStyle(fontSize: 14, color: t.muted),
                     ),
+                    if (r.edited || queued)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (r.edited) ...[
+                              const AppTag('נערך'),
+                              Text(
+                                editedLine(r),
+                                key: const Key('card-edited'),
+                                style: TextStyle(fontSize: 14, color: t.muted),
+                              ),
+                            ],
+                            if (queued || (r.pending && r.edited))
+                              const AppTag('ממתין לשליחה'),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -82,6 +141,47 @@ class ReportCard extends StatelessWidget {
             count: r.photos.length,
             local: entry.local,
             paths: [for (final p in r.photos) p.path],
+          ),
+        if (access == CorrectAccess.allowed || r.edited)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Row(
+              spacing: 8,
+              children: [
+                if (access == CorrectAccess.allowed)
+                  Expanded(
+                    child: SecondaryButton(
+                      key: const Key('correct'),
+                      text: 'תיקון',
+                      onPressed: () => showAppSheet<void>(
+                        context,
+                        (_) => CorrectionForm(report: r, profile: profile),
+                      ),
+                    ),
+                  ),
+                if (r.edited)
+                  Expanded(
+                    child: SecondaryButton(
+                      key: const Key('history'),
+                      text: 'היסטוריית שינויים',
+                      onPressed: () => showAppSheet<void>(
+                        context,
+                        (_) => ReportHistory(report: r),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (hint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              hint,
+              key: const Key('correct-hint'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: t.muted),
+            ),
           ),
       ],
     );

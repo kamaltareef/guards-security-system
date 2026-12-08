@@ -31,12 +31,15 @@ typedef _Env = ({
   Outbox outbox,
 });
 
-Future<_Env> _env({Duration timeout = const Duration(minutes: 1)}) async {
+Future<_Env> _env({
+  Duration timeout = const Duration(minutes: 1),
+  DateTime Function()? clock,
+}) async {
   final network = MockNetwork();
   final backend = MockBackend(
     latency: Duration.zero,
     network: network,
-    clock: () => _time,
+    clock: clock ?? () => _time,
   );
   await backend.signIn(idToEmail('000000026'), idToPassword('000000026'));
   final store = MemoryOutboxStore();
@@ -419,6 +422,198 @@ void main() {
       expect(dir.listSync(), isEmpty);
     },
   );
+
+  group('corrections (FR-48.10)', () {
+    /// סגירה עם תמונה אחת, בשרת.
+    Future<Report> sent(_Env env) async {
+      await _send(
+        env,
+        const Draft()
+            .withType(ReportType.close)
+            .withPhotos([_photo(1)])
+            .withAlarm(true)
+            .withAlarmMode(AlarmMode.house2),
+      );
+      final id = env.backend.reportsOnServer.keys.single;
+      return (await env.backend.fetchReport(id))!;
+    }
+
+    Future<CorrectionResult> correct(
+      _Env env,
+      Report r, {
+      List<DraftPhoto> photos = const [],
+      AlarmMode mode = AlarmMode.full,
+    }) => sendCorrection(
+      reports: env.backend,
+      outbox: env.outbox,
+      network: env.network,
+      profile: _guard,
+      server: r,
+      draft: CorrectionDraft.of(r)
+          .withAlarmMode(mode)
+          .withPhotos(photos)
+          .withReason(' שכחתי '),
+      now: _time,
+    );
+
+    test('with a photo: new photo numbers, then the batch', () async {
+      final env = await _env();
+      final r = await sent(env);
+      expect(await correct(env, r, photos: [_photo(2)]), CorrectionResult.sent);
+      expect(env.outbox.entries, isEmpty);
+      final doc = env.backend.reportsOnServer[r.id]!;
+      expect(doc['version'], 2);
+      expect(doc['alarmMode'], 'full');
+      expect(doc['editReason'], 'שכחתי');
+      expect(doc['photos'], [
+        {'path': 'reportPhotos/${r.id}-1', 'w': 1280, 'h': 960},
+        {'path': 'reportPhotos/${r.id}-2', 'w': 1280, 'h': 960},
+      ]);
+      expect(env.backend.versionsOnServer(r.id)[1]!['alarmMode'], 'house2');
+    });
+
+    test('offline: waits in the queue, then sent', () async {
+      final env = await _env();
+      final r = await sent(env);
+      env.network.online = false;
+      expect(
+        await correct(env, r, photos: [_photo(2)]),
+        CorrectionResult.queued,
+      );
+      expect(env.outbox.entries.single.id, correctionId(r.id, 2));
+      expect(env.outbox.hasCorrection(r.id), isTrue);
+      expect(env.outbox.hasCorrection('other'), isFalse);
+      // לא דיווח נוסף במשימות של הצ'ק ליסט.
+      expect(
+        pendingItemIds(env.outbox.entries, r.shift, guardUid: 'u-guard'),
+        isEmpty,
+      );
+
+      env.network.online = true;
+      await env.outbox.flush(_guard);
+      expect(env.outbox.entries, isEmpty);
+      expect(env.backend.reportsOnServer[r.id]!['version'], 2);
+    });
+
+    test('corrected meanwhile: dropped, nothing uploaded, a notice', () async {
+      final env = await _env();
+      final notices = <CorrectionNotice>[];
+      env.outbox.notices.listen(notices.add);
+      final r = await sent(env);
+      env.network.online = false;
+      await correct(env, r, photos: [_photo(2)]);
+      env.network.online = true;
+      // מישהו תיקן בינתיים, ישר.
+      expect(
+        await correct(env, r, mode: AlarmMode.house1),
+        CorrectionResult.sent,
+      );
+
+      await env.outbox.flush(_guard);
+      await _settle();
+      expect(env.outbox.entries, isEmpty);
+      expect(notices, [CorrectionNotice.conflict]);
+      expect(env.backend.photosOnServer, isNot(contains('${r.id}-2')));
+      expect(env.backend.reportsOnServer[r.id]!['alarmMode'], 'house1');
+      expect(
+        env.outbox.takeDropped(correctionId(r.id, 2)),
+        CorrectionNotice.conflict,
+      );
+    });
+
+    test(
+      'already saved before (the delete did not happen): just removed',
+      () async {
+        final env = await _env();
+        final notices = <CorrectionNotice>[];
+        env.outbox.notices.listen(notices.add);
+        final r = await sent(env);
+        await correct(env, r, photos: [_photo(2)]);
+        // אותה רשומה שוב בתור, כאילו המחיקה נקטעה.
+        await env.outbox.enqueue(
+          OutboxEntry(
+            id: correctionId(r.id, 2),
+            guardUid: 'u-guard',
+            type: ReportType.close,
+            note: '',
+            alarm: true,
+            alarmMode: AlarmMode.full,
+            photos: [OutboxPhoto(bytes: _photo(2).bytes, w: 1280, h: 960)],
+            shift: r.shift,
+            clientTime: _time,
+            correction: (
+              reportId: r.id,
+              baseVersion: 1,
+              photoOffset: 1,
+              reason: 'שכחתי',
+            ),
+          ),
+        );
+        await env.outbox.flush(_guard);
+        await _settle();
+        expect(env.outbox.entries, isEmpty);
+        expect(notices, isEmpty);
+        expect(env.backend.reportsOnServer[r.id]!['version'], 2);
+      },
+    );
+
+    test('rejected by the server: dropped, not kept forever', () async {
+      var now = _time;
+      final env = await _env(clock: () => now);
+      final notices = <CorrectionNotice>[];
+      env.outbox.notices.listen(notices.add);
+      final r = await sent(env);
+      env.network.online = false;
+      await correct(env, r, mode: AlarmMode.house1, photos: [_photo(2)]);
+      // 17 שעות אחרי: השומר כבר לא יכול לתקן (16 שעות בכללים).
+      now = _time.add(const Duration(hours: 17));
+      env.network.online = true;
+      await env.outbox.flush(_guard);
+      await _settle();
+      expect(env.outbox.entries, isEmpty);
+      expect(notices, [CorrectionNotice.rejected]);
+      expect(env.backend.reportsOnServer[r.id]!['version'], isNull);
+    });
+
+    test('the file store keeps the correction', () async {
+      final dir = await Directory.systemTemp.createTemp('outbox');
+      addTearDown(() => dir.delete(recursive: true));
+      final store = FileOutboxStore(() async => dir);
+      await store.put(
+        OutboxEntry(
+          id: correctionId('abc', 3),
+          guardUid: 'u-guard',
+          type: ReportType.open,
+          note: '',
+          alarm: false,
+          alarmMode: null,
+          photos: [
+            OutboxPhoto(bytes: Uint8List.fromList([1]), w: 1, h: 1),
+          ],
+          shift: '2026-11-04',
+          clientTime: _time,
+          correction: (
+            reportId: 'abc',
+            baseVersion: 2,
+            photoOffset: 4,
+            reason: 'סיבה',
+          ),
+        ),
+      );
+      final loaded = (await FileOutboxStore(() async => dir).load()).single;
+      expect(loaded.id, 'abcv3');
+      expect(loaded.correction, (
+        reportId: 'abc',
+        baseVersion: 2,
+        photoOffset: 4,
+        reason: 'סיבה',
+      ));
+      expect(loaded.photoPathOf(0), 'reportPhotos/abc-5');
+      // המחיקה של הדיווח abc לא נוגעת בקבצים של התיקון.
+      await store.delete('abc');
+      expect(await store.load(), hasLength(1));
+    });
+  });
 }
 
 /// מעביר הכול לשרת המדומה, וסופר את כתיבות התמונות.

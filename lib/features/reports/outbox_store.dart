@@ -23,7 +23,16 @@ class OutboxPhoto {
   final bool uploaded;
 }
 
-/// `OutboxEntry`: דיווח עם תמונות שממתין בטלפון.
+/// תיקון של דיווח קיים שממתין בתור (FR-48.10): על איזו גרסה הוא נכתב, ומאיזה
+/// מספר התמונות החדשות מתחילות.
+typedef OutboxCorrection = ({
+  String reportId,
+  int baseVersion,
+  int photoOffset,
+  String reason,
+});
+
+/// `OutboxEntry`: דיווח עם תמונות שממתין בטלפון, או תיקון עם תמונות.
 class OutboxEntry {
   const OutboxEntry({
     required this.id,
@@ -36,9 +45,10 @@ class OutboxEntry {
     required this.shift,
     required this.clientTime,
     this.checkItem,
+    this.correction,
   });
 
-  /// מזהה הדיווח ב-Firestore, קבוע מהרגע שנשמר.
+  /// מזהה הדיווח ב-Firestore, קבוע מהרגע שנשמר. בתיקון: [correctionId].
   final String id;
   final String guardUid;
   final ReportType type;
@@ -51,6 +61,16 @@ class OutboxEntry {
 
   /// משימה בצ'ק ליסט שמסתמנת יחד עם הדיווח.
   final ChecklistItem? checkItem;
+
+  /// לא `null`: תיקון של דיווח קיים. [guardUid] הוא מי שמתקן, והתוכן הוא
+  /// התוכן החדש (בלי התמונות הקיימות).
+  final OutboxCorrection? correction;
+
+  /// הנתיב ב-`reportPhotos` של תמונה [i] ברשומה.
+  String photoPathOf(int i) => switch (correction) {
+    final c? => photoPath(c.reportId, c.photoOffset + i),
+    null => photoPath(id, i),
+  };
 
   OutboxEntry withUploaded(int i) => OutboxEntry(
     id: id,
@@ -73,6 +93,7 @@ class OutboxEntry {
     shift: shift,
     clientTime: clientTime,
     checkItem: checkItem,
+    correction: correction,
   );
 
   /// הכול חוץ מהבתים של התמונות.
@@ -89,6 +110,13 @@ class OutboxEntry {
     'shift': shift,
     'clientTime': clientTime.millisecondsSinceEpoch,
     'checkItem': checkItem?.toDoc(),
+    if (correction case final c?)
+      'correction': {
+        'reportId': c.reportId,
+        'baseVersion': c.baseVersion,
+        'photoOffset': c.photoOffset,
+        'reason': c.reason,
+      },
   };
 
   factory OutboxEntry.fromJson(
@@ -97,6 +125,7 @@ class OutboxEntry {
   ) {
     final photos = (j['photos'] as List).cast<Map<String, Object?>>();
     final check = j['checkItem'] as Map<String, Object?>?;
+    final fix = j['correction'] as Map<String, Object?>?;
     return OutboxEntry(
       id: j['id'] as String,
       guardUid: j['guardUid'] as String,
@@ -116,6 +145,14 @@ class OutboxEntry {
       shift: j['shift'] as String,
       clientTime: DateTime.fromMillisecondsSinceEpoch(j['clientTime'] as int),
       checkItem: check == null ? null : ChecklistItem.fromDoc(check),
+      correction: fix == null
+          ? null
+          : (
+              reportId: fix['reportId'] as String,
+              baseVersion: fix['baseVersion'] as int,
+              photoOffset: fix['photoOffset'] as int,
+              reason: fix['reason'] as String,
+            ),
     );
   }
 }
@@ -153,6 +190,9 @@ class MemoryOutboxStore implements OutboxStore {
 final _safeId = RegExp(r'^[A-Za-z0-9]{1,40}$');
 
 bool isSafeOutboxId(String id) => _safeId.hasMatch(id);
+
+/// המזהה של תיקון בתור: הדיווח והגרסה שהתיקון יוצר. אותיות וספרות, כמו דיווח.
+String correctionId(String reportId, int version) => '${reportId}v$version';
 
 /// בתיקייה בטלפון: `{id}.json`, ולצידו `{id}-{n}.jpg` לכל תמונה (`n` מ-1).
 /// התמונות לא משתנות, ולכן נכתבות פעם אחת. ה-JSON נכתב לקובץ זמני ומוחלף,

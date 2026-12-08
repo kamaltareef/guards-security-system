@@ -92,7 +92,9 @@ LogModel buildLog({
   // מהתור: רק של המשתמש, בשבוע הזה, וכל עוד לא הגיע מהשרת (פער 30).
   final week = <LogEntry>[
     for (final e in outbox)
-      if (e.guardUid == profile.uid &&
+      // תיקון בתור הוא לא דיווח נוסף (FR-48.16).
+      if (e.correction == null &&
+          e.guardUid == profile.uid &&
           nights.contains(e.shift) &&
           !sentIds.contains(e.id))
         fromOutbox(e, profile),
@@ -167,4 +169,10 @@ final reportPhotoProvider = FutureProvider.autoDispose
       (ref, path) => ref.watch(reportsRepositoryProvider).loadPhoto(path),
       // בלי ניסיון חוזר אוטומטי: את הניסיון החוזר עושה השומר בלחיצה.
       retry: (_, _) => null,
+    );
+
+/// `reports/{id}/versions`, רק כשפותחים את ההיסטוריה (NFR-COR-3).
+final reportVersionsProvider = StreamProvider.autoDispose
+    .family<List<ReportVersion>, String>(
+      (ref, id) => ref.watch(reportsRepositoryProvider).watchVersions(id),
     );

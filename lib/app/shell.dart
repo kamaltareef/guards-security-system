@@ -10,6 +10,7 @@ import '../core/widgets/brand_mark.dart';
 import '../core/widgets/confirm_dialog.dart';
 import '../core/widgets/controls.dart';
 import '../core/widgets/icons.dart';
+import '../core/widgets/toast.dart';
 import '../data/profile.dart';
 import '../data/providers.dart';
 import '../features/admin/records_view.dart';
@@ -20,6 +21,7 @@ import '../features/checklist/checklist_view.dart';
 import '../features/log/log_view.dart';
 import '../features/map/map_page.dart';
 import '../features/reports/models.dart';
+import '../features/reports/outbox.dart';
 import '../features/reports/report_data.dart';
 import '../features/reports/report_view.dart';
 
@@ -71,6 +73,7 @@ class _ShellState extends ConsumerState<Shell> {
   // שליחת דיווחים שממתינים בטלפון: בפתיחה, כשחוזרת קליטה, כשחוזרים
   // לאפליקציה, וכל דקה.
   StreamSubscription<bool>? _online;
+  StreamSubscription<CorrectionNotice>? _notices;
   AppLifecycleListener? _lifecycle;
   Timer? _timer;
 
@@ -88,11 +91,14 @@ class _ShellState extends ConsumerState<Shell> {
     });
     _lifecycle = AppLifecycleListener(onResume: flush);
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => flush());
+    // תיקון שלא נשמר (FR-48, חלק 9): הודעה, איפה שהשומר נמצא.
+    _notices = outbox.notices.listen((n) => toast(correctionNoticeText(n)));
   }
 
   @override
   void dispose() {
     _online?.cancel();
+    _notices?.cancel();
     _lifecycle?.dispose();
     _timer?.cancel();
     super.dispose();

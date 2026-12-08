@@ -75,4 +75,8 @@ abstract final class ShellIcons {
   /// הבחירה מהגלריה. לא במקור: שם הדפדפן מציג חלון בחירה משלו.
   static const gallery =
       '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>';
+
+  /// תמונה נעולה בטופס התיקון (FR-48.6). לא במקור.
+  static const lock =
+      '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 }

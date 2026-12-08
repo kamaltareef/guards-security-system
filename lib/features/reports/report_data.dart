@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../data/repositories.dart';
 import '../checklist/models.dart';
 import '../checklist/shift.dart';
+import 'correction_data.dart';
 import 'models.dart';
 import 'outbox.dart';
 import 'outbox_store.dart';
@@ -91,6 +92,106 @@ Future<SendResult> sendReport({
   }
   await write;
   return SendResult.sent;
+}
+
+enum CorrectionResult {
+  sent,
+  queued,
+
+  /// נמחק מהתור בלי להישמר. ההודעה מגיעה מ-[Outbox.notices].
+  dropped,
+}
+
+/// שומר תיקון (FR-48.9 – FR-48.11). [server]: הדיווח כמו שהוא מוצג, שכבר בשרת.
+/// בלי תמונות חדשות נכתב ישר (המטמון של Firestore); עם תמונות עובר דרך התור.
+/// דחייה של השרת: [DataFailure], או [CorrectionConflict] אם הדיווח תוקן
+/// בינתיים.
+Future<CorrectionResult> sendCorrection({
+  required ReportsRepository reports,
+  required Outbox outbox,
+  required NetworkStatus network,
+  required Profile profile,
+  required Report server,
+  required CorrectionDraft draft,
+  DateTime? now,
+}) async {
+  final reason = draft.reason.trim();
+  if (draft.newPhotos.isNotEmpty) {
+    final id = correctionId(server.id, server.version + 1);
+    final next = correctedContent(server, draft);
+    await outbox.enqueue(
+      OutboxEntry(
+        id: id,
+        guardUid: profile.uid,
+        type: server.type,
+        note: next.note,
+        alarm: next.alarm,
+        alarmMode: next.alarmMode,
+        photos: [
+          for (final p in draft.newPhotos)
+            OutboxPhoto(bytes: p.bytes, w: p.w, h: p.h),
+        ],
+        shift: server.shift,
+        clientTime: now ?? DateTime.now(),
+        correction: (
+          reportId: server.id,
+          baseVersion: server.version,
+          photoOffset: server.photos.length,
+          reason: reason,
+        ),
+      ),
+    );
+    await outbox.flush(profile);
+    if (outbox.isQueued(id)) return CorrectionResult.queued;
+    return outbox.takeDropped(id) == null
+        ? CorrectionResult.sent
+        : CorrectionResult.dropped;
+  }
+
+  final write = reports.correctReport(
+    CorrectionWrite.of(
+      server,
+      correctedContent(server, draft),
+      by: profile,
+      reason: reason,
+    ),
+  );
+  if (!network.online) {
+    // נשלח כשהקליטה חוזרת. אם נדחה, ההודעה מגיעה דרך המעטפת.
+    write.then(
+      (_) {},
+      onError: (Object _) async {
+        final now = await reports
+            .fetchReport(server.id)
+            .then<Report?>((r) => r, onError: (Object _) => null);
+        outbox.notify(
+          now != null && now.version != server.version
+              ? CorrectionNotice.conflict
+              : CorrectionNotice.rejected,
+        );
+      },
+    );
+    return CorrectionResult.queued;
+  }
+  try {
+    await write;
+  } on DataFailure catch (f) {
+    if (f.code == 'permission-denied') {
+      final now = await reports
+          .fetchReport(server.id)
+          .then<Report?>((r) => r, onError: (Object _) => null);
+      if (now != null && now.version != server.version) {
+        throw const CorrectionConflict();
+      }
+    }
+    rethrow;
+  }
+  return CorrectionResult.sent;
+}
+
+/// מישהו תיקן את הדיווח בין הפתיחה לשמירה.
+class CorrectionConflict implements Exception {
+  const CorrectionConflict();
 }
 
 /// האחסון של התור. בבדיקות מחליפים ב-[MemoryOutboxStore].

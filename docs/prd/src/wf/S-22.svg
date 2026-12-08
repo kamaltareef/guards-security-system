@@ -9,12 +9,12 @@
 <rect x="10" y="116" width="170" height="120" rx="6" class="wf-area"/>
 <path d="M150,220 L150,180 L110,175 L105,140 L60,130 L55,150 L80,205 L140,210" class="wf-line" style="stroke:#222;stroke-width:2.2;fill:none"/>
 <circle cx="150" cy="220" r="4" class="wf-dark"/><circle cx="140" cy="210" r="4" class="wf-pin"/>
-<rect x="144" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="100" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="30" y="140" width="10" height="10" rx="2" class="wf-box wf-danger"/>
+<rect x="144" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="100" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="52" y="124" width="10" height="10" rx="2" class="wf-dark"/>
 <text x="178" y="252" class="wf-s">משך</text><text x="70" y="252" class="wf-s wf-b">43 דקות</text>
 <text x="178" y="265" class="wf-s">מרחק</text><text x="70" y="265" class="wf-s wf-b">2.1 ק"מ</text>
-<text x="178" y="278" class="wf-s">נקודות ביקורת</text><text x="70" y="278" class="wf-s wf-b">5 מתוך 6</text>
+<text x="178" y="278" class="wf-s">נקודות ביקורת</text><text x="70" y="278" class="wf-s wf-b">6 מתוך 6</text>
 <text x="178" y="296" class="wf-s">✓ שער ראשי 23:02 · ✓ מחסן קירור 2 23:11</text>
-<text x="178" y="309" class="wf-s" style="fill:#b00">✗ גדר מזרחית: לא נסרקה</text>
+<text x="178" y="309" class="wf-s">✓ גדר מזרחית 23:24 · ✓ ארון כיבוי 3 23:30 …</text>
 <rect x="10" y="318" width="170" height="20" rx="5" class="wf-box"/><text x="95" y="331" text-anchor="middle" class="wf-s">מסך מלא</text>
 <!--CO:1,2,176--><!--CO:2,188,265--><!--CO:3,188,302--><!--CO:4,2,328-->
 </g>

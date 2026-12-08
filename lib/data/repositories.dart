@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../features/checklist/models.dart';
 import '../features/map/models.dart';
+import '../features/reports/correction_data.dart';
 import '../features/reports/models.dart';
 import 'profile.dart';
 
@@ -140,6 +141,19 @@ abstract interface class ReportsRepository {
 
   /// הבתים של `reportPhotos/...` (`loadPhoto`).
   Future<Uint8List> loadPhoto(String path);
+
+  /// `getDocFromServer(reports/{id})`: הדיווח כמו שהוא בשרת, או `null` אם אין.
+  /// בלי קליטה נכשל (`unavailable`). התור בודק כך את הגרסה לפני תיקון.
+  Future<Report?> fetchReport(String id);
+
+  /// תיקון (FR-48.9): batch של `reports/{id}/versions/{n}` עם הגרסה הקודמת,
+  /// ועדכון הדיווח עם `editedAt` של השרת. נראה מיד אצל המאזינים (`pending`),
+  /// ובלי קליטה ממתין. דחייה (גם כשמישהו תיקן בינתיים) מבטלת את הכתיבה
+  /// המקומית ונכשלת ב-`permission-denied`.
+  Future<void> correctReport(CorrectionWrite c);
+
+  /// `reports/{id}/versions`: הגרסאות הקודמות, בזמן אמת, בכל סדר.
+  Stream<List<ReportVersion>> watchVersions(String reportId);
 }
 
 /// `checklist/main` ו-`checks`.

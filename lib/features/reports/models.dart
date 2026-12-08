@@ -126,6 +126,12 @@ class Report {
     required this.alarmMode,
     required this.photos,
     required this.pending,
+    this.createdAt,
+    this.version = 1,
+    this.editedBy,
+    this.editedByName,
+    this.editedAt,
+    this.editReason,
   });
 
   final String id;
@@ -135,6 +141,28 @@ class Report {
 
   /// `clientTime`: מתי השומר שלח. לפיו ממיינים ומציגים.
   final DateTime time;
+
+  /// `createdAt`: שעת השרת. חסר בדיווח שעוד לא הגיע לשרת.
+  final DateTime? createdAt;
+
+  /// מספר הגרסה (FR-48). חסר במסמך = 1, דיווח שלא תוקן.
+  final int version;
+
+  /// מי תיקן אחרון, מתי ולמה. רק אחרי תיקון.
+  final String? editedBy;
+  final String? editedByName;
+  final DateTime? editedAt;
+  final String? editReason;
+
+  bool get edited => version > 1;
+
+  /// התוכן שתיקון יכול לשנות.
+  ReportContent get content => ReportContent(
+    note: note,
+    alarm: alarm,
+    alarmMode: alarmMode,
+    photos: photos,
+  );
 
   /// `YYYY-MM-DD` של תחילת הלילה.
   final String shift;
@@ -167,6 +195,110 @@ class Report {
         ReportPhoto.fromDoc((p as Map).cast<String, Object?>()),
     ],
     pending: pending,
+    createdAt: d['createdAt'] as DateTime?,
+    version: (d['version'] as num?)?.toInt() ?? 1,
+    editedBy: d['editedBy'] as String?,
+    editedByName: d['editedByName'] as String?,
+    editedAt: d['editedAt'] as DateTime?,
+    editReason: d['editReason'] as String?,
+  );
+}
+
+/// מה שתיקון משנה בדיווח, ומה שנשמר בכל גרסה (`reports/{id}/versions/{n}`).
+class ReportContent {
+  const ReportContent({
+    required this.note,
+    required this.alarm,
+    required this.alarmMode,
+    required this.photos,
+  });
+
+  final String note;
+  final bool? alarm;
+  final AlarmMode? alarmMode;
+  final List<ReportPhoto> photos;
+
+  Map<String, Object?> toDoc() => {
+    'note': note,
+    'alarm': alarm,
+    'alarmMode': alarmMode?.value,
+    'photos': [for (final p in photos) p.toDoc()],
+  };
+
+  factory ReportContent.fromDoc(Map<String, Object?> d) => ReportContent(
+    note: d['note'] as String? ?? '',
+    alarm: d['alarm'] as bool?,
+    alarmMode: AlarmMode.parse(d['alarmMode']),
+    photos: [
+      for (final p in (d['photos'] as List?) ?? const [])
+        ReportPhoto.fromDoc((p as Map).cast<String, Object?>()),
+    ],
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReportContent &&
+      other.note == note &&
+      other.alarm == alarm &&
+      other.alarmMode == alarmMode &&
+      _samePhotos(other.photos, photos);
+
+  @override
+  int get hashCode => Object.hash(note, alarm, alarmMode, photos.length);
+}
+
+bool _samePhotos(List<ReportPhoto> a, List<ReportPhoto> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// `reports/{id}/versions/{n}`: גרסה קודמת של דיווח, כמו שהייתה, ומי יצר
+/// אותה. בגרסה 1 זה השומר ו-`createdAt`, ובלי סיבה.
+class ReportVersion {
+  const ReportVersion({
+    required this.n,
+    required this.content,
+    required this.by,
+    required this.byName,
+    required this.at,
+    this.reason,
+  });
+
+  final int n;
+  final ReportContent content;
+  final String by;
+  final String byName;
+  final DateTime at;
+  final String? reason;
+
+  Map<String, Object?> toDoc() => {
+    ...content.toDoc(),
+    'by': by,
+    'byName': byName,
+    'at': at,
+    'reason': ?reason,
+  };
+
+  factory ReportVersion.fromDoc(int n, Map<String, Object?> d) => ReportVersion(
+    n: n,
+    content: ReportContent.fromDoc(d),
+    by: d['by'] as String? ?? '',
+    byName: d['byName'] as String? ?? '',
+    at: d['at'] as DateTime,
+    reason: d['reason'] as String?,
+  );
+
+  /// הגרסה הנוכחית של [r], בצורה של גרסה: מי יצר אותה ומתי.
+  factory ReportVersion.current(Report r) => ReportVersion(
+    n: r.version,
+    content: r.content,
+    by: r.edited ? r.editedBy ?? '' : r.guardUid,
+    byName: r.edited ? r.editedByName ?? '' : r.guardName,
+    at: (r.edited ? r.editedAt : r.createdAt) ?? r.time,
+    reason: r.edited ? r.editReason : null,
   );
 }
 

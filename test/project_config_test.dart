@@ -79,6 +79,15 @@ void main() {
       expect(block, isNotNull, reason: collection);
       expect(block!.group(1), contains('allow read: if canUseApp();'));
     }
+    // גרסאות של דיווח (FR-48): נכתבות פעם אחת, בלי עדכון ומחיקה.
+    final versions = RegExp(
+      r'match /versions/\{n\} \{(.*?)\n      \}',
+      dotAll: true,
+    ).firstMatch(rules.replaceAll('\r\n', '\n'));
+    expect(versions, isNotNull);
+    expect(versions!.group(1), contains('allow read: if canUseApp();'));
+    expect(versions.group(1), contains('allow create: if canUseApp() &&'));
+    expect(versions.group(1), isNot(matches(RegExp('update|delete|write'))));
   });
 
   test('only the mock map is bundled as an asset', () {

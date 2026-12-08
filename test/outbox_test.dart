@@ -8,6 +8,7 @@ import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/profile.dart';
 import 'package:guards_security_system/data/repositories.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
+import 'package:guards_security_system/features/reports/correction_data.dart';
 import 'package:guards_security_system/features/reports/models.dart';
 import 'package:guards_security_system/features/reports/outbox.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
@@ -462,6 +463,16 @@ class _CountingReports implements ReportsRepository {
 
   @override
   Future<Uint8List> loadPhoto(String path) => _inner.loadPhoto(path);
+
+  @override
+  Future<Report?> fetchReport(String id) => _inner.fetchReport(id);
+
+  @override
+  Future<void> correctReport(CorrectionWrite c) => _inner.correctReport(c);
+
+  @override
+  Stream<List<ReportVersion>> watchVersions(String reportId) =>
+      _inner.watchVersions(reportId);
 }
 
 /// אחסון שלא עובד (למשל בלי מקום בטלפון).

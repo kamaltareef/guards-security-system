@@ -6,6 +6,7 @@ import '../../core/ids.dart';
 import '../../features/checklist/models.dart';
 import '../../features/map/mock_map_data.dart';
 import '../../features/map/models.dart';
+import '../../features/reports/correction_data.dart';
 import '../../features/reports/models.dart';
 import '../profile.dart';
 import '../repositories.dart';
@@ -539,6 +540,10 @@ class MockBackend
   final _checks = <String, Map<String, Object?>>{};
   final _pendingChecks = <String, Map<String, Object?>>{};
   final _photos = <String, ({String guardUid, Uint8List data})>{};
+
+  /// `reports/{id}/versions/{n}`, בשרת ובמטמון.
+  final _versions = <String, Map<int, Map<String, Object?>>>{};
+  final _pendingVersions = <String, Map<int, Map<String, Object?>>>{};
   final _template = _Live<ChecklistTemplate>(defaultTemplate);
 
   /// כל שינוי בדיווחים או בסימונים מקדם את המונה, והמאזינים מחשבים מחדש.
@@ -617,6 +622,7 @@ class MockBackend
     await _reachServer();
     final id = path.substring('reportPhotos/'.length);
     final existing = _photos[id];
+    final report = _reports[reportId];
     final ok =
         path.startsWith('reportPhotos/') &&
         _canUseApp &&
@@ -624,7 +630,12 @@ class MockBackend
         RegExp(r'^[A-Za-z0-9]{20}$').hasMatch(reportId) &&
         RegExp('^$reportId-[0-9]{1,2}\$').hasMatch(id) &&
         data.length < 1000000 &&
-        !_reports.containsKey(reportId) &&
+        // תיקון (FR-48): לדיווח קיים רק תמונה חדשה, אחרי התמונות שלו, ורק
+        // למי שמותר לתקן אותו.
+        (report == null ||
+            (int.parse(id.substring(reportId.length + 1)) >
+                    (report['photos'] as List).length &&
+                _canCorrect(report, _now()))) &&
         (existing == null || existing.guardUid == _uid.value);
     if (!ok) throw const DataFailure('permission-denied');
     _photos[id] = (guardUid: guardUid, data: data);
@@ -637,6 +648,154 @@ class MockBackend
     if (!_up) throw const DataFailure('unavailable');
     if (!_canUseApp) throw const DataFailure('permission-denied');
     return _reports.containsKey(id);
+  }
+
+  @override
+  Future<Report?> fetchReport(String id) async {
+    if (!_up) throw const DataFailure('unavailable');
+    await Future<void>.delayed(latency);
+    if (!_up) throw const DataFailure('unavailable');
+    if (!_canUseApp) throw const DataFailure('permission-denied');
+    final d = _reports[id];
+    return d == null ? null : Report.fromDoc(id, d, pending: false);
+  }
+
+  /// הגרסאות שבשרת, לבדיקות.
+  Map<int, Map<String, Object?>> versionsOnServer(String reportId) =>
+      Map.unmodifiable(_versions[reportId] ?? const {});
+
+  @override
+  Stream<List<ReportVersion>> watchVersions(String reportId) =>
+      _rev.watch().map((_) {
+        final all = {...?_versions[reportId], ...?_pendingVersions[reportId]};
+        return [
+          for (final e in all.entries) ReportVersion.fromDoc(e.key, e.value),
+        ];
+      });
+
+  @override
+  Future<void> correctReport(CorrectionWrite c) {
+    final id = c.reportId;
+    final base = _pendingReports[id] ?? _reports[id];
+    // במטמון: הדיווח מתעדכן מיד, עם שעת הטלפון במקום שעת השרת.
+    if (base != null) {
+      _pendingReports[id] = {...base, ...c.toUpdate(), 'editedAt': _now()};
+    }
+    (_pendingVersions[id] ??= {})[c.previous.n] = c.previous.toDoc();
+    _rev.value++;
+    return _enqueue((now) => _applyCorrection(c, now));
+  }
+
+  bool _applyCorrection(CorrectionWrite c, DateTime now) {
+    final id = c.reportId;
+    _pendingReports.remove(id);
+    _pendingVersions[id]?.remove(c.previous.n);
+    final ok = _validCorrection(id, c.toUpdate(), c.previous.toDoc(), now);
+    if (ok) {
+      final server = _reports[id]!;
+      (_versions[id] ??= {})[c.previous.n] = c.previous.toDoc();
+      _reports[id] = {...server, ...c.toUpdate(), 'editedAt': now};
+    }
+    _rev.value++;
+    return ok;
+  }
+
+  /// `canCorrect` ב-`firestore.rules`: קב"ט, או השומר עד 16 שעות מהדיווח.
+  /// הגבול המדויק (סוף הלילה) הוא באפליקציה.
+  bool _canCorrect(Map<String, Object?> r, DateTime now) {
+    if (_me?.role == Role.officer) return true;
+    final created = r['createdAt'];
+    return r['guardUid'] == _uid.value &&
+        created is DateTime &&
+        now.isBefore(created.add(const Duration(hours: 16)));
+  }
+
+  /// `allow update` של `reports` ו-`allow create` של `versions` באותו batch.
+  /// [update]: השדות שמשתנים, [version]: המסמך של `versions/{n}`.
+  bool _validCorrection(
+    String id,
+    Map<String, Object?> update,
+    Map<String, Object?> version,
+    DateTime now,
+  ) {
+    final server = _reports[id];
+    if (server == null || !_canUseApp || !_canCorrect(server, now)) {
+      return false;
+    }
+    final after = {...server, ...update, 'editedAt': now};
+    const allowed = {
+      'note',
+      'alarm',
+      'alarmMode',
+      'photos',
+      'version',
+      'editedBy',
+      'editedByName',
+      'editedAt',
+      'editReason',
+    };
+    final changed = {
+      for (final k in {...server.keys, ...after.keys})
+        if (!_deepEq(server[k], after[k])) k,
+    };
+    final n = (server['version'] as int?) ?? 1;
+    final before = server['photos'] as List;
+    final photos = after['photos'];
+    final reason = after['editReason'];
+    if (!allowed.containsAll(changed) ||
+        !_validContent(after) ||
+        after['version'] != n + 1 ||
+        n + 1 > maxVersion ||
+        photos is! List ||
+        photos.length < before.length ||
+        !_deepEq(photos.sublist(0, before.length), before) ||
+        after['editedBy'] != _uid.value ||
+        after['editedByName'] != _me?.name ||
+        reason is! String ||
+        reason.isEmpty ||
+        reason.length > maxReasonLength) {
+      return false;
+    }
+    return _validVersion(id, n, server, version);
+  }
+
+  /// `validVersion`: הגרסה הקודמת כמו שהייתה בשרת, ומי יצר אותה. נכתבת פעם
+  /// אחת (אין `update` ו-`delete` על `versions`).
+  bool _validVersion(
+    String id,
+    int n,
+    Map<String, Object?> server,
+    Map<String, Object?> v,
+  ) {
+    final edited = n > 1;
+    final expected = <String, Object?>{
+      'note': server['note'],
+      'alarm': server['alarm'],
+      'alarmMode': server['alarmMode'],
+      'photos': server['photos'],
+      'by': edited ? server['editedBy'] : server['guardUid'],
+      'byName': edited ? server['editedByName'] : server['guardName'],
+      'at': edited ? server['editedAt'] : server['createdAt'],
+      if (edited) 'reason': server['editReason'],
+    };
+    return !(_versions[id]?.containsKey(n) ?? false) &&
+        v.length == expected.length &&
+        expected.entries.every((e) => _deepEq(v[e.key], e.value));
+  }
+
+  static bool _deepEq(Object? a, Object? b) {
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (!_deepEq(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    if (a is Map && b is Map) {
+      if (a.length != b.length) return false;
+      return a.keys.every((k) => b.containsKey(k) && _deepEq(a[k], b[k]));
+    }
+    return a == b;
   }
 
   @override
@@ -742,28 +901,33 @@ class MockBackend
       t is DateTime && t.isBefore(now.add(const Duration(minutes: 5)));
 
   /// `validReport` ב-`firestore.rules`.
-  bool _validReport(Map<String, Object?> r, DateTime now) {
+  /// מי ומתי, ואז התוכן (`validContent`, משותף ליצירה ולתיקון).
+  bool _validReport(Map<String, Object?> r, DateTime now) =>
+      _hasOnly(r, const {
+        'type',
+        'guardUid',
+        'guardName',
+        'note',
+        'alarm',
+        'alarmMode',
+        'photos',
+        'shift',
+        'clientTime',
+        'createdAt',
+      }) &&
+      _validShift(r['shift']) &&
+      r['guardUid'] == _uid.value &&
+      r['guardName'] == _me?.name &&
+      _fresh(r['clientTime'], now) &&
+      _validContent(r);
+
+  /// `validContent` ב-`firestore.rules`: הכללים של הטופס (כמו `validateDraft`).
+  static bool _validContent(Map<String, Object?> r) {
     final note = r['note'];
     final photos = r['photos'];
     final alarm = r['alarm'];
     final mode = r['alarmMode'];
-    if (!_hasOnly(r, const {
-          'type',
-          'guardUid',
-          'guardName',
-          'note',
-          'alarm',
-          'alarmMode',
-          'photos',
-          'shift',
-          'clientTime',
-          'createdAt',
-        }) ||
-        !_validShift(r['shift']) ||
-        r['guardUid'] != _uid.value ||
-        r['guardName'] != _me?.name ||
-        !_fresh(r['clientTime'], now) ||
-        note is! String ||
+    if (note is! String ||
         note.length > 2000 ||
         photos is! List ||
         photos.length > 20) {

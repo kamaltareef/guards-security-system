@@ -111,14 +111,62 @@ service cloud.firestore {
         && p.updatedAt == request.time;
     }
 
-    // דיווחים: יומן משותף – כל משתמש פעיל רואה את כל הדיווחים. כל שומר כותב רק בשמו. אין עריכה או מחיקה.
+    // דיווחים: יומן משותף – כל משתמש פעיל רואה את כל הדיווחים. כל שומר כותב רק בשמו. אין מחיקה.
     match /reports/{id} {
       allow read: if canUseApp();
       allow create: if canUseApp() && validReport(request.resource.data);
+      // תיקון (FR-48, הרחבה מכוונת): רק התוכן, הגרסה עולה באחד, תמונות רק נוספות,
+      // והגרסה הקודמת נשמרת ב-versions באותו batch.
+      allow update: if canUseApp() && canCorrect(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['note', 'alarm', 'alarmMode', 'photos', 'version', 'editedBy', 'editedByName', 'editedAt', 'editReason'])
+        && validContent(request.resource.data)
+        && request.resource.data.version == resource.data.get('version', 1) + 1
+        && request.resource.data.version <= 21
+        && request.resource.data.photos.size() >= resource.data.photos.size()
+        && request.resource.data.photos[0:resource.data.photos.size()] == resource.data.photos
+        && request.resource.data.editedBy == request.auth.uid
+        && request.resource.data.editedByName == me().name
+        && request.resource.data.editedAt == request.time
+        && request.resource.data.editReason is string
+        && request.resource.data.editReason.size() >= 1
+        && request.resource.data.editReason.size() <= 200
+        && existsAfter(/databases/$(database)/documents/reports/$(id)/versions/$(string(resource.data.get('version', 1))));
+
+      // גרסאות קודמות: נכתבות פעם אחת, יחד עם התיקון. אין עריכה או מחיקה.
+      match /versions/{n} {
+        allow read: if canUseApp();
+        allow create: if canUseApp() && validVersion(id, n, request.resource.data);
+      }
+    }
+
+    // קב"ט, או השומר על דיווח שלו עד 16 שעות מהשליחה. הגבול המדויק (סוף הלילה) באפליקציה.
+    function canCorrect(r) {
+      return isOfficer()
+        || (r.guardUid == request.auth.uid && request.time < r.createdAt + duration.value(16, 'h'));
+    }
+
+    // הגרסה n היא הדיווח כמו שהוא עכשיו בשרת, ומי יצר אותה. הדיווח עולה באותו batch ל-n+1.
+    function validVersion(id, n, v) {
+      let before = get(/databases/$(database)/documents/reports/$(id)).data;
+      let cur = before.get('version', 1);
+      let edited = cur > 1;
+      return n == string(cur)
+        && getAfter(/databases/$(database)/documents/reports/$(id)).data.get('version', 1) == cur + 1
+        && v.keys().hasOnly(['note', 'alarm', 'alarmMode', 'photos', 'by', 'byName', 'at', 'reason'])
+        && v.note == before.note
+        && v.alarm == before.alarm
+        && v.get('alarmMode', null) == before.get('alarmMode', null)
+        && v.photos == before.photos
+        && v.by == (edited ? before.editedBy : before.guardUid)
+        && v.byName == (edited ? before.editedByName : before.guardName)
+        && v.at == (edited ? before.editedAt : before.createdAt)
+        && v.get('reason', null) == (edited ? before.editReason : null);
     }
 
     // תמונות דיווחים (מסמך לכל תמונה, reportId-n): כולם רואים (יומן משותף); השומר כותב רק לדיווח שלו.
     // כתיבה חוזרת (שליחה שנקטעה באמצע) מותרת רק כל עוד הדיווח עצמו לא נשלח. אחרי זה התמונה נעולה. אין מחיקה.
+    // תיקון: לדיווח קיים רק תמונה שהמספר שלה אחרי התמונות שלו, ורק למי שמותר לתקן אותו.
     match /reportPhotos/{id} {
       allow read: if canUseApp();
       allow create: if validPhoto(id, request.resource.data);
@@ -132,7 +180,9 @@ service cloud.firestore {
         && p.reportId is string && p.reportId.matches('^[A-Za-z0-9]{20}$')
         && id.matches('^' + p.reportId + '-[0-9]{1,2}$')
         && p.data is bytes && p.data.size() < 1000000
-        && !exists(/databases/$(database)/documents/reports/$(p.reportId));
+        && (!exists(/databases/$(database)/documents/reports/$(p.reportId))
+          || (int(id.split('-')[1]) > get(/databases/$(database)/documents/reports/$(p.reportId)).data.photos.size()
+            && canCorrect(get(/databases/$(database)/documents/reports/$(p.reportId)).data)));
     }
 
     function validShift(s) {
@@ -171,7 +221,7 @@ service cloud.firestore {
           || getAfter(/databases/$(database)/documents/reports/$(c.reportId)).data.guardUid == request.auth.uid);
     }
 
-    // הכללים של הטופס (כמו validateDraft באפליקציה).
+    // דיווח חדש: מי ומתי, ואז התוכן.
     function validReport(r) {
       return r.keys().hasOnly(['type', 'guardUid', 'guardName', 'note', 'alarm', 'alarmMode', 'photos', 'shift', 'clientTime', 'createdAt'])
         && validShift(r.shift)
@@ -180,7 +230,12 @@ service cloud.firestore {
         && r.createdAt == request.time
         && r.clientTime is timestamp
         && r.clientTime < request.time + duration.value(5, 'm')
-        && r.note is string && r.note.size() <= 2000
+        && validContent(r);
+    }
+
+    // הכללים של הטופס (כמו validateDraft באפליקציה), ליצירה ולתיקון.
+    function validContent(r) {
+      return r.note is string && r.note.size() <= 2000
         && r.photos is list && r.photos.size() <= 20
         && (
           (r.type == 'close' && r.photos.size() >= 1 && r.alarm is bool

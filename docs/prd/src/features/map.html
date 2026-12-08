@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: מפת האתר</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: מפת האתר · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">מפת האתר</div>
+      <div class="cover-sub">המבנים, השכבות והציוד של האתר, על תמונה אחת שעובדת גם בלילה</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Site Map</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-06 – FR-10</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-02, S-03</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: פירוט הדרישות מתוך הקוד הבנוי, ההחלטות שקיבלנו מול המקור, והבדיקות.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים</div>
+      <div class="toc-row"><span class="n">08</span>נתונים והרשאות בשרת</div>
+      <div class="toc-row"><span class="n">09</span>חיבור חלש, שגיאות ודרישות לא פונקציונליות</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">10</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">11</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים: FR, US, S, NFR, R, Q. מזהה עם נקודה (למשל FR-07.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים: המפה מצוירת, ושמות הנקודות והמיקומים מומצאים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">המפה היא הלשונית הראשונה שכל משתמש רואה אחרי הכניסה. היא מציגה תמונה של האתר כולו (מבנים, דרכים פנימיות ושערים), ועליה המערכים (מבנים ושטח חיצוני) ונקודות הציוד: ארונות וגלגלוני כיבוי, רכיבי אזעקה, מצלמות ושופרים, גלאי עשן, שערים ודלתות. השומר בוחר מערך ושכבות, ולחיצה על סיכה מראה מה יש שם.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>תמונת האתר עם זום, גרירה וגבולות.</li>
+      <li>8 מערכים: שטח חיצוני, מבנים 1–4, אושרה, מסדרון מזרחי, צילרים.</li>
+      <li>5 שכבות עם תתי-שכבה, לכל אחת צבע ואייקון.</li>
+      <li>כרטיס נקודה, ורשימת הנקודות במערך.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>ניהול נקודות (S-09 – S-11):</b> הקב"ט מוסיף ועורך נקודות, והן מופיעות כאן מיד.</li>
+      <li><b>מעקב בשטח (PRD-field-tracking):</b> מסלול הסיור ונקודות הביקורת יוצגו על אותה מפה ועם אותו מנגנון קואורדינטות.</li>
+      <li><b>מסך PlaceOnMap</b> משתמש באותה מצלמה ובאותם גבולות.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>שומר חדש לא יודע איפה ארון הכיבוי הקרוב, איזה גלאי שייך לאיזה לוח אזעקה ואיפה כל שער. התרשים המודפס של האתר לא מתעדכן ולא זמין בשטח בלילה. המפה פותרת את זה כשהיא <b>מהירה</b> (שתי לחיצות עד נקודה), <b>קריאה בחושך</b> (מצב כהה, סיכות גדולות) ו<b>עדכנית</b> (שינוי של הקב"ט מופיע אצל כולם).</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:14%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-4</td><td>שומר חדש מכיר את האתר</td><td>מספר המשימות (מתוך 5) שבהן שומר חדש מוצא במפה נקודה שביקשו ממנו תוך 30 שניות</td><td>≥ 4 מתוך 5</td></tr>
+      <tr><td class="id">M-1</td><td>מפה זורמת</td><td>קצב פריימים בגרירה ובזום בטלפון בינוני (NFR-04)</td><td>≥ 30 (יעד 60)</td></tr>
+      <tr><td class="id">M-2</td><td>מפה מתעדכנת</td><td>זמן מ"שמירה" של נקודה אצל הקב"ט עד שהיא מופיעה אצל שומר עם קליטה (NFR-03)</td><td>≤ 3 שניות</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">מי</th><th>מה רואה ועושה במפה</th><th style="width:34%">מה לא</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר</b></td><td>כל המערכים, השכבות והנקודות; בחירה, זום, כרטיס נקודה ורשימה.</td><td>לא משנה נקודות, מערכים או שכבות.</td></tr>
+      <tr><td><b>קב"ט</b></td><td>כמו השומר. את הנקודות הוא מנהל בלשונית "שכבות".</td><td>לא משנה את תמונת המפה, המערכים והשכבות (FR-49, עתידי).</td></tr>
+      <tr><td><b>מתחזק המערכת</b></td><td>טוען את התמונה, המערכים והשכבות בסקריפט, מחוץ לאפליקציה.</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>תמונה אחת של האתר (עד 1MB), בקואורדינטות של התמונה ולא במפה גאוגרפית.</li>
+      <li>בחירת מערך במפה או מרשימה; "כל האתר".</li>
+      <li>שכבות ותתי-שכבה, עם "הכול" ומספר הנקודות.</li>
+      <li>סיכות, כרטיס נקודה, רשימה ממוינת.</li>
+      <li>זום בכפתורים ובצביטה, גרירה, התאמה למסך.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>מפה גאוגרפית (Google, OSM) ומיקום השומר: ראו PRD-field-tracking.</li>
+      <li>חיפוש נקודה לפי שם (לשקול, Q-MAP-1).</li>
+      <li>עריכת התמונה, המערכים והשכבות מתוך האפליקציה (FR-49).</li>
+      <li>ניווט ומסלול הליכה לנקודה.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <p>כל דרישה ראשית מהמסמך הראשי, ומתחתיה הפירוט שבנוי בקוד. ההתנהגות נלקחה מהמערכת המקורית (גרסת Web), ומה ששונה ממנה מסומן ב<b>החלטה</b>.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-06 · מערכים</td></tr>
+      <tr><td class="id">FR-06.1</td><td>בכניסה המפה מציגה את כל האתר, וכל מערך מצויר כפוליגון. הנחיה: "לחצו על מבנה במפה או בחרו מערך".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-06.2</td><td>לחיצה על פוליגון, או על כפתור עם שם המערך ומספר הנקודות בו, מתמקדת במערך. השטח שמחוץ למערך מוחשך (המסכה נמשכת 2000 מעבר לתמונה, כך שלא רואים את הקצה).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-06.3</td><td>"כל האתר" חוזר למבט על האתר. שם המערך בכותרת פותח רשימה למעבר למערך אחר ("מעבר למערך").</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-07 · שכבות ותתי-שכבה</td></tr>
+      <tr><td class="id">FR-07.1</td><td>בכניסה אף שכבה לא נבחרת, ומופיע "בחרו שכבה כדי להציג אותה על המפה".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.2</td><td>"הכול" מסומן כשכל השכבות שיש להן נקודות במערך בחורות. לחיצה עליו בוחרת או מבטלת רק אותן, ומאפסת את כל ההסתרות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.3</td><td>לחיצה על שכבה בוחרת או מבטלת אותה, ובשני הכיוונים מבטלת את ההסתרות של תתי-השכבה שלה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.4</td><td>הבחירה וההסתרות נשמרות במעבר בין מערכים: "השכבות שבחרתם נשמרות גם במערך הבא."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.5</td><td>לכל שכבה מוצג מספר הנקודות שלה במערך הנוכחי. שכבה בלי נקודות במערך לא נספרת ב"הכול".</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-08 · סיכות וכרטיס נקודה</td></tr>
+      <tr><td class="id">FR-08.1</td><td>סיכה בגודל 30×30 בצבע ובאייקון של השכבה (או של תת-השכבה אם יש לה צבע משלה). אזור הלחיצה 44×44 (<b>החלטה</b>, NFR-13).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08.2</td><td>לחיצה פותחת חלונית תחתונה: אייקון, שם, סוג ומערך; תיאור; פרטים כזוגות של שם ותוכן.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08.3</td><td>נקודה מדומה (<code>status: demo</code>) מציגה "נקודה לדוגמה. המיקום והפרטים יוחלפו במידע אמיתי מהקב"ט."</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-09 · רשימה</td></tr>
+      <tr><td class="id">FR-09.1</td><td>"רשימה · N" פותח את כל הנקודות המוצגות במערך, מקובצות לפי שכבה (לפי סדר השכבות) וממוינות לפי שם, כשמספרים בתוך השם ממוינים כמספרים ("ארון 2" לפני "ארון 10", <b>החלטה</b>, פער 12).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-09.2</td><td>"לחיצה מראה את הנקודה במפה": החלונית נסגרת והמפה מתמקדת בנקודה ופותחת אותה.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-10 · תנועה וזום</td></tr>
+      <tr><td class="id">FR-10.1</td><td>כפתורי "הגדלה", "הקטנה" ו"התאמה למסך", 30×30 בקופסה עם מסגרת כמו ב-Leaflet; כפתור שהגיע לגבול הזום אפור.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.2</td><td>בסוף כל מחווה הזום מתעגל לרבע רמה ונחתך לטווח. בצביטה אפשר לעבור את הזום המינימלי, והמפה חוזרת בשחרור. זום בכפתורים, snap וחזרה לגבולות: 250ms עם <code>easeOut</code>; "התאמה למסך" מיידית.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.3</td><td><b>החלטה:</b> לא רואים את הרקע שמסביב לתמונה. ההתנגדות (viscosity 0.8) מתחילה 150 פיקסלים לפני הקצה, המצלמה לא עוברת את הקצה בשום מצב, והזום הרחוק ביותר הוא זה שבו התמונה מכסה את כל המפה. הוא מחושב מחדש כשגודל המסך משתנה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.4</td><td><b>החלטה:</b> <code>maxZoom</code> הוא 3 (במקור אין גבול).</td><td class="c"><span class="pill should">Should</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <p>הסיפור המרכזי, US-03, מופיע במסמך הראשי. כאן הוא מורחב, ונוספו שני סיפורים של היכולת.</p>
+  <div class="us"><div class="us-h"><span class="id">US-03</span><span class="txt">בתור <b>שומר חדש</b>, אני רוצה לראות על המפה איפה ציוד הכיבוי במבנה שאני נמצא בו, כדי להגיע אליו מהר בשריפה.</span><span class="fr">FR-06 – FR-09</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "מפה" · <b>כאשר</b> אני לוחץ על "מבנה 2" ובוחר "ציוד כיבוי אש" · <b>אז</b> המפה מתמקדת במבנה 2, השאר מוחשך, ורק סיכות הכיבוי שלו מוצגות.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי שכבות במבנה 2 · <b>כאשר</b> אני עובר למבנה 1 · <b>אז</b> אותן שכבות נשארות בחורות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שבמערך אין נקודות · <b>כאשר</b> אני בוחר אותו · <b>אז</b> מופיע "עדיין לא הוגדרו נקודות במערך הזה".</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין רשת ואין מטמון · <b>כאשר</b> המפה נטענת · <b>אז</b> מופיע "לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-MAP-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה להסתיר סוג אחד בתוך שכבה (למשל רק "קרן לייזר" באזעקה), כדי לראות פחות סיכות במבנה צפוף.</span><span class="fr">FR-07.3</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהשכבה "אזעקה" בחורה · <b>כאשר</b> אני לוחץ על "קרן לייזר" בתתי-השכבה · <b>אז</b> הסיכות שלה נעלמות, ושאר האזעקה נשארת.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהסתרתי תת-שכבה · <b>כאשר</b> אני לוחץ על השכבה "אזעקה" עצמה · <b>אז</b> ההסתרה מתבטלת (גם אם השכבה נבחרת וגם אם היא מבוטלת).</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהסתרתי כמה תתי-שכבה · <b>כאשר</b> אני לוחץ "הכול" · <b>אז</b> כל ההסתרות מתאפסות.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-MAP-2</span><span class="txt">בתור <b>שומר</b>, אני רוצה לעבור על רשימת הנקודות במבנה, כדי למצוא נקודה לפי שם בלי לחפש סיכות.</span><span class="fr">FR-09</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי מערך ושכבות · <b>כאשר</b> אני לוחץ "רשימה · 12" ואז על שורה · <b>אז</b> החלונית נסגרת, המפה מתמקדת בנקודה וכרטיס הנקודה נפתח.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש "ארון 2" ו"ארון 10" · <b>כאשר</b> אני פותח את הרשימה · <b>אז</b> "ארון 2" מופיע לפני "ארון 10".</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: המפה וכרטיס הנקודה (S-02, S-03)</div>
+    <!--WF:S-02,S-03-->
+    <!--LEGEND
+S-02|1|"כל האתר" חוזר למבט על כל האתר; שם המערך פותח רשימה למעבר למערך אחר.|FR-06.3
+S-02|2|"רשימה · 12": כל הנקודות במערך בחלונית, לפי שכבה.|FR-09.1
+S-02|3|השכבות, עם מספר הנקודות בכל אחת. "הכול" בוחר את כולן.|FR-07.2
+S-02|4|תתי-השכבה: לחיצה מסתירה או מחזירה סוג אחד.|FR-07.3
+S-02|5|סיכה בצבע ובאייקון של השכבה. לחיצה פותחת את S-03.|FR-08.1
+S-02|6|התאמה למסך וזום.|FR-10
+S-03|1|אייקון השכבה, שם הנקודה, הסוג והמערך.|FR-08.2
+S-03|2|הערה שזו נקודה לדוגמה.|FR-08.3
+S-03|3|תיאור הנקודה.|FR-08.2
+S-03|4|פרטים נוספים כזוגות של שם ותוכן.|FR-08.2
+-->
+    <figcaption><b>למה זה חשוב:</b> כל הסינון נמצא מעל המפה, כך שאפשר להגיע לנקודה בשתי לחיצות ממצב הכניסה (G-4).</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> צילומי מסך מהאפליקציה (נתונים מדומים)</div>
+    <div class="shots">
+      <div><img src="../src/shots/s02.jpg" alt="">S-02 כל האתר</div>
+      <div><img src="../src/shots/s02b.jpg" alt="">S-02 מערך ושכבות</div>
+      <div><img src="../src/shots/s03.jpg" alt="">S-03 כרטיס נקודה</div>
+    </div>
+  </figure>
+  <h3>הטקסטים במסך</h3>
+  <table>
+    <thead><tr><th style="width:28%">מתי</th><th>הטקסט המדויק</th></tr></thead>
+    <tbody>
+      <tr><td>טעינה</td><td>"טוען מפה…"</td></tr>
+      <tr><td>כל האתר, לפני בחירה</td><td>"לחצו על מבנה במפה או בחרו מערך"</td></tr>
+      <tr><td>מערך נבחר, אין שכבה בחורה</td><td>"בחרו שכבה כדי להציג אותה על המפה"</td></tr>
+      <tr><td>מערך בלי נקודות</td><td>"עדיין לא הוגדרו נקודות במערך הזה"</td></tr>
+      <tr><td>ברשימה</td><td>"{N נקודות} בשכבות שנבחרו. לחיצה מראה את הנקודה במפה." ("נקודה אחת" ביחיד)</td></tr>
+      <tr><td>מעבר מערך</td><td>"מעבר למערך" · "השכבות שבחרתם נשמרות גם במערך הבא."</td></tr>
+      <tr><td>נקודה מדומה / אמיתית</td><td>"נקודה לדוגמה. המיקום והפרטים יוחלפו במידע אמיתי מהקב"ט." / "המיקום אמיתי. הפרטים יושלמו לפי המידע מהקב"ט."</td></tr>
+      <tr><td>שגיאה</td><td>"לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+      <tr><td>תוויות לקורא מסך</td><td>"הגדלה", "הקטנה", "התאמה למסך", "חזרה לכל האתר", "בחירת שכבות", "תתי-שכבה של {שכבה}"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>נתונים והרשאות בשרת</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">אוסף</th><th>שדות עיקריים</th><th style="width:22%">קריאה / כתיבה</th></tr></thead>
+    <tbody>
+      <tr><td><code>maps/site</code></td><td><code>name</code>, <code>image</code>, <code>width</code>, <code>height</code>, <code>focus</code> (המלבן של "כל האתר")</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>mapImages</code></td><td>התמונה כבתים, עד 1MB (JPEG). במדומה: 3200×3000, האתר 2400×1800 ושוליים של שטח פתוח</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>areas</code></td><td><code>name</code>, <code>order</code>, <code>poly</code> (רשימת נקודות x,y; לשטח החיצוני אין)</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>layers</code></td><td><code>name</code>, <code>color</code>, <code>icon</code>, <code>order</code>, <code>subs</code> (תתי-שכבה עם צבע ואייקון אופציונליים)</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>points</code></td><td><code>areaId</code>, <code>layerId</code>, <code>subId</code>, <code>x</code>, <code>y</code>, <code>name</code>, <code>desc</code>, <code>details</code>, <code>status</code></td><td>כולם / קב"ט (<code>validPoint</code>)</td></tr>
+    </tbody>
+  </table>
+  <p><b>קואורדינטות:</b> כל המיקומים הם פיקסלים בתמונה, לא קווי אורך ורוחב. הם עוברים ל-<code>flutter_map</code> רק דרך <code>map_coords.dart</code> (חלוקה ב-256), כך שרמות הזום זהות ל-Leaflet במקור. בגלל זה אין במוצר מיקום גאוגרפי של אף נקודה (NFR-12).</p>
+  <p><b>זמן אמת:</b> המסך מאזין ל-<code>watchMap()</code>. נקודה שהקב"ט שמר מופיעה מיד אצלו (מהמטמון), ואצל כולם כשהשרת אישר.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>חיבור חלש, שגיאות ודרישות לא פונקציונליות</h2></div>
+  <table>
+    <thead><tr><th style="width:30%">מצב</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td>אין קליטה, המפה נטענה בעבר</td><td>המפה מוצגת מהמטמון של Firestore, כולל התמונה. שום דבר במפה לא דורש רשת אחרי הטעינה.</td></tr>
+      <tr><td>אין קליטה בפתיחה הראשונה</td><td>"לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+      <tr><td>נקודה נמחקה בזמן שהכרטיס שלה פתוח</td><td>הסיכה נעלמת והכרטיס נשאר עם הנתונים האחרונים עד שסוגרים.</td></tr>
+      <tr><td>מסך מסתובב או משנה גודל</td><td>הזום המינימלי מחושב מחדש, והמצלמה נשארת בגבולות.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NFR-04</td><td>גרירה וזום ב-≥ 30 פריימים לשנייה (היעד 60). תמונת המפה עד 1MB.</td></tr>
+      <tr><td class="id">NFR-13</td><td>אזור לחיצה 44×44 לכל כפתור ולכל סיכה; תווית לקורא מסך לכל כפתור עם אייקון בלבד.</td></tr>
+      <tr><td class="id">NFR-14</td><td>שכבה מזוהה גם באייקון ולא רק בצבע.</td></tr>
+      <tr><td class="id">NFR-MAP-1</td><td>במצב כהה הממשק כהה, אבל כפתורי הזום נשארים בעיצוב של Leaflet (בלי מצב כהה, כמו במקור).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>map_view_test</code> (14): בחירת מערך, שכבות, "הכול", הסתרות, רשימה.</li>
+      <li><code>map_camera_test</code> (5): גבולות, snap, זום מינימלי.</li>
+      <li><code>mock_points_test</code> (11), <code>mock_map_image_test</code> (6): הנתונים המדומים תואמים לתמונה, והשערים יושבים על השערים.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>השוואה לצילומי <code>map-*</code> מהמקור, במצב בהיר וכהה.</li>
+      <li>צביטה מעבר לזום המינימלי וחזרה, וגרירה אל הקצה (התנגדות). <b>עוד לא נבדק ביד</b>; נכנס לרשימת הבדיקה של M7.</li>
+      <li>בדיקה בפריים הראשון בטלפון (גודל 0), שבדיקות ווידג'ט לא מכסות.</li></ul></div>
+  </div>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>כל הקריטריונים של US-03, US-MAP-1 ו-US-MAP-2 עוברים בטלפון, הבדיקות האוטומטיות עוברות, ושומר חדש עומד ביעד של G-4 בבדיקת השימושיות.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td><code>flutter_map</code> ולא מפה גאוגרפית</td><td>נבחר אחרי ניסיון על הטלפון. המפה היא תמונה של האתר, וזה מה ש-Leaflet עשה במקור.</td></tr>
+      <tr><td>לא רואים את הרקע סביב התמונה</td><td>בקשת המשתמש: מסגרת אפורה מסביב נראתה כמו תקלה.</td></tr>
+      <tr><td><code>maxZoom</code> 3</td><td>מעבר לזה התמונה מטושטשת ולא מוסיפה מידע (פער 4 בהשלמות).</td></tr>
+      <tr><td>אזור לחיצה 44×44 לסיכה</td><td>סיכה של 30 קטנה מדי לאצבע בכפפה ובחושך.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-MAP-1</td><td>במבנה צפוף סיכות מסתירות זו את זו.</td><td>תתי-שכבה להסתרה, ורשימה כגיבוי. אם יתברר בבדיקת השימושיות: קיבוץ סיכות.</td></tr>
+      <tr><td class="id">R-MAP-2</td><td>תמונה אמיתית של האתר תעבור את 1MB.</td><td>דחיסה ב-<code>quality</code> או חלוקה לאריחים, במעבר לנתונים אמיתיים (Q-07).</td></tr>
+      <tr><td class="id">Q-MAP-1</td><td>האם להוסיף חיפוש נקודה לפי שם?</td><td>הצוות, אחרי בדיקת השימושיות (M7).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

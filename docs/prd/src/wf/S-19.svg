@@ -1,0 +1,20 @@
+<!-- S-19 הסכמה לתיעוד מסלול (חלון) -->
+<g>
+<!--HEADER-->
+<text x="178" y="56" class="wf-t wf-b">צ'ק ליסט משמרת</text>
+<rect x="10" y="70" width="170" height="60" rx="6" class="wf-box"/>
+<rect x="10" y="136" width="170" height="60" rx="6" class="wf-box"/>
+<rect x="1" y="1" width="188" height="388" rx="15" class="wf-dim"/>
+<rect x="14" y="100" width="162" height="168" rx="10" class="wf-sheet"/>
+<text x="166" y="120" class="wf-t wf-b">תיעוד מסלול הסיור</text>
+<text x="166" y="136" class="wf-s">בזמן סיור האפליקציה שומרת איפה הלכת,</text>
+<text x="166" y="148" class="wf-s">כדי שהקב"ט יראה את המסלול ביומן.</text>
+<text x="166" y="164" class="wf-s">• רק מ"התחלת סיור" עד "סיום סיור".</text>
+<text x="166" y="176" class="wf-s">• רק בשעות המשמרת.</text>
+<text x="166" y="188" class="wf-s">• אפשר לבטל בכל רגע.</text>
+<rect x="22" y="198" width="146" height="18" rx="4" class="wf-box"/><rect x="156" y="202" width="10" height="10" rx="2" class="wf-dark"/><text x="150" y="210" class="wf-s">לא לשאול שוב בטלפון הזה</text>
+<rect x="96" y="226" width="72" height="22" rx="5" class="wf-dark"/><text x="132" y="241" text-anchor="middle" class="wf-s wf-inv wf-b">מסכים, להתחיל</text>
+<rect x="22" y="226" width="68" height="22" rx="5" class="wf-box"/><text x="56" y="241" text-anchor="middle" class="wf-s">בלי מסלול</text>
+<!--TABS:3-->
+<!--CO:1,188,150--><!--CO:2,188,207--><!--CO:3,188,237--><!--CO:4,2,237-->
+</g>

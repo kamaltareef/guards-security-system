@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: דיווחים ועבודה בלי קליטה</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: דיווחים ועבודה בלי קליטה · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">דיווחים ועבודה בלי קליטה</div>
+      <div class="cover-sub">דיווח עם תמונות בתוך דקה, שלא הולך לאיבוד גם כשאין קליטה</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Reports &amp; Offline Queue</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-11 – FR-18</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-04, S-15</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: הטופס, התמונות, התור בטלפון והניסיונות החוזרים, מתוך הקוד הבנוי.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף וסוגי הדיווח</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים <span class="p">תרשים 1</span></div>
+      <div class="toc-row"><span class="n">08</span>התור בטלפון ותהליך השליחה <span class="p">תרשימים 2–3</span></div>
+      <div class="toc-row"><span class="n">09</span>נתונים והרשאות בשרת</div>
+      <div class="toc-row"><span class="n">10</span>דרישות לא פונקציונליות</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">11</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">12</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים. מזהה עם נקודה (למשל FR-13.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">לשונית "דיווח" היא הלב של המוצר: כאן השומר מתעד סגירת שערים, פתיחה, סיור, אירוע חריג או תקלה. הטופס מציג רק את השדות של הסוג שנבחר, בודק את עצמו לפני שליחה, ומצרף עד 15 תמונות דחוסות ובלי מיקום. דיווח עם תמונות נשמר קודם בתור בקבצים בטלפון, ורק אחר כך נשלח, כך ששום דבר לא הולך לאיבוד גם בלי קליטה ואחרי סגירת האפליקציה.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>טופס עם 5 סוגים, אזעקה וסוג דריכה, הערה.</li>
+      <li>צילום או בחירה מרובה מהגלריה, דחיסה ומחיקת EXIF.</li>
+      <li>תור בקבצים שורד סגירה, עם ניסיונות חוזרים.</li>
+      <li>מונה בכותרת ו"אין קליטה"; אישור ביציאה עם תור.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>יומן (PRD-log):</b> כל דיווח מופיע שם, כולל "ממתין לשליחה".</li>
+      <li><b>צ'ק ליסט (PRD-checklist):</b> "לדיווח עם תמונות" פותח את הטופס על הסוג, והמשימה מסתמנת כשהדיווח נשלח.</li>
+      <li><b>תיקון דיווח (PRD-report-correction):</b> ישתמש באותו טופס ובאותו תור.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>היום השומר שולח תמונה עם "נסגר" לקבוצת צ'אט: בלי מבנה, בלי חובת תמונה, ובקליטה חלשה התמונה נתקעת והוא לא יודע אם היא הגיעה. דיווח שנכשל בגלל קליטה הוא הבעיה הכי מתסכלת שעלתה בשימוש בגרסת Web.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:16%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-1</td><td>כל לילה מתועד</td><td>אחוז הלילות עם דיווח סגירה ודיווח פתיחה, כל אחד עם תמונה</td><td>≥ 95%</td></tr>
+      <tr><td class="id">G-2</td><td>אף דיווח לא הולך לאיבוד</td><td>אחוז הדיווחים מהתור שהגיעו לשרת; זמן מחזרת הקליטה</td><td>100%; ≤ 2 דקות</td></tr>
+      <tr><td class="id">G-3</td><td>דיווח מהיר</td><td>זמן חציוני מפתיחת הלשונית עד "הדיווח נשלח", סגירה עם 2 תמונות</td><td>≤ 60 שניות</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">מי</th><th>מותר</th><th style="width:40%">אסור</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר וקב"ט</b></td><td>לשלוח דיווח בשמו, מכל סוג, בכל שעה. השם, השעה והלילה נרשמים לבד.</td><td>לדווח בשם אחר; לערוך או למחוק דיווח שנשלח (בגרסה הזו; ראו PRD-report-correction); לשנות תמונה אחרי שהדיווח נשלח.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף וסוגי הדיווח</h2></div>
+  <table>
+    <thead><tr><th style="width:15%">סוג</th><th class="c">תמונות</th><th>אזעקה</th><th>הערה</th><th style="width:26%">מתי שולחים</th></tr></thead>
+    <tbody>
+      <tr><td><b>סגירת שערים</b></td><td class="c">חובה, 1–15</td><td>"אזעקה נדרכה", ואם כן: דריכה מלאה / דרוכה לבית 2 / דרוכה לבית 1</td><td>רשות</td><td>בתחילת המשמרת</td></tr>
+      <tr><td><b>פתיחת שערים</b></td><td class="c">חובה, 1–15</td><td>"אזעקה נוטרלה"</td><td>רשות</td><td>בסוף המשמרת</td></tr>
+      <tr><td><b>סיור</b></td><td class="c">אין</td><td>—</td><td>רשות</td><td>אחרי כל סיור (או "ביצעתי סיור" בצ'ק ליסט)</td></tr>
+      <tr><td><b>אירוע חריג</b></td><td class="c">רשות, עד 15</td><td>—</td><td><b>חובה</b> ("מה קרה ואיפה?")</td><td>כשקורה משהו</td></tr>
+      <tr><td><b>בעיה / תקלה</b></td><td class="c">רשות, עד 15</td><td>—</td><td><b>חובה</b> ("מה הבעיה?")</td><td>כשמשהו לא תקין</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>הטופס, הבדיקות וההודעות.</li><li>מצלמה, גלריה, דחיסה ו-EXIF.</li>
+      <li>התור, הניסיונות החוזרים, המונה בכותרת.</li><li>אישור ביציאה כשיש תור.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>הצגת הדיווחים (PRD-log).</li><li>תיקון דיווח שנשלח (PRD-report-correction).</li>
+      <li>שליחה ברקע כשהאפליקציה סגורה (R-06, אחרי MVP).</li><li>וידאו והקלטות קול.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-11 · סוג הדיווח</td></tr>
+      <tr><td class="id">FR-11.1</td><td>5 כפתורי סוג, לכל אחד צבע, אייקון ושם. עד שבוחרים סוג אין שדות אחרים.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-11.2</td><td>החלפת סוג שומרת את ההערה. תמונות נשארות רק אם בסוג החדש יש תמונות (תקלה 1), וסימון האזעקה מתאפס כי המשמעות שלו שונה בכל סוג (תקלה 6).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-12 · תמונות</td></tr>
+      <tr><td class="id">FR-12.1</td><td>"הוספת תמונה" פותחת חלונית: "צילום" או "בחירה מהגלריה" (מרובה). <b>החלטה:</b> במקור הדפדפן מציג חלון משלו.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-12.2</td><td>עד 15 תמונות (<b>החלטה</b>, פער 19; הכללים מתירים 20). בחירה מעבר לזה נחתכת: "אפשר לצרף עד 15 תמונות".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-12.3</td><td>כל תמונה מוצגת כתמונה קטנה עם "הסרת תמונה". תמונה שלא נקראה: "לא הצלחנו לטעון את התמונה".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-13 · בדיקת הטופס</td></tr>
+      <tr><td class="id">FR-13.1</td><td>סגירה ופתיחה בלי תמונה: "צריך לצרף לפחות תמונה אחת של השערים."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13.2</td><td>סגירה עם "אזעקה נדרכה" בלי סוג: "צריך לבחור איך האזעקה נדרכה."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13.3</td><td>אירוע עם הערה ריקה או רק רווחים: "צריך לכתוב מה קרה."; תקלה: "צריך לכתוב מה הבעיה."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13.4</td><td>השגיאה מופיעה מעל "שליחת דיווח", והטיוטה נשארת כמו שהיא. בזמן שליחה הכפתור מראה "שולח…" ולא ניתן ללחוץ שוב.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-14 – FR-15 · אזעקה, שם ושעה</td></tr>
+      <tr><td class="id">FR-14.1</td><td>"דריכה מלאה", "דרוכה לבית 2", "דרוכה לבית 1" מופיעים רק אחרי סימון "אזעקה נדרכה". ביטול הסימון מאפס את הבחירה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-15.1</td><td>"השם שלך והשעה נרשמים אוטומטית." הלילה (<code>shift</code>) נקבע מהשעה בטלפון: לפני 12:00 בצהריים שייך ללילה של אתמול.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-16 · דחיסה ופרטיות</td></tr>
+      <tr><td class="id">FR-16.1</td><td><code>image_picker</code> מקטין בטלפון, ואז <code>compressPhoto</code> (ב-isolate) מסובב לפי ה-EXIF, מוחק את כל ה-EXIF (כולל מיקום), ושומר JPEG: צד ארוך עד 1280, קובץ עד 900KB.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-17 – FR-18 · שליחה, תור והודעות</td></tr>
+      <tr><td class="id">FR-17.1</td><td>דיווח בלי תמונות נכתב ישר (המטמון של Firestore מחזיק אותו עד שחוזרת קליטה). דיווח עם תמונות נשמר קודם בתור בקבצים, ואז נשלח.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-17.2</td><td>התור נשלח בפתיחה, כשהקליטה חוזרת, כשחוזרים לאפליקציה וכל דקה. ניסיון שלא קיבל תשובה תוך דקה מוותר, והדיווח נשאר לניסיון הבא.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-17.3</td><td>המזהה נקבע פעם אחת בטלפון. התמונות עולות אחת אחת, ומה שעלה מסומן; שליחה שנקטעה ממשיכה מאותה נקודה. לפני העלאה בודקים אם הדיווח כבר בשרת, כך שאין כפילות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-18.1</td><td>הצלחה: "הדיווח נשלח". אם הדיווח סימן משימה: "הדיווח נשלח, "{משימה}" סומן בצ'ק ליסט". בלי קליטה: "אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור". כישלון שמירה בטלפון: "לא הצלחנו לשמור את הדיווח. נסו שוב."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-18.2</td><td>בכותרת: מספר הדיווחים בתור ו"אין קליטה" ("2 דיווחים · אין קליטה").</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-04.1</td><td>"יציאה" כשיש בתור דיווחים: חלון (<code>showConfirmDialog</code>) שאומר כמה ושהם יימחקו. ביטול משאיר הכול. התור נמחק גם אם היציאה עצמה נכשלה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <p>הסיפורים US-04, US-05 ו-US-06 מופיעים במלואם במסמך הראשי. כאן הקריטריונים שלהם בקצרה, ושני סיפורים נוספים של היכולת.</p>
+  <div class="us"><div class="us-h"><span class="id">US-04</span><span class="txt">בתור <b>שומר</b>, אני רוצה לדווח על סגירת השערים עם תמונות ומצב האזעקה.</span><span class="fr">FR-11 – FR-16</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שיש קליטה · <b>כאשר</b> אני בוחר "סגירת שערים", מצלם 2 תמונות, מסמן "אזעקה נדרכה", בוחר "דריכה מלאה" ושולח · <b>אז</b> "הדיווח נשלח", הטופס מתאפס, והדיווח ביומן של כולם.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td>בלי תמונה: "צריך לצרף לפחות תמונה אחת של השערים." · בלי סוג דריכה: "צריך לבחור איך האזעקה נדרכה."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>20 תמונות מהגלריה: רק 15 נוספות, ו"אפשר לצרף עד 15 תמונות".</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-05</span><span class="txt">בתור <b>שומר</b>, אני רוצה לשלוח דיווח גם כשאין קליטה.</span><span class="fr">FR-17, FR-18</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>בלי קליטה: "אין קליטה. הדיווח נשמר בטלפון ויישלח כשתחזור", ו"דיווח אחד · אין קליטה" בכותרת. כשחוזרת קליטה הוא נשלח תוך דקה, עם השעה המקורית.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>שליחה שנקטעה באמצע התמונות מגיעה פעם אחת, עם כל התמונות.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-REP-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה שדיווח שבתור יישלח גם אם סגרתי את האפליקציה, כדי שלא אצטרך לזכור אותו.</span><span class="fr">FR-17.2</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שיש דיווח בתור ואני במצב טיסה · <b>כאשר</b> אני סוגר את האפליקציה, מכבה את מצב הטיסה ופותח אותה · <b>אז</b> הדיווח נשלח, המונה נעלם, והדיווח ביומן בלי "ממתין לשליחה".</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש Wi-Fi בלי אינטרנט · <b>כאשר</b> מגיע ניסיון · <b>אז</b> אחרי דקה הוא מוותר, הדיווח נשאר בתור, ויש ניסיון נוסף בדקה הבאה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-REP-2</span><span class="txt">בתור <b>שומר</b>, אני רוצה שהתמונות שלי לא יחשפו איפה הייתי, כדי שהפרטיות שלי תישמר.</span><span class="fr">FR-16.1, NFR-10</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שצילמתי תמונה עם מיקום מופעל במצלמה · <b>כאשר</b> היא נשמרת בטיוטה · <b>אז</b> בקובץ אין EXIF בכלל, והיא מסובבת נכון.</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: דיווח חדש ואישור יציאה (S-04, S-15)</div>
+    <!--WF:S-04,S-15-->
+    <!--LEGEND
+S-04|1|סוג הדיווח: 5 כפתורים, לכל אחד צבע ואייקון.|FR-11.1
+S-04|2|"הוספת תמונה": "צילום" או "בחירה מהגלריה". עד 15, וכל אחת עם הסרה.|FR-12
+S-04|3|אזעקה: "אזעקה נדרכה" או "אזעקה נוטרלה".|FR-14.1
+S-04|4|סוג הדריכה, רק אחרי "אזעקה נדרכה".|FR-14.1
+S-04|5|הערה; באירוע ובתקלה חובה.|FR-13.3
+S-04|6|"שליחת דיווח"; שגיאת טופס מעליו.|FR-13.4, FR-17
+S-15|1|"יציאה" בכותרת.|FR-04
+S-15|2|החלון מופיע רק כשיש דיווחים בתור, ואומר כמה.|FR-04.1
+S-15|3|"יציאה": התור נמחק מהטלפון.|FR-04.1
+S-15|4|"ביטול": נשארים מחוברים, והדיווחים נשארים.|FR-04.1
+-->
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 (המשך) ·</span> צילום מסך: דיווח סגירת שערים</div>
+    <div class="shots"><div><img src="../src/shots/s04.jpg" alt="">S-04 דיווח: סגירת שערים</div></div>
+  </figure>
+  <h3>הטקסטים בטופס</h3>
+  <table>
+    <thead><tr><th style="width:24%">שדה</th><th>תווית ו-placeholder</th></tr></thead>
+    <tbody>
+      <tr><td>כותרת</td><td>"דיווח חדש" · "השם שלך והשעה נרשמים אוטומטית."</td></tr>
+      <tr><td>סוג</td><td>"סוג דיווח"</td></tr>
+      <tr><td>תמונות</td><td>"תמונות" (סגירה, פתיחה) או "תמונות (רשות)" (אירוע, תקלה)</td></tr>
+      <tr><td>הערה</td><td>סגירה/פתיחה: "הערה (רשות)", "משהו שכדאי לדעת?" · אירוע: "מה קרה ואיפה?" · תקלה: "מה הבעיה?", "מה לא תקין ואיפה? (למשל: שער 2 לא נסגר עד הסוף)"</td></tr>
+      <tr><td>שליחה</td><td>"שליחת דיווח" / "שולח…"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>התור בטלפון ותהליך השליחה</h2></div>
+  <p><b>מבנה התור (<code>FileOutboxStore</code>):</b> לכל דיווח תיקייה בתיקייה הפרטית של האפליקציה, עם קובץ JSON (הדיווח, אילו תמונות כבר עלו) וקובץ JPEG לכל תמונה. מזהה שאינו אותיות וספרות, או קובץ ששמו לא תואם למזהה, נדחה (<code>isSafeOutboxId</code>). <code>pendingItemIds</code> סופר רק רשומות של המשתמש המחובר. ביציאה התור נמחק.</p>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> תהליך שליחת דיווח, כולל קליטה חלשה ושגיאות</div>
+    <!--FIG:reportflow-->
+    <figcaption><b>למה זה חשוב:</b> הדיווח נשמר בטלפון לפני הניסיון הראשון, המזהה שלו נקבע פעם אחת, ושליחה שנקטעה ממשיכה מהמקום הנכון. לכן אין אובדן ואין כפילות (NFR-16, NFR-17).</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 3 ·</span> מחזור החיים של דיווח</div>
+    <!--FIG:states-->
+    <figcaption>טיוטה ← "ממתין לשליחה" ← נשלח. בגרסה הזו אין חזרה מ"נשלח"; תיקון מבוקר מתוכנן ב-PRD-report-correction.</figcaption>
+  </figure>
+  <p><b>כמו במקור, בכוונה:</b> כל דחייה של התור נחשבת כבעיית קליטה (תקלה 3), כך שדיווח שהשרת דוחה נשאר בתור; ההודעה "אין קליטה" מופיעה גם כששליחה כבר רצה (פער 22); ואין הגבלת אורך להערה בטופס (פער 20), כך שהערה מעל 2000 תווים נדחית בשרת ונשארת בתור.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>נתונים והרשאות בשרת</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">אוסף</th><th>שדות</th><th style="width:30%">כלל</th></tr></thead>
+    <tbody>
+      <tr><td><code>reports/{id}</code></td><td><code>type</code>, <code>guardUid</code>, <code>guardName</code>, <code>note</code>, <code>alarm</code>, <code>alarmMode</code>, <code>photos</code> (<code>{path, w, h}</code>), <code>shift</code>, <code>clientTime</code>, <code>createdAt</code></td><td><code>validReport</code>: רק בשם המחובר, <code>createdAt</code> = שעת השרת, <code>clientTime</code> לא יותר מ-5 דקות קדימה, הערה עד 2000, עד 20 תמונות, והשדות לפי הסוג. בלי עדכון ומחיקה.</td></tr>
+      <tr><td><code>reportPhotos/{reportId}-{n}</code></td><td><code>reportId</code>, <code>guardUid</code>, <code>data</code> (בתים, עד 1MB)</td><td><code>validPhoto</code>: רק השומר, ורק כל עוד הדיווח עצמו לא קיים. אחרי זה התמונה נעולה.</td></tr>
+      <tr><td><code>checks</code></td><td>נכתב באותו batch כשהדיווח מסמן משימה</td><td>ראו PRD-checklist.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>דרישות לא פונקציונליות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NFR-02</td><td>דחיסה ברקע, ≤ 2 שניות לתמונה של 12MP; המסך ממשיך להגיב.</td></tr>
+      <tr><td class="id">NFR-06</td><td>דיווח נכתב רק בשם המחובר ועם שעת השרת; תמונה נעולה מרגע שהדיווח נשלח.</td></tr>
+      <tr><td class="id">NFR-10</td><td>כל ה-EXIF נמחק לפני שהתמונה נשמרת, אפילו בטלפון.</td></tr>
+      <tr><td class="id">NFR-16</td><td>0 דיווחים אבודים: נשמר בקבצים לפני הניסיון הראשון.</td></tr>
+      <tr><td class="id">NFR-17</td><td>שליחה חוזרת לא יוצרת כפילות.</td></tr>
+      <tr><td class="id">NFR-20</td><td>סגירה עם 2 תמונות: ≤ 7 לחיצות מהלשונית עד שליחה.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>report_models_test</code> (17): <code>validateDraft</code>, החלפת סוג, מסמך הדיווח.</li>
+      <li><code>report_view_test</code> (16): הטופס, ההודעות, הגבלת 15.</li>
+      <li><code>outbox_test</code> (20): תור, המשך אחרי קטיעה, בלי כפילות, ויתור אחרי דקה, מזהים לא בטוחים.</li>
+      <li><code>photos_test</code> (7): סיבוב, מחיקת EXIF, גודל. <code>mock_reports_test</code> (10): הכללים בשרת המדומה.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>כל ההודעות, צילום ובחירה מרובה.</li>
+      <li>מצב טיסה (לכבות גם Wi-Fi: סמסונג משאירה אותו), סגירת האפליקציה ושליחה כשהקליטה חוזרת.</li>
+      <li>יציאה עם תור: החלון, ביטול ויציאה.</li>
+      <li><code>DevicePhotoSource</code> נבדק רק ידנית (תוסף).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">12</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td>עד 15 תמונות</td><td>בקשת המשתמש; פחות זמן העלאה ופחות מקום ב-Firestore (R-03).</td></tr>
+      <tr><td>חלונית "צילום" / "גלריה"</td><td>אין באפליקציה חלון בחירה של דפדפן.</td></tr>
+      <tr><td>תור בקבצים ולא במסד מקומי</td><td>כמו IndexedDB במקור, בלי תלות נוספת; פשוט לבדוק ולמחוק.</td></tr>
+      <tr><td><code>AlertDialog</code> ביציאה</td><td>במקום <code>window.confirm</code>, בעיצוב של האפליקציה.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-02</td><td>דיווח הולך לאיבוד או נשלח פעמיים.</td><td>תור בקבצים, מזהה קבוע, בדיקה בשרת; בדיקה במצב טיסה לפני כל הגשה.</td></tr>
+      <tr><td class="id">R-03</td><td>המקום ב-Firestore נגמר בגלל התמונות.</td><td>דחיסה; מדידה בחודש הראשון; מעבר ל-Storage אם צריך.</td></tr>
+      <tr><td class="id">R-06</td><td>הטלפון סוגר את האפליקציה ברקע, והתור לא נשלח.</td><td>שליחה בפתיחה ובחזרה; אחרי MVP: WorkManager.</td></tr>
+      <tr><td class="id">Q-06</td><td>להגביל את אורך ההערה בטופס? להגיע ל-20 תמונות?</td><td>הצוות, ב-M7.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!-- S-18 היסטוריית שינויים -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<!--SHEET:90-->
+<text x="178" y="108" class="wf-t wf-b">היסטוריית שינויים</text>
+<text x="178" y="120" class="wf-s">סגירת שערים · 8.12.2026, 22:41</text>
+<rect x="10" y="128" width="170" height="92" rx="6" class="wf-box wf-sel"/>
+<text x="172" y="142" class="wf-s wf-b">גרסה 2 · הנוכחית</text>
+<text x="172" y="154" class="wf-s">קב"ט לדוגמה, 9.12.2026 בשעה 07:12</text>
+<text x="172" y="168" class="wf-s">למה: השומר ביקש, הדריכה הייתה מלאה.</text>
+<rect x="18" y="175" width="156" height="38" rx="4" class="wf-note"/>
+<text x="168" y="188" class="wf-s">סוג דריכה:</text>
+<text x="168" y="202" class="wf-s"><tspan style="text-decoration:line-through">דרוכה לבית 2</tspan> ← <tspan font-weight="700">דריכה מלאה</tspan></text>
+<rect x="10" y="226" width="170" height="70" rx="6" class="wf-box"/>
+<text x="172" y="240" class="wf-s wf-b">גרסה 1 · המקור</text>
+<text x="172" y="252" class="wf-s">שומר לדוגמה, 8.12.2026 בשעה 22:41</text>
+<text x="172" y="266" class="wf-s">אזעקה נדרכה: כן · דרוכה לבית 2</text>
+<text x="172" y="280" class="wf-s">2 תמונות · "שער 3 נסגר."</text>
+<!--CO:1,188,142--><!--CO:2,2,194--><!--CO:3,188,240-->
+</g>

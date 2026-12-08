@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: צ'ק ליסט משמרת</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: צ'ק ליסט משמרת · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">צ'ק ליסט משמרת</div>
+      <div class="cover-sub">משימות הלילה, שמסתמנות בלחיצה או דרך הדיווח, ונראות אצל כולם</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Shift Checklist</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-22 – FR-26</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-07, S-08</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: אופני הסימון, הסנכרון, מעבר בין לילות ועורך הרשימה, מתוך הקוד הבנוי.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף ואופני הסימון</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים</div>
+      <div class="toc-row"><span class="n">08</span>נתונים, הרשאות וחיבור חלש</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">09</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">10</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים. מזהה עם נקודה (למשל FR-23.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">הצ'ק ליסט מציג את המשימות של הלילה (למשל סגירת שערים ב-21:30, סיור ב-22:00, פתיחת שערים ב-05:00), עם מצב לכל אחת: "בוצע" עם מי ומתי, או "לא בוצע". משימה רגילה מסתמנת בלחיצה; סיור בלחיצה אחת שרושמת גם דיווח; וסגירה ופתיחה מסתמנות לבד כשנשלח דיווח עם תמונות. סימון של שומר אחד מופיע מיד אצל כולם. הקב"ט קובע את הרשימה בעורך.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>רשימת הלילה עם "בוצעו X מתוך Y".</li>
+      <li>שלושה אופני סימון, לפי המשימה.</li>
+      <li>קב"ט: לילות קודמים ובאים, ועורך הרשימה.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>דיווחים:</b> "לדיווח עם תמונות" פותח את הטופס על הסוג (<code>reportPresetProvider</code>).</li>
+      <li><b>יומן:</b> "ביצעתי סיור" מוסיף דיווח סיור ליומן.</li>
+      <li><b>מעקב בשטח:</b> משימת סיור תקבל "התחלת סיור" עם מסלול וסריקות (PRD-field-tracking).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>רשימת משימות על הקיר לא אומרת אם משימה בוצעה, על ידי מי, ואם שומר אחר כבר עשה אותה. הקב"ט לא יודע בבוקר מה פוספס.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:14%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-5</td><td>המשימות מבוצעות ונראות</td><td>אחוז המשימות שסומנו "בוצע" בכל לילה (ממוצע שבועי)</td><td>≥ 90%</td></tr>
+      <tr><td class="id">M-CHK-1</td><td>אין עבודה כפולה</td><td>מספר המשימות שסומנו פעמיים באותו לילה</td><td>0</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">מי</th><th>מותר</th><th style="width:36%">אסור</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר</b></td><td>לראות את הלילה הנוכחי ולסמן משימות בו, בשמו.</td><td>לסמן בלילה אחר; לבטל סימון; לערוך את הרשימה.</td></tr>
+      <tr><td><b>קב"ט</b></td><td>כמו השומר, וגם לראות לילות קודמים ובאים (בלי לסמן), ולערוך את הרשימה.</td><td>לבטל או לערוך סימון של מישהו.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף ואופני הסימון</h2></div>
+  <table>
+    <thead><tr><th style="width:20%">"איך מסמנים" (<code>link</code>)</th><th style="width:22%">כפתור</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td>סימון בלבד (<code>null</code>)</td><td>"סימון בוצע"</td><td>נכתב סימון ב-<code>checks</code>. הודעה: "סומן כבוצע".</td></tr>
+      <tr><td>סיור (<code>patrol</code>)</td><td>"ביצעתי סיור"</td><td>באותו batch: דיווח סיור ביומן וסימון עם <code>reportId</code>. הודעה: "הסיור נרשם".</td></tr>
+      <tr><td>סגירה / פתיחה (<code>close</code>, <code>open</code>)</td><td>"לדיווח עם תמונות"</td><td>פותח את לשונית "דיווח" על הסוג. המשימה מסתמנת כשהדיווח נשלח: "מסתמן אוטומטית כשנשלח הדיווח."</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>רשימה אחת לכל לילה, עד 50 משימות.</li><li>סימון בזמן אמת, גם בלי קליטה.</li>
+      <li>מעבר בין לילות לקב"ט.</li><li>עורך: הוספה, הסרה, סדר, שעה, אופן סימון.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>תזכורת לפני משימה (FR-37, אחרי MVP).</li><li>רשימה שונה לכל יום בשבוע, משמרת יום (FR-42).</li>
+      <li>ביטול סימון שגוי.</li><li>שיבוץ משימה לשומר מסוים (FR-46).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-22 · הרשימה</td></tr>
+      <tr><td class="id">FR-22.1</td><td>כותרת: "לילה {תאריכים}, <span class="ltr">21:00–05:00</span>. בוצעו X מתוך Y." לכל משימה: שם, שעה להכוונה, ומצב.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-22.2</td><td>משימה שבוצעה: "בוצע", שם השומר והשעה, ו"דרך דיווח" אם סומנה מדיווח. אחרת "לא בוצע". נחשב רק הסימון הראשון של כל משימה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-22.3</td><td>סימון של משימה שהקב"ט הסיר מהרשימה נשאר, עם "הוסרה מהרשימה".</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-22.4</td><td>עד שהקב"ט שומר רשימה משלו מוצגת רשימת ברירת מחדל. "אין משימות ברשימה." כשהיא ריקה.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-23 · סימון</td></tr>
+      <tr><td class="id">FR-23.1</td><td>שלושת אופני הסימון בטבלה בחלק 4. כפתור הסימון מופיע רק בלילה הנוכחי ורק למשימה שלא בוצעה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23.2</td><td>דיווח שנשלח מסמן את המשימה הראשונה שעוד לא בוצעה (וגם לא ממתינה בתור) עם אותו סוג. זה רץ על כל סוג, גם על סיור שנשלח מהטופס (פער 21).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23.3</td><td><b>החלטה (פער 28):</b> סימון שעוד לא הגיע לשרת מוצג מיד, עם "ממתין לשליחה".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23.4</td><td>"לדיווח עם תמונות" פותח את "דיווח" עם הסוג בחור; שגיאה קודמת בטופס לא מתנקה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-24 – FR-25 · סנכרון ולילות</td></tr>
+      <tr><td class="id">FR-24.1</td><td>המסך מאזין ל-<code>watchChecks(shift)</code>; סימון של כל שומר מופיע אצל כולם בלי לרענן.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-25.1</td><td>קב"ט: "הלילה הקודם", "הלילה", "הלילה הבא". בלילה אחר אין כפתורי סימון.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-25.2</td><td><b>החלטה (פער 27):</b> המסך עוקב אחרי הלילה הנוכחי (בודק כל דקה, <code>clockProvider</code>), כך שב-12:00 הוא עובר ללילה החדש, כל עוד הקב"ט לא בחר לילה אחר.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-25.3</td><td><b>החלטה (פער 26):</b> בטעינת לילה רק הרשימה מתחלפת ב"טוען…".</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-26 · עורך הרשימה (קב"ט)</td></tr>
+      <tr><td class="id">FR-26.1</td><td>לכל משימה: "שם המשימה", "שעה", "איך מסמנים" (סימון בלבד, סיור, סגירת שערים, פתיחת שערים); "למעלה", "למטה", "הסרה"; "+ משימה" (עד 50). "אותה רשימה לכל לילה. השעה היא להכוונה בלבד."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-26.2</td><td><b>החלטה:</b> השעה מוקלדת במקלדת מספרים, והנקודתיים נוספות לבד (<code>formatTimeInput</code>: <span class="ltr">2230 → 22:30</span>, <span class="ltr">930 → 9:30</span>), כי במקלדת המספרים של סמסונג אין נקודתיים.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-26.3</td><td>בדיקה לפני שמירה: "לכל משימה צריך שם.", "שעה בפורמט 21:30, או ריק."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-26.4</td><td>"שמירת הרשימה" / "שומר…" → "הרשימה נשמרה". <b>החלטה (תקלה 5 תוקנה):</b> בלי תשובה מהשרת תוך דקה: "השמירה נכשלה. נסו שוב.", והשינויים נשארים בעורך.</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <p>הסיפורים US-08, US-09 ו-US-10 מופיעים במלואם במסמך הראשי; כאן הם בקצרה, ונוסף סיפור לקב"ט.</p>
+  <div class="us"><div class="us-h"><span class="id">US-08</span><span class="txt">בתור <b>שומר</b>, אני רוצה לסמן "ביצעתי סיור" בלחיצה אחת.</span><span class="fr">FR-22 – FR-24</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>לחיצה: "הסיור נרשם", המשימה "בוצע" עם השם והשעה, ודיווח סיור ביומן. סימון של שומר אחר מופיע בלי לרענן.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>בלי קליטה: המשימה מסומנת מיד עם "ממתין לשליחה", ו"אין קליטה. הסימון יישלח כשתחזור".</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-09</span><span class="txt">בתור <b>שומר</b>, אני רוצה שמשימת "סגירת שערים" תסתמן לבד כשאני שולח את הדיווח.</span><span class="fr">FR-23.2, FR-23.4</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>"לדיווח עם תמונות" פותח את הטופס על "סגירת שערים"; אחרי שליחה: "הדיווח נשלח, "סגירת שערים" סומן בצ'ק ליסט".</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>אם המשימה כבר סומנה, דיווח נוסף נשמר ביומן ולא מסמן אותה שוב.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-10</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לערוך את רשימת המשימות והשעות.</span><span class="fr">FR-26</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>משימה חדשה עם <span class="ltr">2330</span> מוצגת <span class="ltr">23:30</span>; "הרשימה נשמרה", והיא אצל כל השומרים.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td>בלי שרת דקה: "השמירה נכשלה. נסו שוב.", והשינויים נשארים.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>משימה שסומנה הלילה והוסרה: הסימון נשאר עם "הוסרה מהרשימה".</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-CHK-1</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לראות את הצ'ק ליסט של לילה קודם, כדי לבדוק מה לא בוצע.</span><span class="fr">FR-25</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בצ'ק ליסט · <b>כאשר</b> אני לוחץ "הלילה הקודם" · <b>אז</b> אני רואה את הסימונים של אותו לילה ו"בוצעו X מתוך Y", בלי כפתורי סימון.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שלא בחרתי לילה ועברה השעה 12:00 · <b>אז</b> המסך עובר לבד ללילה החדש. אם בחרתי לילה אחר, הוא נשאר עליו.</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: צ'ק ליסט ועריכת רשימה (S-07, S-08)</div>
+    <!--WF:S-07,S-08-->
+    <!--LEGEND
+S-07|1|"עריכת רשימה" (קב"ט בלבד) פותח את S-08.|FR-26
+S-07|2|מעבר בין לילות (קב"ט בלבד).|FR-25.1
+S-07|3|"לדיווח עם תמונות" פותח את הדיווח על הסוג.|FR-23.4
+S-07|4|משימה שבוצעה: מי ומתי, ו"דרך דיווח".|FR-22.2, FR-24.1
+S-07|5|הודעה קצרה אחרי פעולה.|FR-23.1
+S-08|1|שם המשימה והשעה (נקודתיים נוספות לבד).|FR-26.2
+S-08|2|איך מסמנים.|FR-26.1
+S-08|3|שינוי סדר והסרה.|FR-26.1
+S-08|4|"+ משימה" (עד 50).|FR-26.1
+S-08|5|"שמירת הרשימה".|FR-26.4
+-->
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> צילומי מסך</div>
+    <div class="shots">
+      <div><img src="../src/shots/s07.jpg" alt="">S-07 צ'ק ליסט</div>
+      <div><img src="../src/shots/s08.jpg" alt="">S-08 עריכת רשימה</div>
+    </div>
+  </figure>
+  <h3>הודעות</h3>
+  <table>
+    <thead><tr><th style="width:30%">מתי</th><th>הטקסט המדויק</th></tr></thead>
+    <tbody>
+      <tr><td>סימון / סיור</td><td>"סומן כבוצע" / "הסיור נרשם"</td></tr>
+      <tr><td>בלי קליטה</td><td>"אין קליטה. הסימון יישלח כשתחזור"</td></tr>
+      <tr><td>כישלון</td><td>"הסימון נכשל. נסו שוב."</td></tr>
+      <tr><td>עורך</td><td>"הרשימה נשמרה" / "השמירה נכשלה. נסו שוב." / "לכל משימה צריך שם." / "שעה בפורמט 21:30, או ריק."</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>נתונים, הרשאות וחיבור חלש</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">אוסף</th><th>שדות</th><th style="width:32%">כלל</th></tr></thead>
+    <tbody>
+      <tr><td><code>checklist/main</code></td><td><code>items</code> (<code>id</code>, <code>title</code>, <code>time</code>, <code>link</code>), <code>updatedBy</code>, <code>updatedAt</code></td><td>כולם קוראים; רק קב"ט כותב; עד 50 משימות; <code>updatedAt</code> = שעת השרת.</td></tr>
+      <tr><td><code>checks/{id}</code></td><td><code>shift</code>, <code>itemId</code>, <code>title</code>, <code>guardUid</code>, <code>guardName</code>, <code>clientTime</code>, <code>at</code>, <code>reportId</code>?</td><td><code>validCheck</code>: בשם המחובר, <code>at</code> = שעת השרת, ואם יש <code>reportId</code> הדיווח נכתב באותו batch על ידי אותו שומר. בלי עדכון ומחיקה.</td></tr>
+    </tbody>
+  </table>
+  <p><b>כפילות:</b> אין נעילה בשרת. אם שני שומרים מסמנים יחד, נשמרים שני סימונים, והמסך מציג את הראשון. זה מספיק, כי הסימון מופיע אצל כולם תוך שניות (NFR-03).</p>
+  <p><b>בלי קליטה:</b> סימון נכתב למטמון של Firestore, מוצג עם "ממתין לשליחה", ונשלח כשהקליטה חוזרת. שמירת הרשימה דורשת שרת, ומוותרת אחרי דקה (NFR-18).</p>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>checklist_data_test</code> (16): סימון ראשון, משימה לפי סוג, הוסרה, <code>formatTimeInput</code>, בדיקות העורך.</li>
+      <li><code>checklist_view_test</code> (10): שלושת אופני הסימון, ממתין, לילות, שמירה וויתור.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>מול <code>checklist-light.jpg</code> ו-<code>template-editor-light.jpg</code>.</li>
+      <li>"ביצעתי סיור", "לדיווח עם תמונות", שמירת רשימה והקלדת שעה במקלדת סמסונג.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td>סגירה ופתיחה רק דרך דיווח</td><td>הסימון חייב תמונה של השערים; סימון בלי תמונה לא מוכיח כלום (G-1).</td></tr>
+      <tr><td>אין ביטול סימון</td><td>הסימון הוא תיעוד, כמו דיווח; כלל האבטחה אוסר עדכון.</td></tr>    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-CHK-1</td><td>שומר מסמן משימה בטעות ואין דרך לבטל.</td><td>מעקב בבדיקת השימושיות; אם קורה, תיקון מבוקר כמו בדיווחים.</td></tr>
+      <tr><td class="id">Q-CHK-1</td><td>האם נדרשות רשימות שונות לימי שישי ושבת?</td><td>הקב"ט, לפני העלייה לאוויר (קשור ל-FR-42).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

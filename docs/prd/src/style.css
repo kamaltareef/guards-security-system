@@ -208,3 +208,13 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 .cover-team { margin: -4px 0 14px; display: flex; align-items: baseline; gap: 12px; }
 .cover-team .v { font-size: 12pt; }
+
+/* ---------- feature PRDs (src/features) ---------- */
+.fcover { page-break-after: always; }
+.fcover .cover-band { padding-left: 150px; }
+.fcover .cover-title { font-size: 24pt; }
+.fcover .cover-meta { grid-template-columns: repeat(4, 1fr); }
+.fcover .toc-row { font-size: 9.4pt; }
+.fcover .toc-grid { grid-template-columns: 1fr 1fr; }
+.diff-old { background: #FDECEC; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+.diff-new { background: #E3F4EA; padding: 0 3px; border-radius: 3px; }

@@ -1,0 +1,20 @@
+<!-- S-16 כרטיס דיווח, עם תיקון -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<rect x="10" y="66" width="170" height="34" rx="6" class="wf-box"/>
+<!--SHEET:110-->
+<circle cx="166" cy="130" r="11" class="wf-fill"/>
+<text x="150" y="128" class="wf-t wf-b">סגירת שערים</text>
+<text x="150" y="140" class="wf-s">שומר לדוגמה, 8.12.2026 בשעה 22:41</text>
+<rect x="132" y="148" width="34" height="12" rx="3" class="wf-fill"/><text x="149" y="157" text-anchor="middle" class="wf-s wf-b">נערך</text>
+<text x="128" y="157" class="wf-s">קב"ט לדוגמה, 07:12</text>
+<text x="178" y="176" class="wf-s">אזעקה נדרכה</text><text x="60" y="176" class="wf-s wf-b">כן</text>
+<text x="178" y="190" class="wf-s">סוג דריכה</text><text x="60" y="190" class="wf-s wf-b">דריכה מלאה</text>
+<text x="178" y="208" class="wf-s">שער 3 נסגר אחרי בדיקה חוזרת.</text>
+<rect x="144" y="216" width="34" height="34" rx="4" class="wf-fill"/><rect x="106" y="216" width="34" height="34" rx="4" class="wf-fill"/><rect x="68" y="216" width="34" height="34" rx="4" class="wf-fill"/>
+<rect x="98" y="266" width="80" height="20" rx="5" class="wf-box wf-sel"/><text x="138" y="279" text-anchor="middle" class="wf-s wf-b">תיקון</text>
+<rect x="12" y="266" width="80" height="20" rx="5" class="wf-box"/><text x="52" y="279" text-anchor="middle" class="wf-s">היסטוריית שינויים</text>
+<text x="178" y="304" class="wf-s" style="fill:#888">אפשר לתקן עד סוף המשמרת.</text>
+<!--CO:1,188,154--><!--CO:2,188,276--><!--CO:3,2,276--><!--CO:4,188,304-->
+</g>

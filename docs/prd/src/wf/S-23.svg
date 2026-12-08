@@ -1,0 +1,19 @@
+<!-- S-23 קוד נקודת ביקורת (קב"ט) -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">ארון כיבוי 3</text>
+<text x="178" y="65" class="wf-s">ציוד כיבוי אש · מבנה 2</text>
+<rect x="10" y="74" width="170" height="20" rx="4" class="wf-box" style="fill:#f4f4f4"/><rect x="166" y="79" width="10" height="10" rx="2" class="wf-dark"/><text x="160" y="88" class="wf-s wf-b">נקודת ביקורת בסיור</text>
+<rect x="50" y="104" width="90" height="90" rx="4" class="wf-box"/>
+<rect x="58" y="112" width="22" height="22" class="wf-dark"/><rect x="110" y="112" width="22" height="22" class="wf-dark"/><rect x="58" y="164" width="22" height="22" class="wf-dark"/>
+<rect x="88" y="140" width="8" height="8" class="wf-dark"/><rect x="100" y="152" width="8" height="8" class="wf-dark"/><rect x="112" y="168" width="12" height="8" class="wf-dark"/>
+<text x="95" y="206" text-anchor="middle" class="wf-s">NG-CP · ארון כיבוי 3</text>
+<rect x="98" y="216" width="82" height="20" rx="5" class="wf-box wf-sel"/><text x="139" y="229" text-anchor="middle" class="wf-s wf-b">שיתוף להדפסה</text>
+<rect x="10" y="216" width="82" height="20" rx="5" class="wf-box"/><text x="51" y="229" text-anchor="middle" class="wf-s">כתיבה לתג NFC</text>
+<rect x="10" y="242" width="170" height="20" rx="5" class="wf-box"/><text x="95" y="255" text-anchor="middle" class="wf-s">החלפת קוד (הקוד הישן יפסיק לעבוד)</text>
+<rect x="10" y="272" width="170" height="30" rx="4" class="wf-note"/>
+<text x="172" y="284" class="wf-s">הדביקו את הקוד במקום שרואים רק מקרוב,</text>
+<text x="172" y="296" class="wf-s">כדי שאי אפשר יהיה לסרוק מתמונה.</text>
+<!--TABS:4-->
+<!--CO:1,188,84--><!--CO:2,2,150--><!--CO:3,188,226--><!--CO:4,2,226--><!--CO:5,2,252-->
+</g>

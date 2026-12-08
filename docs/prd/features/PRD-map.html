@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: מפת האתר</title>
+<style>
+@font-face { font-family: "Rubik"; src: url("file:///C:/dev/guards-security-system/assets/fonts/Rubik%5Bwght%5D.ttf") format("truetype"); font-weight: 300 900; }
+
+:root {
+  --ink: #14202A; --ink2: #3b4a57; --muted: #6b7a87; --line: #d5dbe1; --soft: #f3f5f8;
+  --signal: #F2B705; --signal-soft: #FFF6D6;
+  --ga: #4F46E5; --gb: #0E7490; --gc: #7C3AED; --gd: #C2410C;
+  --ok: #23915A; --danger: #D93A3F; --warn: #C9771A;
+}
+@page {
+  size: A4; margin: 16mm 15mm 17mm 15mm;
+  @bottom-center { content: "עמוד " counter(page) " מתוך " counter(pages); font-family: Rubik, Arial; font-size: 8.5pt; color: #6b7a87; }
+  @bottom-right { content: "NightGuard · מסמך דרישות מוצר (PRD) · גרסה 1.0"; font-family: Rubik, Arial; font-size: 8.5pt; color: #6b7a87; }
+  @bottom-left { content: "19.11.2026"; font-family: Rubik, Arial; font-size: 8.5pt; color: #6b7a87; }
+}
+@page :first { @bottom-center { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }
+
+* { box-sizing: border-box; }
+html { direction: rtl; }
+body { font-family: Rubik, Arial, sans-serif; font-size: 10pt; line-height: 1.55; color: var(--ink); background: #fff; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+p { margin: 0 0 7px; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; direction: ltr; unicode-bidi: isolate; background: var(--soft); padding: 0 3px; border-radius: 3px; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+b, strong { font-weight: 600; }
+h1, h2, h3, h4 { margin: 0; font-weight: 700; }
+a { color: var(--gb); text-decoration: none; }
+
+/* ---------- cover ---------- */
+.cover { height: 262mm; display: flex; flex-direction: column; page-break-after: always; }
+.cover-band { background: var(--ink); color: #fff; border-radius: 14px; padding: 26px 30px 24px 160px; position: relative; overflow: hidden; }
+.cover-band::after { content: ""; position: absolute; left: -40px; top: 0; bottom: 0; width: 170px; background: repeating-linear-gradient(-45deg, var(--signal) 0 18px, var(--ink) 18px 36px); opacity: .95; clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%); }
+.cover-kicker { color: var(--signal); font-weight: 600; font-size: 9.5pt; letter-spacing: .3px; }
+.cover-title { font-size: 30pt; font-weight: 800; line-height: 1.15; margin: 8px 0 4px; }
+.cover-sub { font-size: 13pt; opacity: .92; }
+.cover-en { font-size: 10pt; opacity: .7; margin-top: 4px; direction: ltr; text-align: right; }
+.cover-logo { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.cover-logo svg { width: 58px; height: 58px; }
+.cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 14px; }
+.meta { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.meta .k { font-size: 8pt; color: var(--muted); font-weight: 600; }
+.meta .v { font-size: 10.5pt; font-weight: 600; }
+.cover h3 { font-size: 12pt; margin: 8px 0 6px; }
+.fill { background: #FFF1B8; outline: 1px dashed #c99700; padding: 0 4px; border-radius: 3px; }
+.cover-note { margin-top: auto; font-size: 8.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* ---------- toc ---------- */
+.toc { page-break-after: always; }
+.toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-top: 10px; }
+.toc-group { border: 1px solid var(--line); border-top: 4px solid var(--g); border-radius: 10px; padding: 9px 12px; }
+.toc-group h4 { color: var(--g); font-size: 10pt; margin-bottom: 4px; }
+.toc-row { display: flex; gap: 8px; font-size: 9.6pt; padding: 1.5px 0; }
+.toc-row .n { color: var(--g); font-weight: 700; min-width: 20px; font-family: Consolas, monospace; }
+.toc-row .p { margin-right: auto; color: var(--muted); font-size: 8.5pt; }
+
+/* ---------- headings ---------- */
+.group-h { break-before: auto; margin-top: 14px !important; display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; break-after: avoid; }
+.group-h .tag { background: var(--g); color: #fff; font-size: 8.5pt; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.group-h h2 { font-size: 15pt; }
+.group-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+section.sec { margin: 0 0 16px; }
+.sec-h { display: flex; align-items: center; gap: 9px; margin: 6px 0 8px; break-after: avoid; border-bottom: 2px solid var(--g); padding-bottom: 5px; }
+.sec-h .num { background: var(--g); color: #fff; width: 26px; height: 26px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10.5pt; flex: none; }
+.sec-h h2 { font-size: 14pt; }
+h3 { font-size: 11pt; margin: 10px 0 5px; color: var(--ink); break-after: avoid; }
+h3::before { content: ""; display: inline-block; width: 4px; height: 12px; background: var(--g, var(--ink)); border-radius: 2px; margin-left: 6px; vertical-align: -1px; }
+.grp-a { --g: var(--ga); } .grp-b { --g: var(--gb); } .grp-c { --g: var(--gc); } .grp-d { --g: var(--gd); } .grp-x { --g: #8a5a00; }
+.lead { font-size: 10.3pt; color: var(--ink2); }
+.page-break { break-before: page; }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 9pt; line-height: 1.42; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #EBEEF7; color: var(--ink); font-weight: 600; text-align: right; padding: 5px 7px; border: 1px solid #d3d9e6; }
+td { padding: 4.5px 7px; border: 1px solid #e0e4ea; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #fafbfd; }
+td.id, th.id { white-space: nowrap; font-family: Consolas, monospace; font-size: 8.6pt; direction: ltr; text-align: center; width: 1%; }
+td.c { text-align: center; white-space: nowrap; }
+.sub-row td { background: #f1f3f8 !important; font-weight: 600; color: var(--g); }
+
+.pill { display: inline-block; padding: 0 7px; border-radius: 9px; font-size: 8pt; font-weight: 600; white-space: nowrap; }
+.must { background: #FDE2E2; color: #9b1c1c; } .should { background: #FEF0C7; color: #8a5a00; } .could { background: #DCEFE3; color: #1d6b40; } .wont { background: #E5E7EB; color: #4b5563; }
+.done { background: #DCEFE3; color: #1d6b40; } .now { background: #FEF0C7; color: #8a5a00; } .next { background: #E0E7FF; color: #3730a3; }
+.mvp { background: var(--ink); color: var(--signal); }
+
+/* ---------- boxes ---------- */
+.callout { border: 1px solid var(--line); border-right: 4px solid var(--g, var(--ink)); background: var(--soft); border-radius: 8px; padding: 8px 12px; margin: 6px 0 10px; break-inside: avoid; }
+.callout.yellow { border-right-color: var(--signal); background: var(--signal-soft); }
+.callout .t { font-weight: 700; margin-bottom: 2px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.card { border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; break-inside: avoid; }
+.card h4 { font-size: 10pt; margin-bottom: 3px; color: var(--g, var(--ink)); }
+ul { margin: 2px 0 8px; padding-right: 18px; } li { margin: 1.5px 0; }
+ul.tight li { margin: 0; }
+
+/* user stories */
+.us { border: 1px solid var(--line); border-radius: 9px; margin: 0 0 9px; break-inside: avoid; overflow: hidden; }
+.us-h { display: flex; align-items: baseline; gap: 8px; background: #F2F0FD; padding: 6px 11px; }
+.us-h .id { font-family: Consolas, monospace; font-weight: 700; color: var(--gc); direction: ltr; }
+.us-h .txt { flex: 1; }
+.us-h .fr { font-family: Consolas, monospace; font-size: 8pt; color: var(--muted); direction: ltr; white-space: nowrap; }
+.us table { margin: 0; border: none; }
+.us td { border: none; border-top: 1px solid #eceef3; background: #fff !important; }
+.us td.kind { width: 64px; white-space: nowrap; font-weight: 600; font-size: 8.4pt; }
+.k-ok { color: var(--ok); } .k-err { color: var(--danger); } .k-edge { color: var(--warn); }
+.gwt b { color: var(--gc); }
+
+/* figures */
+figure { margin: 8px 0 14px; break-inside: avoid; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 9px; }
+figure .fig-t { font-weight: 700; font-size: 10pt; margin-bottom: 6px; }
+figure .fig-t .fid { color: var(--g, var(--ink)); }
+figure svg.fig { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.8pt; color: var(--ink2); margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 5px; }
+figcaption b { color: var(--ink); }
+
+/* ---------- SVG diagram styling ---------- */
+svg.fig text { font-family: Rubik, Arial, sans-serif; font-size: 12px; fill: #1c2730; direction: rtl; }
+svg.fig .d-title { font-size: 13px; font-weight: 700; }
+svg.fig .d-strong { font-weight: 600; }
+svg.fig .d-small { font-size: 10.5px; }
+svg.fig .d-ref { font-size: 9.5px; fill: #6b7a87; direction: ltr; font-family: Consolas, monospace; }
+svg.fig .d-muted { fill: #6b7a87; }
+svg.fig .d-sys { fill: #F7F8FB; stroke: #c3cad3; stroke-width: 1.2; }
+svg.fig .d-cloud { fill: #FFF8E1; stroke: #E6C35C; }
+svg.fig .d-box { fill: #fff; stroke: #3b4a57; stroke-width: 1.3; }
+svg.fig .d-accent { fill: #FFF6D6; stroke: #C99A05; }
+svg.fig .d-officer { fill: #EEF0FF; stroke: #4F46E5; }
+svg.fig .d-shell { fill: #14202A; stroke: #14202A; }
+svg.fig .d-shell + text, svg.fig .d-shell ~ text.d-strong { }
+svg.fig .d-start { fill: #E8F5EE; stroke: #23915A; }
+svg.fig .d-decision { fill: #F2F0FD; stroke: #7C3AED; }
+svg.fig .d-ok { fill: #E3F4EA; stroke: #23915A; }
+svg.fig .d-err { fill: #FDECEC; stroke: #D93A3F; }
+svg.fig .d-warn { fill: #FFF3E0; stroke: #C9771A; }
+svg.fig .d-dashbox { stroke-dasharray: 5 4; }
+svg.fig .d-line { stroke: #55687A; stroke-width: 1.4; fill: none; }
+svg.fig .d-dash { stroke-dasharray: 5 4; }
+svg.fig .d-jump { stroke: #C99A05; stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg.fig .d-jumptxt { fill: #8a6500; font-weight: 600; }
+svg.fig .d-dot { fill: #14202A; } svg.fig .d-dot-end { fill: #fff; stroke: #14202A; stroke-width: 1.5; }
+svg.fig .lg { direction: rtl; }
+svg.fig .uc ellipse { fill: #fff; stroke: #0E7490; stroke-width: 1.4; }
+svg.fig .uc-off ellipse { fill: #EEF0FF; stroke: #4F46E5; }
+svg.fig .uc-sys ellipse { fill: #FFF6D6; stroke: #C99A05; }
+svg.fig .actor circle, svg.fig .actor line { fill: #fff; stroke: #14202A; stroke-width: 1.8; }
+svg.fig .shell-t { fill: #fff; }
+/* ERD */
+svg.erd .ent-box { fill: #fff; stroke: #3b4a57; stroke-width: 1.2; }
+svg.erd .ent-head { fill: #14202A; }
+svg.erd .ent-title { fill: #fff; font-size: 11px; font-weight: 600; }
+svg.erd .f { direction: ltr; text-anchor: start; font-family: Consolas, monospace; font-size: 10.2px; }
+svg.erd .k { direction: ltr; text-anchor: end; font-family: Consolas, monospace; font-size: 9px; fill: #C2410C; font-weight: 700; }
+svg.erd .card text { direction: ltr; font-size: 11px; font-weight: 700; fill: #7C3AED; }
+svg.erd .rel text { direction: ltr; font-size: 9.5px; fill: #6b7a87; font-family: Consolas, monospace; }
+/* wireframes */
+svg.wf .wf-frame { fill: #fff; stroke: #333; stroke-width: 2; }
+svg.wf .wf-box { fill: #fff; stroke: #888; stroke-width: 1; }
+svg.wf .wf-white { fill: #fff; }
+svg.wf .wf-sel { stroke: #222; stroke-width: 2; }
+svg.wf .wf-fill { fill: #dcdcdc; stroke: none; }
+svg.wf .wf-area { fill: #f1f1f1; stroke: #555; }
+svg.wf .wf-dark { fill: #555; stroke: none; }
+svg.wf .wf-line { stroke: #999; stroke-width: 1; }
+svg.wf .wf-dashed { stroke-dasharray: 3 2; }
+svg.wf text.wf-t { font-size: 8.5px; fill: #333; }
+svg.wf text.wf-s { font-size: 6.8px; fill: #555; }
+svg.wf text.wf-b { font-weight: 700; }
+svg.wf text.wf-inv { fill: #fff; }
+svg.wf text.wf-cap { font-size: 12px; font-weight: 700; fill: #14202A; }
+svg.wf .wf-tabs6 text, svg.wf .wf-tabs4 text { font-size: 6px; fill: #444; }
+svg.wf .wf-week text { font-size: 7px; fill: #444; }
+svg.gantt text { font-size: 10.5px; }
+svg.gantt .wk { font-size: 9px; fill: #6b7a87; direction: ltr; }
+svg.gantt .bar-done { fill: #23915A; } svg.gantt .bar-now { fill: #F2B705; } svg.gantt .bar-next { fill: #6d72d8; }
+svg.gantt .today { stroke: #D93A3F; stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg.gantt .grid { stroke: #e3e7ec; stroke-width: 1; }
+
+.src li { font-size: 9pt; }
+.check { list-style: none; padding: 0; columns: 2; column-gap: 18px; }
+.check li { break-inside: avoid; padding: 2px 0 2px; font-size: 9.2pt; }
+.check li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-left: 6px; }
+
+svg.fig .ltrs { direction: ltr; unicode-bidi: embed; }
+.ltr { white-space: nowrap; }
+.check { columns: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.check li { padding: 1px 0; font-size: 8.8pt; }
+.src li { font-size: 8.6pt; margin: 0; }
+/* wireframe extras */
+svg.wf .co circle { fill: #F2B705; stroke: #14202A; stroke-width: 1.3; }
+svg.wf .co text { font-size: 9px; font-weight: 700; fill: #14202A; text-anchor: middle; direction: ltr; }
+svg.wf .wf-dim { fill: #9a9a9a; opacity: .55; }
+svg.wf .wf-sheet { fill: #fff; stroke: #555; stroke-width: 1.2; }
+svg.wf .wf-handle { fill: #bbb; }
+svg.wf .wf-note { fill: #efefef; stroke: #777; stroke-width: 1; }
+svg.wf .wf-pin { fill: #fff; stroke: #333; stroke-width: 2; }
+svg.wf .wf-ghost { opacity: .45; }
+svg.wf .wf-danger { stroke: #333; stroke-width: 1.6; }
+svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
+.wf-legend { font-size: 8.4pt; margin: 6px 0 0; }
+.wf-legend td { padding: 2.5px 6px; }
+.wf-legend td.n { width: 18px; text-align: center; font-weight: 700; }
+.wf-legend td.n span { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; background: #F2B705; color: #14202A; font-size: 7.6pt; }
+.wf-legend td.scr { font-weight: 600; white-space: nowrap; width: 1%; background: #f1f3f8 !important; }
+.wf-legend td.fr { white-space: nowrap; font-family: Consolas, monospace; font-size: 7.8pt; color: var(--muted); direction: ltr; width: 1%; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 10px; }
+.shots div { text-align: center; font-size: 8.2pt; font-weight: 600; }
+.shots img { width: 100%; border: 1px solid #c9ced6; border-radius: 10px; display: block; margin-bottom: 3px; }
+
+.cover-team { margin: -4px 0 14px; display: flex; align-items: baseline; gap: 12px; }
+.cover-team .v { font-size: 12pt; }
+
+/* ---------- feature PRDs (src/features) ---------- */
+.fcover { page-break-after: always; }
+.fcover .cover-band { padding-left: 150px; }
+.fcover .cover-title { font-size: 24pt; }
+.fcover .cover-meta { grid-template-columns: repeat(4, 1fr); }
+.fcover .toc-row { font-size: 9.4pt; }
+.fcover .toc-grid { grid-template-columns: 1fr 1fr; }
+.diff-old { background: #FDECEC; text-decoration: line-through; padding: 0 3px; border-radius: 3px; }
+.diff-new { background: #E3F4EA; padding: 0 3px; border-radius: 3px; }
+
+</style>
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: מפת האתר · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55687A"/></marker>
+<marker id="arr-jump" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C99A05"/></marker>
+<marker id="arr-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#55687A" stroke-width="1.5"/></marker>
+<marker id="arr-gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#14202A" stroke-width="1.4"/></marker>
+</defs></svg>
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- הלוגו של המערכת. המקור לאייקונים הוא AppLogoPainter (lib/core/widgets/app_logo.dart). -->
+  <defs>
+    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="4" height="8" fill="#F2B705"/>
+    </pattern>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#14202A"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="#F2B705" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="#14202A" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M50 14.5 L78 24.5 V47.5 C78 65.5 66 77.5 50 85.5 C34 77.5 22 65.5 22 47.5 V24.5 Z" fill="none" stroke="url(#stripes)" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="50" cy="42.5" r="7" fill="#F2B705"/>
+  <path d="M46 45.5 L44 58.5 H56 L54 45.5 Z" fill="#F2B705"/>
+</svg>
+<div>
+      <div class="cover-title">מפת האתר</div>
+      <div class="cover-sub">המבנים, השכבות והציוד של האתר, על תמונה אחת שעובדת גם בלילה</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Site Map</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-06 – FR-10</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-02, S-03</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: פירוט הדרישות מתוך הקוד הבנוי, ההחלטות שקיבלנו מול המקור, והבדיקות.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים</div>
+      <div class="toc-row"><span class="n">08</span>נתונים והרשאות בשרת</div>
+      <div class="toc-row"><span class="n">09</span>חיבור חלש, שגיאות ודרישות לא פונקציונליות</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">10</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">11</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים: FR, US, S, NFR, R, Q. מזהה עם נקודה (למשל FR-07.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים: המפה מצוירת, ושמות הנקודות והמיקומים מומצאים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">המפה היא הלשונית הראשונה שכל משתמש רואה אחרי הכניסה. היא מציגה תמונה של האתר כולו (מבנים, דרכים פנימיות ושערים), ועליה המערכים (מבנים ושטח חיצוני) ונקודות הציוד: ארונות וגלגלוני כיבוי, רכיבי אזעקה, מצלמות ושופרים, גלאי עשן, שערים ודלתות. השומר בוחר מערך ושכבות, ולחיצה על סיכה מראה מה יש שם.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>תמונת האתר עם זום, גרירה וגבולות.</li>
+      <li>8 מערכים: שטח חיצוני, מבנים 1–4, אושרה, מסדרון מזרחי, צילרים.</li>
+      <li>5 שכבות עם תתי-שכבה, לכל אחת צבע ואייקון.</li>
+      <li>כרטיס נקודה, ורשימת הנקודות במערך.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>ניהול נקודות (S-09 – S-11):</b> הקב"ט מוסיף ועורך נקודות, והן מופיעות כאן מיד.</li>
+      <li><b>מעקב בשטח (PRD-field-tracking):</b> מסלול הסיור ונקודות הביקורת יוצגו על אותה מפה ועם אותו מנגנון קואורדינטות.</li>
+      <li><b>מסך PlaceOnMap</b> משתמש באותה מצלמה ובאותם גבולות.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>שומר חדש לא יודע איפה ארון הכיבוי הקרוב, איזה גלאי שייך לאיזה לוח אזעקה ואיפה כל שער. התרשים המודפס של האתר לא מתעדכן ולא זמין בשטח בלילה. המפה פותרת את זה כשהיא <b>מהירה</b> (שתי לחיצות עד נקודה), <b>קריאה בחושך</b> (מצב כהה, סיכות גדולות) ו<b>עדכנית</b> (שינוי של הקב"ט מופיע אצל כולם).</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:14%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-4</td><td>שומר חדש מכיר את האתר</td><td>מספר המשימות (מתוך 5) שבהן שומר חדש מוצא במפה נקודה שביקשו ממנו תוך 30 שניות</td><td>≥ 4 מתוך 5</td></tr>
+      <tr><td class="id">M-1</td><td>מפה זורמת</td><td>קצב פריימים בגרירה ובזום בטלפון בינוני (NFR-04)</td><td>≥ 30 (יעד 60)</td></tr>
+      <tr><td class="id">M-2</td><td>מפה מתעדכנת</td><td>זמן מ"שמירה" של נקודה אצל הקב"ט עד שהיא מופיעה אצל שומר עם קליטה (NFR-03)</td><td>≤ 3 שניות</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">מי</th><th>מה רואה ועושה במפה</th><th style="width:34%">מה לא</th></tr></thead>
+    <tbody>
+      <tr><td><b>שומר</b></td><td>כל המערכים, השכבות והנקודות; בחירה, זום, כרטיס נקודה ורשימה.</td><td>לא משנה נקודות, מערכים או שכבות.</td></tr>
+      <tr><td><b>קב"ט</b></td><td>כמו השומר. את הנקודות הוא מנהל בלשונית "שכבות".</td><td>לא משנה את תמונת המפה, המערכים והשכבות (FR-49, עתידי).</td></tr>
+      <tr><td><b>מתחזק המערכת</b></td><td>טוען את התמונה, המערכים והשכבות בסקריפט, מחוץ לאפליקציה.</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>תמונה אחת של האתר (עד 1MB), בקואורדינטות של התמונה ולא במפה גאוגרפית.</li>
+      <li>בחירת מערך במפה או מרשימה; "כל האתר".</li>
+      <li>שכבות ותתי-שכבה, עם "הכול" ומספר הנקודות.</li>
+      <li>סיכות, כרטיס נקודה, רשימה ממוינת.</li>
+      <li>זום בכפתורים ובצביטה, גרירה, התאמה למסך.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>מפה גאוגרפית (Google, OSM) ומיקום השומר: ראו PRD-field-tracking.</li>
+      <li>חיפוש נקודה לפי שם (לשקול, Q-MAP-1).</li>
+      <li>עריכת התמונה, המערכים והשכבות מתוך האפליקציה (FR-49).</li>
+      <li>ניווט ומסלול הליכה לנקודה.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <p>כל דרישה ראשית מהמסמך הראשי, ומתחתיה הפירוט שבנוי בקוד. ההתנהגות נלקחה מהמערכת המקורית (גרסת Web), ומה ששונה ממנה מסומן ב<b>החלטה</b>.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-06 · מערכים</td></tr>
+      <tr><td class="id">FR-06.1</td><td>בכניסה המפה מציגה את כל האתר, וכל מערך מצויר כפוליגון. הנחיה: "לחצו על מבנה במפה או בחרו מערך".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-06.2</td><td>לחיצה על פוליגון, או על כפתור עם שם המערך ומספר הנקודות בו, מתמקדת במערך. השטח שמחוץ למערך מוחשך (המסכה נמשכת 2000 מעבר לתמונה, כך שלא רואים את הקצה).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-06.3</td><td>"כל האתר" חוזר למבט על האתר. שם המערך בכותרת פותח רשימה למעבר למערך אחר ("מעבר למערך").</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-07 · שכבות ותתי-שכבה</td></tr>
+      <tr><td class="id">FR-07.1</td><td>בכניסה אף שכבה לא נבחרת, ומופיע "בחרו שכבה כדי להציג אותה על המפה".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.2</td><td>"הכול" מסומן כשכל השכבות שיש להן נקודות במערך בחורות. לחיצה עליו בוחרת או מבטלת רק אותן, ומאפסת את כל ההסתרות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.3</td><td>לחיצה על שכבה בוחרת או מבטלת אותה, ובשני הכיוונים מבטלת את ההסתרות של תתי-השכבה שלה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.4</td><td>הבחירה וההסתרות נשמרות במעבר בין מערכים: "השכבות שבחרתם נשמרות גם במערך הבא."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07.5</td><td>לכל שכבה מוצג מספר הנקודות שלה במערך הנוכחי. שכבה בלי נקודות במערך לא נספרת ב"הכול".</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-08 · סיכות וכרטיס נקודה</td></tr>
+      <tr><td class="id">FR-08.1</td><td>סיכה בגודל 30×30 בצבע ובאייקון של השכבה (או של תת-השכבה אם יש לה צבע משלה). אזור הלחיצה 44×44 (<b>החלטה</b>, NFR-13).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08.2</td><td>לחיצה פותחת חלונית תחתונה: אייקון, שם, סוג ומערך; תיאור; פרטים כזוגות של שם ותוכן.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08.3</td><td>נקודה מדומה (<code>status: demo</code>) מציגה "נקודה לדוגמה. המיקום והפרטים יוחלפו במידע אמיתי מהקב"ט."</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-09 · רשימה</td></tr>
+      <tr><td class="id">FR-09.1</td><td>"רשימה · N" פותח את כל הנקודות המוצגות במערך, מקובצות לפי שכבה (לפי סדר השכבות) וממוינות לפי שם, כשמספרים בתוך השם ממוינים כמספרים ("ארון 2" לפני "ארון 10", <b>החלטה</b>, פער 12).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-09.2</td><td>"לחיצה מראה את הנקודה במפה": החלונית נסגרת והמפה מתמקדת בנקודה ופותחת אותה.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-10 · תנועה וזום</td></tr>
+      <tr><td class="id">FR-10.1</td><td>כפתורי "הגדלה", "הקטנה" ו"התאמה למסך", 30×30 בקופסה עם מסגרת כמו ב-Leaflet; כפתור שהגיע לגבול הזום אפור.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.2</td><td>בסוף כל מחווה הזום מתעגל לרבע רמה ונחתך לטווח. בצביטה אפשר לעבור את הזום המינימלי, והמפה חוזרת בשחרור. זום בכפתורים, snap וחזרה לגבולות: 250ms עם <code>easeOut</code>; "התאמה למסך" מיידית.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.3</td><td><b>החלטה:</b> לא רואים את הרקע שמסביב לתמונה. ההתנגדות (viscosity 0.8) מתחילה 150 פיקסלים לפני הקצה, המצלמה לא עוברת את הקצה בשום מצב, והזום הרחוק ביותר הוא זה שבו התמונה מכסה את כל המפה. הוא מחושב מחדש כשגודל המסך משתנה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10.4</td><td><b>החלטה:</b> <code>maxZoom</code> הוא 3 (במקור אין גבול).</td><td class="c"><span class="pill should">Should</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <p>הסיפור המרכזי, US-03, מופיע במסמך הראשי. כאן הוא מורחב, ונוספו שני סיפורים של היכולת.</p>
+  <div class="us"><div class="us-h"><span class="id">US-03</span><span class="txt">בתור <b>שומר חדש</b>, אני רוצה לראות על המפה איפה ציוד הכיבוי במבנה שאני נמצא בו, כדי להגיע אליו מהר בשריפה.</span><span class="fr">FR-06 – FR-09</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית "מפה" · <b>כאשר</b> אני לוחץ על "מבנה 2" ובוחר "ציוד כיבוי אש" · <b>אז</b> המפה מתמקדת במבנה 2, השאר מוחשך, ורק סיכות הכיבוי שלו מוצגות.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי שכבות במבנה 2 · <b>כאשר</b> אני עובר למבנה 1 · <b>אז</b> אותן שכבות נשארות בחורות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שבמערך אין נקודות · <b>כאשר</b> אני בוחר אותו · <b>אז</b> מופיע "עדיין לא הוגדרו נקודות במערך הזה".</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שאין רשת ואין מטמון · <b>כאשר</b> המפה נטענת · <b>אז</b> מופיע "לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-MAP-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה להסתיר סוג אחד בתוך שכבה (למשל רק "קרן לייזר" באזעקה), כדי לראות פחות סיכות במבנה צפוף.</span><span class="fr">FR-07.3</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהשכבה "אזעקה" בחורה · <b>כאשר</b> אני לוחץ על "קרן לייזר" בתתי-השכבה · <b>אז</b> הסיכות שלה נעלמות, ושאר האזעקה נשארת.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהסתרתי תת-שכבה · <b>כאשר</b> אני לוחץ על השכבה "אזעקה" עצמה · <b>אז</b> ההסתרה מתבטלת (גם אם השכבה נבחרת וגם אם היא מבוטלת).</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהסתרתי כמה תתי-שכבה · <b>כאשר</b> אני לוחץ "הכול" · <b>אז</b> כל ההסתרות מתאפסות.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-MAP-2</span><span class="txt">בתור <b>שומר</b>, אני רוצה לעבור על רשימת הנקודות במבנה, כדי למצוא נקודה לפי שם בלי לחפש סיכות.</span><span class="fr">FR-09</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבחרתי מערך ושכבות · <b>כאשר</b> אני לוחץ "רשימה · 12" ואז על שורה · <b>אז</b> החלונית נסגרת, המפה מתמקדת בנקודה וכרטיס הנקודה נפתח.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש "ארון 2" ו"ארון 10" · <b>כאשר</b> אני פותח את הרשימה · <b>אז</b> "ארון 2" מופיע לפני "ארון 10".</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: המפה וכרטיס הנקודה (S-02, S-03)</div>
+    <svg viewBox="0 0 468 432" xmlns="http://www.w3.org/2000/svg" class="fig wf">
+<g transform="translate(256,8)"><!-- S-02 מפה (מערך נבחר) -->
+<g>
+<rect width="190" height="390" rx="16" class="wf-frame"/>
+<rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
+<text x="158" y="20" class="wf-t wf-b">בית האריזה</text><text x="158" y="31" class="wf-s">שם, תפקיד</text>
+<rect x="8" y="12" width="30" height="16" rx="4" class="wf-box"/><text x="23" y="23" text-anchor="middle" class="wf-s">יציאה</text>
+<circle cx="50" cy="20" r="8" class="wf-box"/>
+<line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
+<rect x="128" y="45" width="52" height="16" rx="4" class="wf-fill"/><text x="174" y="56" class="wf-s">‹ כל האתר</text>
+<text x="121" y="57" class="wf-t wf-b">שטח חיצוני ▾</text>
+<rect x="10" y="45" width="44" height="16" rx="4" class="wf-box"/><text x="32" y="56" text-anchor="middle" class="wf-s">רשימה · 12</text>
+<rect x="152" y="68" width="28" height="15" rx="7" class="wf-dark"/><text x="166" y="78" text-anchor="middle" class="wf-s wf-inv">הכול</text>
+<rect x="88" y="68" width="60" height="15" rx="7" class="wf-dark"/><text x="118" y="78" text-anchor="middle" class="wf-s wf-inv">ציוד כיבוי אש 4</text>
+<rect x="10" y="68" width="74" height="15" rx="7" class="wf-dark"/><text x="47" y="78" text-anchor="middle" class="wf-s wf-inv">מצלמות ושופרים 3</text>
+<rect x="114" y="88" width="66" height="14" rx="7" class="wf-box"/><text x="147" y="98" text-anchor="middle" class="wf-s">ארונות אדומים 2</text>
+<rect x="56" y="88" width="54" height="14" rx="7" class="wf-box"/><text x="83" y="98" text-anchor="middle" class="wf-s">עגלות צהובות 1</text>
+<rect x="10" y="88" width="42" height="14" rx="7" class="wf-box"/><text x="31" y="98" text-anchor="middle" class="wf-s">תותחים 1</text>
+<rect x="0" y="108" width="190" height="244" class="wf-fill"/>
+<rect x="28" y="170" width="38" height="78" class="wf-box wf-area wf-dashed"/><text x="47" y="213" text-anchor="middle" class="wf-t">4</text>
+<rect x="70" y="170" width="66" height="36" class="wf-box wf-area wf-dashed"/><text x="103" y="192" text-anchor="middle" class="wf-t">1</text>
+<rect x="70" y="210" width="66" height="38" class="wf-box wf-area wf-dashed"/><text x="103" y="233" text-anchor="middle" class="wf-t">2</text>
+<rect x="74" y="140" width="24" height="26" class="wf-box wf-area wf-dashed"/><text x="86" y="157" text-anchor="middle" class="wf-t">3</text>
+<rect x="140" y="182" width="34" height="22" class="wf-box wf-area wf-dashed"/>
+<circle cx="120" cy="140" r="6" class="wf-pin"/><circle cx="160" cy="134" r="6" class="wf-pin"/><circle cx="118" cy="164" r="6" class="wf-pin"/>
+<circle cx="30" cy="262" r="6" class="wf-pin"/><circle cx="168" cy="216" r="6" class="wf-pin"/><circle cx="150" cy="250" r="6" class="wf-pin"/>
+<rect x="8" y="276" width="18" height="18" rx="3" class="wf-box wf-white"/><text x="17" y="289" text-anchor="middle" class="wf-s">⛶</text>
+<rect x="8" y="300" width="18" height="36" rx="3" class="wf-box wf-white"/><text x="17" y="313" text-anchor="middle" class="wf-t">+</text><text x="17" y="331" text-anchor="middle" class="wf-t">−</text>
+<line x1="0" y1="352" x2="190" y2="352" class="wf-line"/><g class="wf-tabs6"><rect x="164.2" y="352" width="20" height="2.5" class="wf-dark"/><rect x="169.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="174.2" y="380" text-anchor="middle" class="wf-b">מפה</text><rect x="137.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="142.5" y="380" text-anchor="middle">דיווח</text><rect x="105.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="110.8" y="380" text-anchor="middle">יומן משמרת</text><rect x="74.2" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="79.2" y="380" text-anchor="middle">צ'ק ליסט</text><rect x="42.5" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="47.5" y="380" text-anchor="middle">שכבות</text><rect x="10.8" y="358" width="10" height="10" rx="2" class="wf-box"/><text x="15.8" y="380" text-anchor="middle">שומרים</text></g>
+<g class="co"><circle cx="188" cy="53" r="8"/><text x="188" y="56.5">1</text></g><g class="co"><circle cx="2" cy="53" r="8"/><text x="2" y="56.5">2</text></g><g class="co"><circle cx="188" cy="76" r="8"/><text x="188" y="79.5">3</text></g><g class="co"><circle cx="188" cy="96" r="8"/><text x="188" y="99.5">4</text></g><g class="co"><circle cx="188" cy="216" r="8"/><text x="188" y="219.5">5</text></g><g class="co"><circle cx="36" cy="306" r="8"/><text x="36" y="309.5">6</text></g>
+</g>
+</g>
+<text x="351.0" y="424" text-anchor="middle" class="wf-cap">S-02 מפה (מערך נבחר)</text>
+<g transform="translate(22,8)"><!-- S-03 כרטיס נקודה (חלונית) -->
+<g>
+<rect width="190" height="390" rx="16" class="wf-frame"/>
+<rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
+<text x="158" y="20" class="wf-t wf-b">בית האריזה</text>
+<line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
+<rect x="1" y="1" width="188" height="388" rx="15" class="wf-dim"/>
+<path d="M0,190 q0,-14 14,-14 h162 q14,0 14,14 V374 q0,15 -15,15 H15 q-15,0 -15,-15 z" class="wf-sheet"/>
+<rect x="80" y="182" width="30" height="4" rx="2" class="wf-handle"/>
+<circle cx="166" cy="212" r="11" class="wf-fill"/>
+<text x="150" y="210" class="wf-t wf-b">ארון כיבוי חיצוני</text>
+<text x="150" y="222" class="wf-s">ארון ציוד כיבוי אש, שטח חיצוני</text>
+<rect x="12" y="234" width="166" height="30" rx="4" class="wf-note"/>
+<text x="172" y="246" class="wf-s">נקודה לדוגמה. המיקום והפרטים יוחלפו</text>
+<text x="172" y="257" class="wf-s">במידע אמיתי מהקב"ט.</text>
+<text x="178" y="282" class="wf-s">ארון אדום עם ציוד כיבוי אש.</text>
+<text x="178" y="302" class="wf-s">בדיקה אחרונה</text><text x="60" y="302" class="wf-s wf-b">יעודכן</text>
+<text x="178" y="318" class="wf-s">בדיקה הבאה</text><text x="60" y="318" class="wf-s wf-b">יעודכן</text>
+<g class="co"><circle cx="2" cy="212" r="8"/><text x="2" y="215.5">1</text></g><g class="co"><circle cx="2" cy="249" r="8"/><text x="2" y="252.5">2</text></g><g class="co"><circle cx="2" cy="282" r="8"/><text x="2" y="285.5">3</text></g><g class="co"><circle cx="2" cy="310" r="8"/><text x="2" y="313.5">4</text></g>
+</g>
+</g>
+<text x="117.0" y="424" text-anchor="middle" class="wf-cap">S-03 כרטיס נקודה (חלונית)</text>
+</svg>
+    <table class="wf-legend"><tbody>
+<tr><td class="scr" rowspan="6">S-02</td><td class="n"><span>1</span></td><td>"כל האתר" חוזר למבט על כל האתר; שם המערך פותח רשימה למעבר למערך אחר.</td><td class="fr">FR-06.3</td></tr>
+<tr><td class="n"><span>2</span></td><td>"רשימה · 12": כל הנקודות במערך בחלונית, לפי שכבה.</td><td class="fr">FR-09.1</td></tr>
+<tr><td class="n"><span>3</span></td><td>השכבות, עם מספר הנקודות בכל אחת. "הכול" בוחר את כולן.</td><td class="fr">FR-07.2</td></tr>
+<tr><td class="n"><span>4</span></td><td>תתי-השכבה: לחיצה מסתירה או מחזירה סוג אחד.</td><td class="fr">FR-07.3</td></tr>
+<tr><td class="n"><span>5</span></td><td>סיכה בצבע ובאייקון של השכבה. לחיצה פותחת את S-03.</td><td class="fr">FR-08.1</td></tr>
+<tr><td class="n"><span>6</span></td><td>התאמה למסך וזום.</td><td class="fr">FR-10</td></tr>
+<tr><td class="scr" rowspan="4">S-03</td><td class="n"><span>1</span></td><td>אייקון השכבה, שם הנקודה, הסוג והמערך.</td><td class="fr">FR-08.2</td></tr>
+<tr><td class="n"><span>2</span></td><td>הערה שזו נקודה לדוגמה.</td><td class="fr">FR-08.3</td></tr>
+<tr><td class="n"><span>3</span></td><td>תיאור הנקודה.</td><td class="fr">FR-08.2</td></tr>
+<tr><td class="n"><span>4</span></td><td>פרטים נוספים כזוגות של שם ותוכן.</td><td class="fr">FR-08.2</td></tr>
+</tbody></table>
+    <figcaption><b>למה זה חשוב:</b> כל הסינון נמצא מעל המפה, כך שאפשר להגיע לנקודה בשתי לחיצות ממצב הכניסה (G-4).</figcaption>
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> צילומי מסך מהאפליקציה (נתונים מדומים)</div>
+    <div class="shots">
+      <div><img src="../src/shots/s02.jpg" alt="">S-02 כל האתר</div>
+      <div><img src="../src/shots/s02b.jpg" alt="">S-02 מערך ושכבות</div>
+      <div><img src="../src/shots/s03.jpg" alt="">S-03 כרטיס נקודה</div>
+    </div>
+  </figure>
+  <h3>הטקסטים במסך</h3>
+  <table>
+    <thead><tr><th style="width:28%">מתי</th><th>הטקסט המדויק</th></tr></thead>
+    <tbody>
+      <tr><td>טעינה</td><td>"טוען מפה…"</td></tr>
+      <tr><td>כל האתר, לפני בחירה</td><td>"לחצו על מבנה במפה או בחרו מערך"</td></tr>
+      <tr><td>מערך נבחר, אין שכבה בחורה</td><td>"בחרו שכבה כדי להציג אותה על המפה"</td></tr>
+      <tr><td>מערך בלי נקודות</td><td>"עדיין לא הוגדרו נקודות במערך הזה"</td></tr>
+      <tr><td>ברשימה</td><td>"{N נקודות} בשכבות שנבחרו. לחיצה מראה את הנקודה במפה." ("נקודה אחת" ביחיד)</td></tr>
+      <tr><td>מעבר מערך</td><td>"מעבר למערך" · "השכבות שבחרתם נשמרות גם במערך הבא."</td></tr>
+      <tr><td>נקודה מדומה / אמיתית</td><td>"נקודה לדוגמה. המיקום והפרטים יוחלפו במידע אמיתי מהקב"ט." / "המיקום אמיתי. הפרטים יושלמו לפי המידע מהקב"ט."</td></tr>
+      <tr><td>שגיאה</td><td>"לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+      <tr><td>תוויות לקורא מסך</td><td>"הגדלה", "הקטנה", "התאמה למסך", "חזרה לכל האתר", "בחירת שכבות", "תתי-שכבה של {שכבה}"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>נתונים והרשאות בשרת</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">אוסף</th><th>שדות עיקריים</th><th style="width:22%">קריאה / כתיבה</th></tr></thead>
+    <tbody>
+      <tr><td><code>maps/site</code></td><td><code>name</code>, <code>image</code>, <code>width</code>, <code>height</code>, <code>focus</code> (המלבן של "כל האתר")</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>mapImages</code></td><td>התמונה כבתים, עד 1MB (JPEG). במדומה: 3200×3000, האתר 2400×1800 ושוליים של שטח פתוח</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>areas</code></td><td><code>name</code>, <code>order</code>, <code>poly</code> (רשימת נקודות x,y; לשטח החיצוני אין)</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>layers</code></td><td><code>name</code>, <code>color</code>, <code>icon</code>, <code>order</code>, <code>subs</code> (תתי-שכבה עם צבע ואייקון אופציונליים)</td><td>כולם / סקריפט</td></tr>
+      <tr><td><code>points</code></td><td><code>areaId</code>, <code>layerId</code>, <code>subId</code>, <code>x</code>, <code>y</code>, <code>name</code>, <code>desc</code>, <code>details</code>, <code>status</code></td><td>כולם / קב"ט (<code>validPoint</code>)</td></tr>
+    </tbody>
+  </table>
+  <p><b>קואורדינטות:</b> כל המיקומים הם פיקסלים בתמונה, לא קווי אורך ורוחב. הם עוברים ל-<code>flutter_map</code> רק דרך <code>map_coords.dart</code> (חלוקה ב-256), כך שרמות הזום זהות ל-Leaflet במקור. בגלל זה אין במוצר מיקום גאוגרפי של אף נקודה (NFR-12).</p>
+  <p><b>זמן אמת:</b> המסך מאזין ל-<code>watchMap()</code>. נקודה שהקב"ט שמר מופיעה מיד אצלו (מהמטמון), ואצל כולם כשהשרת אישר.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>חיבור חלש, שגיאות ודרישות לא פונקציונליות</h2></div>
+  <table>
+    <thead><tr><th style="width:30%">מצב</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td>אין קליטה, המפה נטענה בעבר</td><td>המפה מוצגת מהמטמון של Firestore, כולל התמונה. שום דבר במפה לא דורש רשת אחרי הטעינה.</td></tr>
+      <tr><td>אין קליטה בפתיחה הראשונה</td><td>"לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td></tr>
+      <tr><td>נקודה נמחקה בזמן שהכרטיס שלה פתוח</td><td>הסיכה נעלמת והכרטיס נשאר עם הנתונים האחרונים עד שסוגרים.</td></tr>
+      <tr><td>מסך מסתובב או משנה גודל</td><td>הזום המינימלי מחושב מחדש, והמצלמה נשארת בגבולות.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NFR-04</td><td>גרירה וזום ב-≥ 30 פריימים לשנייה (היעד 60). תמונת המפה עד 1MB.</td></tr>
+      <tr><td class="id">NFR-13</td><td>אזור לחיצה 44×44 לכל כפתור ולכל סיכה; תווית לקורא מסך לכל כפתור עם אייקון בלבד.</td></tr>
+      <tr><td class="id">NFR-14</td><td>שכבה מזוהה גם באייקון ולא רק בצבע.</td></tr>
+      <tr><td class="id">NFR-MAP-1</td><td>במצב כהה הממשק כהה, אבל כפתורי הזום נשארים בעיצוב של Leaflet (בלי מצב כהה, כמו במקור).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>map_view_test</code> (14): בחירת מערך, שכבות, "הכול", הסתרות, רשימה.</li>
+      <li><code>map_camera_test</code> (5): גבולות, snap, זום מינימלי.</li>
+      <li><code>mock_points_test</code> (11), <code>mock_map_image_test</code> (6): הנתונים המדומים תואמים לתמונה, והשערים יושבים על השערים.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>השוואה לצילומי <code>map-*</code> מהמקור, במצב בהיר וכהה.</li>
+      <li>צביטה מעבר לזום המינימלי וחזרה, וגרירה אל הקצה (התנגדות). <b>עוד לא נבדק ביד</b>; נכנס לרשימת הבדיקה של M7.</li>
+      <li>בדיקה בפריים הראשון בטלפון (גודל 0), שבדיקות ווידג'ט לא מכסות.</li></ul></div>
+  </div>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>כל הקריטריונים של US-03, US-MAP-1 ו-US-MAP-2 עוברים בטלפון, הבדיקות האוטומטיות עוברות, ושומר חדש עומד ביעד של G-4 בבדיקת השימושיות.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td><code>flutter_map</code> ולא מפה גאוגרפית</td><td>נבחר אחרי ניסיון על הטלפון. המפה היא תמונה של האתר, וזה מה ש-Leaflet עשה במקור.</td></tr>
+      <tr><td>לא רואים את הרקע סביב התמונה</td><td>בקשת המשתמש: מסגרת אפורה מסביב נראתה כמו תקלה.</td></tr>
+      <tr><td><code>maxZoom</code> 3</td><td>מעבר לזה התמונה מטושטשת ולא מוסיפה מידע (פער 4 בהשלמות).</td></tr>
+      <tr><td>אזור לחיצה 44×44 לסיכה</td><td>סיכה של 30 קטנה מדי לאצבע בכפפה ובחושך.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-MAP-1</td><td>במבנה צפוף סיכות מסתירות זו את זו.</td><td>תתי-שכבה להסתרה, ורשימה כגיבוי. אם יתברר בבדיקת השימושיות: קיבוץ סיכות.</td></tr>
+      <tr><td class="id">R-MAP-2</td><td>תמונה אמיתית של האתר תעבור את 1MB.</td><td>דחיסה ב-<code>quality</code> או חלוקה לאריחים, במעבר לנתונים אמיתיים (Q-07).</td></tr>
+      <tr><td class="id">Q-MAP-1</td><td>האם להוסיף חיפוש נקודה לפי שם?</td><td>הצוות, אחרי בדיקת השימושיות (M7).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

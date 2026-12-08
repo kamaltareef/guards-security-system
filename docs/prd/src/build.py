@@ -138,8 +138,9 @@ def legend(block: str) -> str:
     return "\n".join(out)
 
 
-def main() -> None:
-    html = (SRC / "prd.html").read_text(encoding="utf-8")
+def build(src: pathlib.Path, out_html: pathlib.Path) -> None:
+    """Inline the CSS, figures and wireframes of one document, and print it to PDF next to it."""
+    html = src.read_text(encoding="utf-8")
     css = (SRC / "style.css").read_text(encoding="utf-8")
     font = (ROOT / "assets" / "fonts" / "Rubik[wght].ttf").as_uri()
     css = re.sub(r'url\("[^"]*Rubik\[wght\]\.ttf"\)', f'url("{font}")', css)
@@ -155,12 +156,28 @@ def main() -> None:
     html = re.sub(r"<!--LEGEND(.*?)-->", lambda m: legend(m.group(1)), html, flags=re.S)
     missing = re.findall(r"<!--FIG:[^>]*-->", html)
     assert not missing, missing
-    out_html = OUT / "PRD-NightGuard.html"
+    out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(html, encoding="utf-8")
-    pdf = OUT / "PRD-NightGuard.pdf"
+    pdf = out_html.with_suffix(".pdf")
     subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={pdf}", out_html.as_uri()], check=True, timeout=120)
     print(pdf, pdf.stat().st_size)
+
+
+def main() -> None:
+    """The main PRD, then one PRD per big feature (src/features/*.html -> features/PRD-*.pdf).
+
+    python docs/prd/src/build.py            # everything
+    python docs/prd/src/build.py map log    # only these feature PRDs
+    """
+    import sys
+    only = sys.argv[1:]
+    if not only:
+        build(SRC / "prd.html", OUT / "PRD-NightGuard.html")
+    for src in sorted((SRC / "features").glob("*.html")):
+        if only and src.stem not in only:
+            continue
+        build(src, OUT / "features" / f"PRD-{src.stem}.html")
 
 
 if __name__ == "__main__":

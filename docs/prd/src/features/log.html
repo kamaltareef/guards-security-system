@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: יומן משמרת</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: יומן משמרת · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">יומן משמרת</div>
+      <div class="cover-sub">כל הדיווחים של כל השומרים, לפי לילות, במקום אחד</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Shift Log</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-19 – FR-21</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-05, S-06</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: לוח השבוע, הסינון, כרטיס הדיווח והתמונה המוגדלת, מתוך הקוד הבנוי.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים</div>
+      <div class="toc-row"><span class="n">08</span>נתונים, טעינה וחיבור חלש</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">09</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">10</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים. מזהה עם נקודה (למשל FR-19.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">"יומן משותף לכל השומרים. כל יום בלוח הוא לילה אחד." היומן מציג את הדיווחים לפי שבוע ולילה, עם מספר הדיווחים בכל לילה, סינון לפי סוג ולפי שומר, וכרטיס מלא לכל דיווח עם התמונות. זה המקום שבו הקב"ט בודק בבוקר מה קרה, ושבו השומר רואה מה כבר דווח במשמרת.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>לוח שבוע (ראשון עד שבת) עם מעבר בין שבועות ו"הלילה".</li>
+      <li>רשימת הדיווחים של לילה, מהחדש לישן.</li>
+      <li>סינון לפי סוג ולפי שומר ("אני").</li>
+      <li>כרטיס דיווח, ותמונה במסך מלא.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>דיווחים (PRD-reports):</b> דיווח שעוד בתור מופיע כאן עם "ממתין לשליחה".</li>
+      <li><b>תיקון דיווח:</b> הכרטיס יקבל "תיקון", "נערך" והיסטוריה (PRD-report-correction).</li>
+      <li><b>מעקב בשטח:</b> כרטיס של סיור יציג את המסלול והסריקות (PRD-field-tracking).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>הקב"ט לא נמצא באתר בלילה. היום, כדי לדעת מה קרה, הוא גולל בקבוצת צ'אט שמעורבבות בה הודעות אישיות, או מחכה ליומן מודפס שנכתב מהזיכרון. אחרי אירוע קשה לשחזר מי דיווח, מתי ומה.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:14%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-6</td><td>הקב"ט מבין את הלילה מהר</td><td>הזמן לענות על "האם כל המשימות בוצעו, ומה חריג?" על הלילה הקודם</td><td>≤ 2 דקות</td></tr>
+      <tr><td class="id">M-LOG-1</td><td>היומן נפתח מהר</td><td>זמן מלחיצה על הלשונית עד שהרשימה מוצגת, שבוע עם 30 דיווחים</td><td>≤ 2 שניות</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <p>היומן <b>משותף</b>: כל משתמש פעיל, שומר או קב"ט, רואה את כל הדיווחים של כולם. ההחלטה מכוונת: שומר במשמרת צריך לראות מה השומר הקודם דיווח. אף אחד לא עורך או מוחק דיווח מהיומן בגרסה הזו.</p>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>שבוע ולילה, ספירה לכל לילה.</li><li>סינון לפי סוג ושומר.</li>
+      <li>כרטיס דיווח, תמונות קטנות ומוגדלות.</li><li>דיווחים מהתור בטלפון.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>ייצוא ל-PDF (FR-39, אחרי MVP).</li><li>סיכום לילה עם AI (FR-40).</li>
+      <li>חיפוש טקסט בהערות.</li><li>זום בתמונה המוגדלת (כמו במקור).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-19 · שבוע ולילה</td></tr>
+      <tr><td class="id">FR-19.1</td><td>לילה מתחיל ב-12:00 בצהריים ונגמר ב-12:00 למחרת, כך שכל המשמרת (<span class="ltr">21:00–05:00</span>) בלילה אחד. השבוע מראשון עד שבת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-19.2</td><td>לוח של 7 לילות עם יום בשבוע (א׳–ש׳), תאריך ומספר הדיווחים; הלילה הנבחר כהה. תווית לקורא מסך: "לילה {תאריכים}, {N דיווחים}".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-19.3</td><td>"השבוע הקודם" ו"השבוע הבא" (לא אחרי השבוע של הלילה הנוכחי), ו"הלילה" חוזר ללילה הנוכחי.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-19.4</td><td>הרשימה של הלילה הנבחר מהחדש לישן. בטעינה רק הרשימה מתחלפת ב"טוען…", וזה קורה רק כשהשבוע משתנה (פער 29).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-20 · סינון</td></tr>
+      <tr><td class="id">FR-20.1</td><td>"סינון לפי סוג": "הכול" או אחד מ-5 הסוגים.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-20.2</td><td>"סינון לפי שומר": "כל השומרים", "אני", ושמות השומרים של הלילה (ממוינים). הצ'יפים מופיעים רק כשבלילה יותר משומר אחד.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-20.3</td><td><b>החלטה (תקלה 4 תוקנה):</b> שומר שלא מופיע בלילה שנבחר מוצג כ"כל השומרים", בלי לאפס את הבחירה. כשחוזרים ללילה שבו הוא עבד, הסינון חוזר.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-21 · כרטיס דיווח ותמונות</td></tr>
+      <tr><td class="id">FR-21.1</td><td>שורה ביומן: סמל הסוג, שם הסוג, שעה, תחילת ההערה, ותגיות (מספר תמונות, "ממתין לשליחה"). לחיצה פותחת את הכרטיס בחלונית.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-21.2</td><td>הכרטיס: סוג; "{שם}, {תאריך} בשעה {שעה}"; בסוגים עם אזעקה: "אזעקה נדרכה" / "אזעקה נוטרלה" = "כן" או "לא סומן", ו"סוג דריכה"; ההערה המלאה; התמונות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-21.3</td><td>לחיצה על תמונה פותחת את <code>PhotoViewer</code> במסך משלו, כך ש"חזרה" סוגרת רק אותה (פער 23). לחיצה בכל מקום סוגרת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-21.4</td><td><b>החלטה (פער 24):</b> תמונה שלא נטענה מציגה "לא נטענה, לחצו לנסות שוב". אין ניסיון חוזר אוטומטי; הלחיצה טוענת מחדש.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-21.5</td><td>דיווח של המשתמש שעוד בתור מוצג עם התמונות מהטלפון ועם "ממתין לשליחה", רק בשבוע שלו וכל עוד הוא לא הגיע מהשרת (פער 30).</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <div class="us"><div class="us-h"><span class="id">US-07</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לראות ביומן את כל הדיווחים של הלילה הקודם, כדי לדעת בבוקר מה קרה.</span><span class="fr">FR-19 – FR-21</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני ביומן · <b>כאשר</b> אני לוחץ על הלילה של אתמול · <b>אז</b> אני רואה את כל הדיווחים שלו, וליד כל לילה בשבוע מספר הדיווחים.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שבדיווח יש תמונות · <b>כאשר</b> אני לוחץ על תמונה · <b>אז</b> היא נפתחת במסך מלא, ו"חזרה" סוגרת רק אותה.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שתמונה לא נטענה · <b>אז</b> מופיע "לא נטענה, לחצו לנסות שוב", ולחיצה טוענת מחדש.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שסיננתי לפי שומר שלא עבד בלילה שבחרתי · <b>אז</b> הסינון מוצג כ"כל השומרים".</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-LOG-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה לראות מה דווח הלילה לפני שהגעתי, כדי לדעת אם השערים כבר נסגרו.</span><span class="fr">FR-19.3, FR-20.1</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> ששומר אחר שלח "סגירת שערים" ב-21:30 · <b>כאשר</b> אני פותח את היומן ובוחר "סגירת שערים" · <b>אז</b> אני רואה את הדיווח שלו עם השעה והתמונות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שעוד אין דיווחים הלילה · <b>אז</b> מופיע "עדיין אין דיווחים הלילה. דיווח חדש נשלח מהלשונית "דיווח"."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שיש דיווחים אבל לא מהסוג שבחרתי · <b>אז</b> מופיע "אין דיווחים שמתאימים לסינון."</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-LOG-2</span><span class="txt">בתור <b>שומר</b>, אני רוצה לראות ביומן דיווח ששלחתי בלי קליטה, כדי לדעת שהוא לא אבד.</span><span class="fr">FR-21.5</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שדיווח שלי בתור · <b>כאשר</b> אני פותח את היומן · <b>אז</b> הוא מופיע עם "ממתין לשליחה" ועם התמונות מהטלפון; כשהוא נשלח, התגית נעלמת בלי כפילות.</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: יומן ותמונה מוגדלת (S-05, S-06)</div>
+    <!--WF:S-05,S-06-->
+    <!--LEGEND
+S-05|1|מעבר בין שבועות.|FR-19.3
+S-05|2|שבעת הלילות, עם מספר הדיווחים בכל לילה.|FR-19.2
+S-05|3|סינון לפי סוג ולפי שומר.|FR-20
+S-05|4|דיווח: סוג, שעה, הערה ותגיות. לחיצה פותחת כרטיס.|FR-21.1
+S-05|5|"ממתין לשליחה".|FR-21.5
+S-06|1|התמונה במסך מלא.|FR-21.3
+S-06|2|לחיצה או "חזרה" סוגרת רק את התמונה.|FR-21.3
+-->
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> צילום מסך: יומן משמרת</div>
+    <div class="shots"><div><img src="../src/shots/s05.jpg" alt="">S-05 יומן משמרת</div></div>
+  </figure>
+  <h3>הטקסטים במסך</h3>
+  <table>
+    <thead><tr><th style="width:30%">מתי</th><th>הטקסט המדויק</th></tr></thead>
+    <tbody>
+      <tr><td>כותרת</td><td>"יומן משמרת" · "יומן משותף לכל השומרים. כל יום בלוח הוא לילה אחד."</td></tr>
+      <tr><td>ספירה</td><td>"אין דיווחים" / "דיווח אחד" / "{N} דיווחים"; "תמונה אחת" / "{N} תמונות"</td></tr>
+      <tr><td>רשימה ריקה</td><td>הלילה: "עדיין אין דיווחים הלילה. דיווח חדש נשלח מהלשונית "דיווח"." · לילה אחר: "אין דיווחים בלילה הזה." · אחרי סינון: "אין דיווחים שמתאימים לסינון."</td></tr>
+      <tr><td>טעינה / שגיאה</td><td>"טוען…" / "לא הצלחנו לטעון את היומן."</td></tr>
+      <tr><td>כרטיס</td><td>"כן" / "לא סומן" · "סוג דריכה" · "לא נטענה, לחצו לנסות שוב"</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>נתונים, טעינה וחיבור חלש</h2></div>
+  <p><b>קריאה:</b> <code>watchShiftReports(from, to)</code> לשבוע אחד בכל פעם (7 לילות), ממוין לפי <code>shift</code>, בזמן אמת. כך מכסת הקריאות של Firestore לא נשחקת (R-03). התמונות נטענות מ-<code>reportPhotos</code> רק כשהכרטיס נפתח (<code>loadPhoto</code>).</p>
+  <p><b>לוגיקה טהורה:</b> <code>log_data.dart</code> מחשב מהמצב את הלילות, הספירות, השומרים, המסנן בפועל, הרשימה וההודעה, בלי תצוגה, כדי שאפשר לבדוק אותו לבד.</p>
+  <table>
+    <thead><tr><th style="width:30%">מצב</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td>אין קליטה</td><td>היומן מוצג מהמטמון; דיווחים חדשים של אחרים לא מגיעים עד שהקליטה חוזרת.</td></tr>
+      <tr><td>תמונה לא במטמון ואין קליטה</td><td>"לא נטענה, לחצו לנסות שוב".</td></tr>
+      <tr><td>שגיאת קריאה</td><td>"לא הצלחנו לטעון את היומן."</td></tr>
+      <tr><td>חצות עבר בזמן שהיומן פתוח</td><td>הלילה הנבחר לא משתנה לבד (כמו במקור, פער 27); "הלילה" מעביר ללילה הנוכחי.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>log_data_test</code> (9): לילות, ספירות, סינון, תקלה 4, דיווחים מהתור.</li>
+      <li><code>log_view_test</code> (7): מעבר שבועות, כרטיס, הגדלה ו"חזרה".</li>
+      <li><code>format_shift_test</code> (5): גבולות הלילה ב-12:00.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>מול <code>log-light.jpg</code> ו-<code>report-card-light.jpg</code>.</li>
+      <li>הגדלת תמונה ו"חזרה".</li>
+      <li>דפדוף שבועות נבדק רק בבדיקות אוטומטיות; נכנס לבדיקה של M7.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td>יומן משותף לכולם</td><td>שומר צריך לדעת מה נעשה לפניו; הקב"ט רואה הכול בכל מקרה.</td></tr>
+      <tr><td>תקלה 4 תוקנה</td><td>מסנן שנתקע בלי דרך לבטל אותו נראה כמו יומן ריק.</td></tr>
+      <tr><td>בלי זום בתמונה, בלי ניסיון חוזר אוטומטי</td><td>כמו במקור; ניסיון חוזר אוטומטי בלי קליטה מבזבז סוללה ומכסה.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-LOG-1</td><td>מכסת הקריאות היומית (50,000) נגמרת אם היומן נפתח הרבה.</td><td>שבוע אחד בכל פעם; תמונות רק בפתיחת כרטיס; מדידה בחודש הראשון.</td></tr>
+      <tr><td class="id">Q-03</td><td>כמה זמן לשמור דיווחים ותמונות?</td><td>הקב"ט והנהלת האתר.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

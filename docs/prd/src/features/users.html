@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: ניהול שומרים</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: ניהול שומרים · גרסה 1.0"; } @bottom-left { content: "8.12.2026"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">ניהול שומרים</div>
+      <div class="cover-sub">מי נכנס למערכת: רישום, עריכה, השבתה מיידית ותיעוד של כל פעולה</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · User Management</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill done">בנוי ונבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · MVP</div></div>
+    <div class="meta"><div class="k">דרישות במסמך הראשי</div><div class="v ltr">FR-01 – FR-03, FR-31 – FR-36</div></div>
+    <div class="meta"><div class="k">מסכים</div><div class="v ltr">S-01, S-12 – S-14</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">מגישים</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>המסמך הראשון של היכולת: רישום, עריכה, השבתה, "שינויים אחרונים", והקשר לכניסה ולניתוק, מתוך הקוד הבנוי.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר ומקום במוצר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה עובד</h4>
+      <div class="toc-row"><span class="n">07</span>מסכים וטקסטים</div>
+      <div class="toc-row"><span class="n">08</span>נתונים, חשבונות ואבטחה</div></div>
+    <div class="toc-group grp-d"><h4>ד · איכות והמשך</h4>
+      <div class="toc-row"><span class="n">09</span>בדיקות וקבלה</div>
+      <div class="toc-row"><span class="n">10</span>החלטות, סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומשתמש באותם מזהים. מזהה עם נקודה (למשל FR-32.2) הוא פירוט של הדרישה הראשית. כל הנתונים מדומים: השמות, מספרי הזהות והטלפונים מומצאים.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר ומקום במוצר</h2></div>
+  <p class="lead">"רק מי שרשום כאן יכול להיכנס למערכת." אין הרשמה עצמית: הקב"ט רושם כל שומר וקב"ט עם שם, תעודת זהות, טלפון ותפקיד, עורך אותם, ומשבית מי שעזב. השבתה חוסמת גישה מיד, גם למי שמחובר כרגע. כל פעולה נרשמת ב"שינויים אחרונים" עם מי ביצע, על מי ומתי.</p>
+  <div class="cols">
+    <div class="card"><h4>מה יש ביכולת</h4><ul class="tight">
+      <li>רשימת "פעילים" ו"לא פעילים".</li><li>רישום שומר (S-13) וכרטיס משתמש (S-14).</li>
+      <li>השבתה בשתי לחיצות והפעלה מחדש.</li><li>"שינויים אחרונים" וחיוג מהכרטיס.</li></ul></div>
+    <div class="card"><h4>קשר ליכולות אחרות</h4><ul class="tight">
+      <li><b>כניסה (S-01):</b> רק משתמש רשום ופעיל נכנס, עם ת.ז בלבד.</li>
+      <li><b>כל המסכים:</b> <code>users.active</code> בכללי האבטחה הוא מה שבאמת חוסם גישה.</li>
+      <li><b>שם השומר</b> נשמר בכל דיווח וסימון (<code>guardName</code>) ונבדק מול השם כאן.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>בקבוצת צ'אט, שומר שעזב נשאר עם כל ההיסטוריה של האתר בטלפון, ואין שליטה במי רואה מה. הקב"ט צריך לשלוט במי נכנס, בלי מתכנת, ולדעת מי שינה מה.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:16%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G-7</td><td>כולם עוברים לאפליקציה</td><td>אחוז השומרים הפעילים שנכנסו ושלחו דיווח בכל משמרת</td><td>100% תוך שבועיים</td></tr>
+      <tr><td class="id">M-USR-1</td><td>השבתה מיידית</td><td>זמן מ"השבתה" עד שהמשתמש המחובר מנותק, עם קליטה (NFR-08)</td><td>≤ 5 שניות</td></tr>
+      <tr><td class="id">M-USR-2</td><td>רישום מהיר</td><td>זמן רישום שומר חדש עד שהוא יכול להיכנס</td><td>≤ 1 דקה</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">מי</th><th>מותר</th><th style="width:40%">אסור</th></tr></thead>
+    <tbody>
+      <tr><td><b>קב"ט</b></td><td>לראות את כל המשתמשים, ת.ז וטלפונים; לרשום; לערוך שם, תפקיד וטלפון; להשבית ולהפעיל; לראות "שינויים אחרונים".</td><td>לשנות את התפקיד שלו או להשבית את עצמו (רק קב"ט אחר); לשנות ת.ז אחרי רישום; לערוך או למחוק את "שינויים אחרונים".</td></tr>
+      <tr><td><b>שומר</b></td><td>לקרוא את הפרופיל של עצמו (שם ותפקיד).</td><td>לראות את הלשונית, ת.ז או טלפונים של אף אחד.</td></tr>
+      <tr><td><b>מושבת</b></td><td>לנסות להיכנס ולקבל הודעה ברורה.</td><td>כל השאר.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>רשימה, רישום, עריכה, השבתה והפעלה.</li><li>"שינויים אחרונים" (20 האחרונים).</li>
+      <li>חיוג מהכרטיס.</li><li>ניתוק מיידי של מושבת.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>סיסמה אישית או קוד חד-פעמי (Q-02, R-04).</li><li>מחיקת משתמש (השבתה במקום, כדי שההיסטוריה תישאר).</li>
+      <li>שיבוץ משמרות, נוכחות ושכר (FR-46).</li><li>הרשמה עצמית.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">FR-01 – FR-03 · כניסה וניתוק</td></tr>
+      <tr><td class="id">FR-01.1</td><td>כניסה עם ת.ז בלבד: <span class="ltr">5–9</span> ספרות, משלימים אפסים, ספרת ביקורת. לא תקין: "מספר תעודת הזהות לא תקין." בלי בקשה לשרת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-02.1</td><td>הודעות: "תעודת הזהות לא רשומה במערכת. לרישום פנו לקב"ט." · "המשתמש לא פעיל. לפרטים פנו לקב"ט." · "אין חיבור לרשת. נסו שוב כשיש קליטה." · יותר מדי ניסיונות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-03.1</td><td>האפליקציה מאזינה לפרופיל של המחובר; כש-<code>active</code> נהיה <code>false</code> היא מנתקת ומציגה "המשתמש לא פעיל. לפרטים פנו לקב"ט." ניתוק יזום לא זורק שגיאה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-31 · רשימה</td></tr>
+      <tr><td class="id">FR-31.1</td><td>"פעילים (N)" ו"לא פעילים (N)", ממוינים לפי שם. לכל משתמש ראשי תיבות, שם, תגית תפקיד, "אני" ו"לא פעיל".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-32 · רישום</td></tr>
+      <tr><td class="id">FR-32.1</td><td>"שם מלא" (<b>החלטה:</b> <span class="ltr">2–60</span> תווים, כמו בכללים; במקור בלי הגבלה), "תעודת זהות", "טלפון נייד" (רשות, 05X-XXXXXXX), "תפקיד" (שומר / קב"ט). "מרגע הרישום אפשר להיכנס עם תעודת הזהות."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-32.2</td><td>בדיקות: "יש להזין שם מלא." · "מספר תעודת הזהות לא תקין." · "מספר הנייד לא תקין (05X-XXXXXXX)." · "כבר רשום משתמש עם תעודת הזהות הזו."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-32.3</td><td>יצירת חשבון ב-Firebase Auth במופע נפרד, כך שהקב"ט לא מתנתק. אם החשבון כבר קיים (רישום קודם שנקטע), משתמשים בו. אם הוא קיים ואי אפשר להיכנס אליו: "כבר קיים חשבון כניסה לתעודת הזהות הזו, ואי אפשר להשתמש בו. פנו למי שמתחזק את המערכת."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-32.4</td><td>batch אחד: <code>users</code>, <code>userPrivate</code> ו-<code>audit</code>. הצלחה: "{שם} נרשם/ה". <b>החלטה:</b> בלי שרת דקה: "אין חיבור לרשת. נסו שוב כשיש קליטה." (במקור ממתין בלי סוף).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-33 – FR-34 · עריכה, השבתה והפעלה</td></tr>
+      <tr><td class="id">FR-33.1</td><td>כרטיס: ת.ז (קריאה בלבד), טלפון ("לא נרשם" אם אין), שם, תפקיד. "שמירת שינויים" מופיע רק אחרי שינוי; "הפרטים נשמרו", והכרטיס נשאר פתוח.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-33.2</td><td>בכרטיס של עצמו: אין שינוי תפקיד ואין השבתה, ו"את התפקיד וההשבתה של עצמך משנה קב"ט אחר." השרת דוחה גם הוא ("אי אפשר לשנות את התפקיד של עצמך.", "אי אפשר להשבית את עצמך.").</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-34.1</td><td>"השבתה (חוסם גישה מיד)" ← "לחצו שוב לאישור השבתה" ← "המשתמש הושבת". "הפעלה מחדש" בלחיצה אחת ← "המשתמש הופעל מחדש".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">FR-35 – FR-36 · שינויים אחרונים וחיוג</td></tr>
+      <tr><td class="id">FR-35.1</td><td>20 האחרונים, מהחדש לישן: פעולה (רישום, עדכון פרטים, השבתה, הפעלה מחדש), על מי, "(על ידי {קב"ט})", ומתי. פעולה לא מוכרת מוצגת בערך הגולמי שלה (פער 35).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-36.1</td><td>הטלפון בכרטיס הוא קישור <code>tel:</code> (<code>url_launcher</code>); כישלון נבלע בשקט.</td><td class="c"><span class="pill could">Could</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <div class="us"><div class="us-h"><span class="id">US-12</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לרשום שומר חדש, כדי שיוכל להיכנס כבר במשמרת הראשונה שלו.</span><span class="fr">FR-31, FR-32, FR-35</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>ממלא שם, ת.ז, טלפון ותפקיד ולוחץ "רישום": "{שם} נרשם/ה", השומר ב"פעילים" וב"שינויים אחרונים", ונכנס עם הת.ז.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td>ת.ז רשומה: "כבר רשום משתמש עם תעודת הזהות הזו." · בלי שרת דקה: "אין חיבור לרשת. נסו שוב כשיש קליטה."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>טלפון לא בפורמט: "מספר הנייד לא תקין (05X-XXXXXXX)."; טלפון ריק מותר.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-02</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה שמשתמש שהשבתתי ינותק מיד.</span><span class="fr">FR-03, FR-34</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td>"השבתה" ואז "לחצו שוב לאישור השבתה": המשתמש ב"לא פעילים", ובטלפון שלו מסך הכניסה עם "המשתמש לא פעיל. לפרטים פנו לקב"ט."</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td>בכרטיס של עצמי אין השבתה ואין שינוי תפקיד. לחיצה אחת על "השבתה" לא משביתה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-USR-1</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לעדכן טלפון של שומר ולהתקשר אליו, כדי להשיג אותו כשמשהו לא בסדר.</span><span class="fr">FR-33.1, FR-36</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בכרטיס של שומר · <b>כאשר</b> אני משנה טלפון ולוחץ "שמירת שינויים" · <b>אז</b> "הפרטים נשמרו", הכרטיס נשאר פתוח, ולחיצה על הטלפון פותחת את החייגן.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמחקתי את הטלפון · <b>כאשר</b> אני שומר · <b>אז</b> השדה נמחק מ-<code>userPrivate</code> ומוצג "לא נרשם".</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה עובד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסכים וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: שומרים, רישום וכרטיס משתמש (S-12 – S-14)</div>
+    <!--WF:S-12,S-13,S-14-->
+    <!--LEGEND
+S-12|1|"+ רישום שומר" פותח את S-13.|FR-32
+S-12|2|משתמש פעיל: ראשי תיבות, שם ותגיות. לחיצה פותחת את S-14.|FR-31.1
+S-12|3|"לא פעילים".|FR-31.1
+S-12|4|"שינויים אחרונים".|FR-35.1
+S-13|1|שם מלא.|FR-32.1
+S-13|2|תעודת זהות.|FR-32.1
+S-13|3|טלפון נייד (רשות).|FR-32.1
+S-13|4|תפקיד.|FR-32.1
+S-13|5|"רישום"; שגיאה מעליו.|FR-32.2
+S-14|1|ת.ז, לא ניתנת לשינוי.|FR-33.1
+S-14|2|טלפון; לחיצה מחייגת.|FR-36.1
+S-14|3|עריכת שם וטלפון.|FR-33.1
+S-14|4|תפקיד; לא בכרטיס של עצמו.|FR-33.2
+S-14|5|"שמירת שינויים" רק אחרי שינוי.|FR-33.1
+S-14|6|"השבתה" בשתי לחיצות, או "הפעלה מחדש".|FR-34.1
+-->
+  </figure>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 2 ·</span> צילומי מסך</div>
+    <div class="shots">
+      <div><img src="../src/shots/s01.jpg" alt="">S-01 כניסה</div>
+      <div><img src="../src/shots/s12.jpg" alt="">S-12 שומרים</div>
+      <div><img src="../src/shots/s13.jpg" alt="">S-13 רישום שומר</div>
+      <div><img src="../src/shots/s14.jpg" alt="">S-14 כרטיס משתמש</div>
+    </div>
+  </figure>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>נתונים, חשבונות ואבטחה</h2></div>
+  <table>
+    <thead><tr><th style="width:16%">אוסף</th><th>שדות</th><th style="width:34%">כלל</th></tr></thead>
+    <tbody>
+      <tr><td><code>users/{uid}</code></td><td><code>name</code>, <code>role</code>, <code>active</code>, <code>createdAt</code>, <code>createdBy</code></td><td>המשתמש קורא את עצמו; קב"ט קורא הכול וכותב (<code>validProfile</code>); לא משנה את התפקיד שלו ולא משבית את עצמו.</td></tr>
+      <tr><td><code>userPrivate/{uid}</code></td><td><code>idNumber</code> (9 ספרות, רק ברישום), <code>phone</code> (<code>05XXXXXXXX</code>)</td><td>רק קב"ט קורא וכותב; ת.ז לא משתנה; <code>validPhone</code>.</td></tr>
+      <tr><td><code>audit/{id}</code></td><td><code>action</code>, <code>actorUid</code>, <code>actorName</code>, <code>targetUid</code>, <code>targetName</code>, <code>at</code></td><td>רק קב"ט, בשמו, עם שעת השרת, 4 פעולות מוגדרות. בלי עדכון ומחיקה.</td></tr>
+    </tbody>
+  </table>
+  <p><b>חשבונות:</b> הכניסה היא בת.ז בלבד, ולכן האפליקציה גוזרת ממנה את שם המשתמש והסיסמה של החשבון ב-Firebase Auth (<code>idToEmail</code>, <code>idToPassword</code>), כמו במקור. מה שבאמת חוסם גישה הוא <code>users.active</code> בכללי האבטחה. ת.ז וטלפון באוסף נפרד כדי ששומר לא יראה אותם (NFR-11).</p>
+  <p><b>משתמשי בדיקה (מדומים):</b> <code>000000018</code> קב"ט, <code>000000026</code> ו-<code>000000067</code> שומרים, <code>000000034</code> לא פעיל.</p>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>איכות והמשך</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>בדיקות וקבלה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בדיקות אוטומטיות</h4><ul class="tight">
+      <li><code>users_data_test</code> (20): בדיקות הטופס, הפעולות, חשבון קיים, ויתור אחרי דקה.</li>
+      <li><code>users_view_test</code> (12): רשימה, רישום, כרטיס, השבתה בשתי לחיצות.</li>
+      <li><code>auth_test</code> (10), <code>session_test</code> (7), <code>profile_test</code> (8): כניסה, ניתוק, פרופיל.</li></ul></div>
+    <div class="card"><h4>בדיקה ידנית בטלפון</h4><ul class="tight">
+      <li>מול <code>users-light.jpg</code>, <code>add-user-dark.jpg</code>, <code>user-card-dark.jpg</code>.</li>
+      <li>עריכת טלפון, השבתה והפעלה, "שינויים אחרונים", רישום וכניסה של המשתמש החדש.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>החלטות, סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th style="width:28%">החלטה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td>שם עד 60 תווים בטופס</td><td>הכללים דוחים יותר; עדיף שהטופס יגיד את זה.</td></tr>
+      <tr><td>ויתור אחרי דקה</td><td>במקור הכפתור נתקע על "רושם…" בלי סוף.</td></tr>
+      <tr><td>השבתה ולא מחיקה</td><td>הדיווחים והסימונים של השומר נשארים מקושרים אליו.</td></tr>
+      <tr><td>פערים 35–38 כמו במקור</td><td>לפי ההשלמות.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:34%">התמודדות / ממי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-04</td><td>הסיסמה נגזרת מהת.ז; מי שיודע ת.ז יכול להיכנס בשם השומר.</td><td>רק רשום ופעיל נכנס; השבתה מיידית. לפני שימוש אמיתי: Q-02.</td></tr>
+      <tr><td class="id">Q-02</td><td>קוד חד-פעמי, סיסמה אישית או PIN?</td><td>הצוות והקב"ט, לפני M7.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

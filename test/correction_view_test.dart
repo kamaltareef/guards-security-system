@@ -158,6 +158,76 @@ void main() {
     );
   });
 
+  group('closing a started correction asks first', () {
+    Future<void> openForm(WidgetTester tester) async {
+      final b = await _open(tester, '000000026');
+      final r = _close(b, shift: tonight);
+      await tester.pumpAndSettle();
+      await _openCard(tester, r);
+      await _tap(tester, find.byKey(const Key('correct')));
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    final form = find.byKey(const Key('correction-form'));
+    const question = 'לסגור בלי לשמור? מה שכתבת בתיקון יימחק.';
+
+    testWidgets('untouched: "back" closes without asking', (tester) async {
+      await openForm(tester);
+      await back(tester);
+      expect(find.text(question), findsNothing);
+      expect(form, findsNothing);
+      expect(find.byKey(const Key('report-card')), findsOneWidget);
+    });
+
+    testWidgets('"back": keep editing, then close', (tester) async {
+      await openForm(tester);
+      await _reason(tester, 'סיבה');
+      await back(tester);
+      expect(find.text(question), findsOneWidget);
+
+      await tester.tap(find.text('המשך עריכה'));
+      await tester.pumpAndSettle();
+      expect(form, findsOneWidget);
+      expect(find.text('סיבה'), findsOneWidget);
+
+      await back(tester);
+      await tester.tap(find.text('סגירה'));
+      await tester.pumpAndSettle();
+      expect(form, findsNothing);
+      expect(find.byKey(const Key('report-card')), findsOneWidget);
+    });
+
+    testWidgets('tapping outside asks too', (tester) async {
+      await openForm(tester);
+      await _tap(tester, find.byKey(const Key('alarm')));
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text(question), findsOneWidget);
+    });
+
+    testWidgets('dragging down does not close it', (tester) async {
+      await openForm(tester);
+      await _reason(tester, 'סיבה');
+      await tester.drag(find.text('תיקון דיווח'), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(form, findsOneWidget);
+    });
+
+    testWidgets('"ביטול" and a successful save close without asking', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await _reason(tester, 'סיבה');
+      await _tap(tester, find.byKey(const Key('correction-cancel')));
+      expect(find.text(question), findsNothing);
+      expect(form, findsNothing);
+    });
+  });
+
   testWidgets('switching the alarm resets the mode', (tester) async {
     final b = await _open(tester, '000000026');
     final r = _close(b, shift: tonight);

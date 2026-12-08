@@ -156,6 +156,7 @@ class ReportCard extends ConsumerWidget {
                       onPressed: () => showAppSheet<void>(
                         context,
                         (_) => CorrectionForm(report: r, profile: profile),
+                        enableDrag: false,
                       ),
                     ),
                   ),

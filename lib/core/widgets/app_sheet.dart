@@ -4,7 +4,13 @@ import '../theme/tokens.dart';
 
 /// `Sheet`: חלונית שעולה מלמטה, עד 82% מהגובה, עם ידית. נבנית מחדש בכל פתיחה,
 /// כך ששום אישור (כמו "לחצו שוב") לא נשאר אחרי סגירה (תקלה 2 בחלק 9).
-Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
+/// [enableDrag] `false` בחלונית עם טופס ששואל לפני סגירה (`PopScope`): גרירה
+/// למטה סוגרת ב-`Navigator.pop` ולא שואלת.
+Future<T?> showAppSheet<T>(
+  BuildContext context,
+  WidgetBuilder builder, {
+  bool enableDrag = true,
+}) {
   final t = context.tokens;
   // useSafeArea מוריד את השוליים מבפנים, ולכן לוקחים אותם מבחוץ, כמו
   // env(safe-area-inset-bottom) ב-Web. בלי זה השורה האחרונה נבלעת מתחת לפס הניווט.
@@ -13,6 +19,7 @@ Future<T?> showAppSheet<T>(BuildContext context, WidgetBuilder builder) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    enableDrag: enableDrag,
     backgroundColor: t.surface,
     barrierColor: AppTokens.sheetBackdrop,
     constraints: BoxConstraints(

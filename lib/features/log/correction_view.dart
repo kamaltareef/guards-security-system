@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/controls.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
@@ -124,111 +125,131 @@ class _CorrectionFormState extends ConsumerState<CorrectionForm> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final type = _r.type;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        key: const Key('correction-form'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'תיקון דיווח',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: t.ink,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${type.label} · ${ltr(fmtTime(_r.time))} · ${_r.guardName}',
-            style: TextStyle(fontSize: 14, color: t.muted),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: t.surface2,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              'הסוג, השעה והשם לא משתנים.',
-              style: TextStyle(fontSize: 14, color: t.muted),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (type.alarm != null) ...[
-            AlarmFields(
-              type: type,
-              alarm: _draft.alarm,
-              mode: _draft.alarmMode,
-              onAlarm: (v) => setState(() => _draft = _draft.withAlarm(v)),
-              onMode: (m) => setState(() => _draft = _draft.withAlarmMode(m)),
-            ),
-            const SizedBox(height: 16),
-          ],
-          // בסיור אין תמונות (FR-48.6).
-          if (type.photos) ...[
-            const FormLabel('תמונות'),
-            PhotoGrid(
-              locked: [
-                for (final (i, p) in _r.photos.indexed)
-                  _LockedThumb(path: p.path, index: i),
-              ],
-              photos: _draft.newPhotos,
-              canAdd: _room > 0,
-              onAdd: _addPhotos,
-              onRemove: _removePhoto,
-            ),
-            const SizedBox(height: 16),
-          ],
-          FormLabel(
-            type == ReportType.problem
-                ? 'מה הבעיה?'
-                : type.noteRequired
-                ? 'הערה'
-                : 'הערה (רשות)',
-          ),
-          NoteField(
-            controller: _note,
-            hint: 'משהו שכדאי לדעת?',
-            onChanged: (v) => setState(() => _draft = _draft.withNote(v)),
-          ),
-          const SizedBox(height: 16),
-          const FormLabel('למה מתקנים?'),
-          NoteField(
-            fieldKey: const Key('correction-reason'),
-            controller: _reason,
-            hint: 'למשל: סימנתי סוג דריכה לא נכון',
-            maxLength: maxReasonLength,
-            onChanged: (v) => setState(() => _draft = _draft.withReason(v)),
-          ),
-          const SizedBox(height: 10),
-          Semantics(
-            liveRegion: true,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 14 * 1.5),
-              child: Text(
-                _err,
-                key: const Key('correction-error'),
-                style: const TextStyle(fontSize: 14, color: AppTokens.danger),
+    // "חזרה" או לחיצה בחוץ לא מוחקות תיקון שהתחילו בלי לשאול. גרירה למטה כבויה
+    // בחלונית הזאת (showAppSheet), כי היא סוגרת בלי לעבור כאן.
+    return PopScope(
+      canPop: !_busy && !correctionTouched(_r, _draft),
+      onPopInvokedWithResult: (didPop, _) => _confirmClose(didPop),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          key: const Key('correction-form'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'תיקון דיווח',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: t.ink,
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          PrimaryButton(
-            key: const Key('correction-save'),
-            text: _busy ? 'שומר…' : 'שמירת התיקון',
-            onPressed: _busy ? null : _save,
-          ),
-          const SizedBox(height: 8),
-          SecondaryButton(
-            key: const Key('correction-cancel'),
-            text: 'ביטול',
-            onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              '${type.label} · ${ltr(fmtTime(_r.time))} · ${_r.guardName}',
+              style: TextStyle(fontSize: 14, color: t.muted),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.surface2,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'הסוג, השעה והשם לא משתנים.',
+                style: TextStyle(fontSize: 14, color: t.muted),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (type.alarm != null) ...[
+              AlarmFields(
+                type: type,
+                alarm: _draft.alarm,
+                mode: _draft.alarmMode,
+                onAlarm: (v) => setState(() => _draft = _draft.withAlarm(v)),
+                onMode: (m) => setState(() => _draft = _draft.withAlarmMode(m)),
+              ),
+              const SizedBox(height: 16),
+            ],
+            // בסיור אין תמונות (FR-48.6).
+            if (type.photos) ...[
+              const FormLabel('תמונות'),
+              PhotoGrid(
+                locked: [
+                  for (final (i, p) in _r.photos.indexed)
+                    _LockedThumb(path: p.path, index: i),
+                ],
+                photos: _draft.newPhotos,
+                canAdd: _room > 0,
+                onAdd: _addPhotos,
+                onRemove: _removePhoto,
+              ),
+              const SizedBox(height: 16),
+            ],
+            FormLabel(
+              type == ReportType.problem
+                  ? 'מה הבעיה?'
+                  : type.noteRequired
+                  ? 'הערה'
+                  : 'הערה (רשות)',
+            ),
+            NoteField(
+              controller: _note,
+              hint: 'משהו שכדאי לדעת?',
+              onChanged: (v) => setState(() => _draft = _draft.withNote(v)),
+            ),
+            const SizedBox(height: 16),
+            const FormLabel('למה מתקנים?'),
+            NoteField(
+              fieldKey: const Key('correction-reason'),
+              controller: _reason,
+              hint: 'למשל: סימנתי סוג דריכה לא נכון',
+              maxLength: maxReasonLength,
+              onChanged: (v) => setState(() => _draft = _draft.withReason(v)),
+            ),
+            const SizedBox(height: 10),
+            Semantics(
+              liveRegion: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 14 * 1.5),
+                child: Text(
+                  _err,
+                  key: const Key('correction-error'),
+                  style: const TextStyle(fontSize: 14, color: AppTokens.danger),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            PrimaryButton(
+              key: const Key('correction-save'),
+              text: _busy ? 'שומר…' : 'שמירת התיקון',
+              onPressed: _busy ? null : _save,
+            ),
+            const SizedBox(height: 8),
+            SecondaryButton(
+              key: const Key('correction-cancel'),
+              text: 'ביטול',
+              onPressed: _busy ? null : () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _confirmClose(bool didPop) async {
+    if (didPop || _busy) return;
+    final ok = await showConfirmDialog(
+      context,
+      text: 'לסגור בלי לשמור? מה שכתבת בתיקון יימחק.',
+      confirm: 'סגירה',
+      cancel: 'המשך עריכה',
+      danger: true,
+    );
+    if (ok && mounted) Navigator.of(context).pop();
   }
 }
 

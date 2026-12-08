@@ -120,6 +120,17 @@ ReportContent correctedContent(
 
 final _placeholder = DraftPhoto(bytes: Uint8List(0), w: 0, h: 0);
 
+/// יש בטופס משהו שיאבד בסגירה: שינוי בתוכן, תמונה חדשה או סיבה. לפי זה
+/// שואלים לפני סגירה ("חזרה" או לחיצה בחוץ).
+bool correctionTouched(Report r, CorrectionDraft d) {
+  final start = CorrectionDraft.of(r);
+  return d.newPhotos.isNotEmpty ||
+      d.reason.trim().isNotEmpty ||
+      d.note != start.note ||
+      d.alarm != start.alarm ||
+      d.alarmMode != start.alarmMode;
+}
+
 /// בדיקות לפני שמירה (FR-48.8). מחזיר הודעת שגיאה או `''`.
 String validateCorrection(Report r, CorrectionDraft d) {
   // אותן בדיקות של טופס הדיווח, על התוכן החדש. התמונות הקיימות נספרות.

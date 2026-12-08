@@ -137,6 +137,18 @@ void main() {
     });
   });
 
+  test('correctionTouched: anything that closing would lose', () {
+    final r = _close();
+    final start = CorrectionDraft.of(r);
+    expect(correctionTouched(r, start), isFalse);
+    expect(correctionTouched(r, start.withReason('  ')), isFalse);
+    expect(correctionTouched(r, start.withReason('סיבה')), isTrue);
+    expect(correctionTouched(r, start.withNote('שער 3 נסגר')), isTrue);
+    expect(correctionTouched(r, start.withAlarm(false)), isTrue);
+    expect(correctionTouched(r, start.withAlarmMode(AlarmMode.full)), isTrue);
+    expect(correctionTouched(r, start.withPhotos([_photo])), isTrue);
+  });
+
   group('validateCorrection', () {
     test('opens with the current values', () {
       final d = CorrectionDraft.of(_close());

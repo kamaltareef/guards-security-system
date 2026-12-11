@@ -274,7 +274,9 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <table>
     <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
     <tbody><tr><td class="id">1.0</td><td>8.12.2026</td><td>האפיון הראשון, לפי ההחלטות של 8.12: כיול של 3 נקודות והדמיית הליכה, QR ואחריו NFC, והרחבת כללי האבטחה.</td></tr>
-      <tr><td class="id">1.1</td><td>8.12.2026</td><td>כמה סיורים בכל משמרת, כל אחד עם משימה משלו בצ'ק ליסט (S-25); בחירת "סיור" בלשונית הדיווח מובילה לדף הסיור (S-24). נוספו FR-43.16 – FR-43.18, US-TRK-6, השדות <code>itemId</code> ו-<code>patrolId</code>, והמצב <code>cancelled</code>. אין סיור בלי תיעוד: "ביצעתי סיור" יוצא, וסיור נרשם רק אחרי שכל נקודות הביקורת הפעילות נסרקו (FR-43.18). הנקודות שצריך לסרוק נקבעות בתחילת הסיור (<code>expected</code>, <code>scannedIds</code>).</td></tr></tbody>
+      <tr><td class="id">1.1</td><td>8.12.2026</td><td>כמה סיורים בכל משמרת, כל אחד עם משימה משלו בצ'ק ליסט (S-25); בחירת "סיור" בלשונית הדיווח מובילה לדף הסיור (S-24). נוספו FR-43.16 – FR-43.18, US-TRK-6, השדות <code>itemId</code> ו-<code>patrolId</code>, והמצב <code>cancelled</code>. אין סיור בלי תיעוד: "ביצעתי סיור" יוצא, וסיור נרשם רק אחרי שכל נקודות הביקורת הפעילות נסרקו (FR-43.18). הנקודות שצריך לסרוק נקבעות בתחילת הסיור (<code>expected</code>, <code>scannedIds</code>).</td></tr>
+      <tr><td class="id">1.2</td><td>8.12.2026</td><td>ברקוד התחלה וברקוד סיום לכל אתר (FR-43.19, FR-43.20, FR-44.13): "התחלת סיור" פותח את המצלמה, והסיור מתחיל רק בברקוד ההתחלה; ברקוד הסיום שומר. בסיכום אין הערה ואין שמירה.</td></tr>
+      <tr><td class="id">1.3</td><td>12.12.2026</td><td>תכולת Sprint 01 (סעיף 4): מה מומש בגרסה המוגשת ומה נדחה ל-Sprint 02, ועמודת מצב בתוכנית המימוש (סעיף 12).</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -297,7 +299,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <div class="toc-row"><span class="n">12</span>תוכנית מימוש ובדיקות</div>
       <div class="toc-row"><span class="n">13</span>סיכונים ושאלות פתוחות</div></div>
   </div>
-  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard). מזהים חדשים: FR-43.n ו-FR-44.n, US-TRK-n, S-19 – S-23. היכולת עוד לא בנויה. כל המיקומים מדומים: נקודות הכיול של האתר המדומה מומצאות, ואין במסמך או בקוד קואורדינטות אמיתיות.</div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard). מזהים חדשים: FR-43.n ו-FR-44.n, US-TRK-n, S-19 – S-23. היכולת בנויה בחלקה: מה מומש ב-Sprint 01 ומה נדחה מפורט ב"תכולת Sprint 01" (סעיף 4). כל המיקומים מדומים: נקודות הכיול של האתר המדומה מומצאות, ואין במסמך או בקוד קואורדינטות אמיתיות.</div>
 </div>
 
 <div class="grp-a">
@@ -370,6 +372,17 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">T3</td><td><b>NFC</b></td><td>סריקת תג NFC באותו מסך; כתיבת הקוד לתג בידי הקב"ט (אנדרואיד).</td><td class="c"><span class="pill could">Could</span></td></tr>
     </tbody>
   </table>
+  <h3>תכולת Sprint 01 (הגשה 15.12.2026)</h3>
+  <p>היכולת נבנית בשלבים. בגרסה המוגשת ב-Sprint 01 ממומש הסיור המתועד עם סריקת QR, בלי מיקום. כל מה שמופיע בשורה הראשונה עובד באפליקציה ומכוסה בבדיקות אוטומטיות, והזרימה הראשית נבדקה בטלפון (התחלה, סריקה בכל סדר, שגיאות, ברקוד הסיום ושמירה). כל השאר במסמך מתוכנן לשלבים הבאים.</p>
+  <table>
+    <thead><tr><th style="width:24%">מצב</th><th>מה כולל</th><th style="width:22%">דרישות ומסכים</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill could">מומש ב-Sprint 01</span></td><td>נקודות ביקורת (חמשת השערים והמצלמה הדרומית באתר המדומה, עם קודים קבועים); סריקת QR במצלמה עם מסגרת, פנס והודעות שגיאה; ברקוד התחלה וברקוד סיום; סריקה בכל סדר, כל נקודה פעם אחת; סיור מתועד מהצ'ק ליסט (שלוש משימות סיור) ומלשונית הדיווח; הפס הפעיל בכל לשונית, דף הסיור, הסיכום וביטול; סיור נרשם רק כשכל הנקודות נסרקו, יחד עם דיווח <code>patrol</code> וסימון המשימה; הסיור הפעיל שמור בטלפון ושורד סגירה; סוף אוטומטי וסגירה ביציאה מהחשבון; כללי האבטחה בשרת.</td><td>FR-43.1, FR-43.2, FR-43.5 (בלי מפה ומרחק), FR-43.6, FR-43.9 – FR-43.11 (בלי מרחק), FR-43.16 – FR-43.20, FR-44.5 – FR-44.7, FR-44.13; S-20 (בלי מפה ומרחק), S-21, S-24, S-25</td></tr>
+      <tr><td><span class="pill should">Sprint 02</span></td><td>מסך הקוד לקב"ט: הצגת QR, "שיתוף להדפסה" ו"החלפת קוד", סימון נקודה כנקודת ביקורת מהטופס ותגית "ביקורת" בלשונית שכבות; סריקה בלי קליטה (נבדקת במצב טיסה); כרטיס הסיור ביומן עם הסריקות; מסלול GPS: הסכמה והרשאה, כיול 3 נקודות, הדמיית הליכה, תיעוד גם במסך נעול, המסלול והמרחק בדף הסיור ותצוגת הסיור ביומן.</td><td>FR-43.3, FR-43.4, FR-43.7, FR-43.8, FR-43.12 – FR-43.15, FR-44.1 – FR-44.4, FR-44.8, FR-44.9; S-22, S-23 (שלבים T1.3 בחלקו, T1.4, T2)</td></tr>
+      <tr><td><span class="pill wont">שלב 3</span></td><td>NFC: סריקת תג באותו מסך וכתיבת הקוד לתג.</td><td>FR-44.10 – FR-44.12 (T3)</td></tr>
+    </tbody>
+  </table>
+  <p>עד Sprint 02, בדף הסיור מופיע "מרחק: בלי מסלול", והקודים של האתר המדומה קבועים בקוד, כך שאפשר לבדוק סריקה אמיתית מקוד שמוצג על מסך אחר. בגרסת פיתוח יש במצלמה כפתורי "סריקה מדומה".</p>
   <div class="cols">
     <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
       <li>סיור אחד פעיל לכל שומר בכל רגע, וכמה סיורים בכל משמרת.</li><li>כניסה לסיור מהצ'ק ליסט ומלשונית הדיווח.</li><li>נקודות ביקורת הן נקודות קיימות במפה.</li>
@@ -812,16 +825,16 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <div class="sec-h"><span class="num">12</span><h2>תוכנית מימוש ובדיקות</h2></div>
   <p>אחרי תיקון דיווח (PRD-report-correction). commit קטן לכל שלב; לוגיקה טהורה עם בדיקות לפני כל מסך; כל שלב נבדק בטלפון.</p>
   <table>
-    <thead><tr><th class="id">#</th><th style="width:26%">שלב</th><th>מה עושים</th><th style="width:22%">בדיקות</th></tr></thead>
+    <thead><tr><th class="id">#</th><th style="width:20%">שלב</th><th>מה עושים</th><th style="width:20%">בדיקות</th><th class="c" style="width:13%">מצב</th></tr></thead>
     <tbody>
-      <tr><td class="id">T1.1</td><td>שכבת נתונים</td><td><code>PatrolRepository</code>, <code>CheckpointRepository</code>; השרת המדומה עם הכללים; נקודות ביקורת מדומות.</td><td><code>mock_patrols_test</code></td></tr>
-      <tr><td class="id">T1.2</td><td>סיור בלי מיקום</td><td><code>patrol_data.dart</code> (מצב, שעות, סיום אוטומטי, איזו משימה מסתמנת), <code>PatrolStore</code> בקובץ, הפס בכל הלשוניות, סיכום ושמירה. כמה משימות סיור בצ'ק ליסט (גם ב-<code>defaultTemplate</code>), והכניסה מלשונית הדיווח.</td><td><code>patrol_data_test</code>, <code>patrol_store_test</code></td></tr>
-      <tr><td class="id">T1.3</td><td>נקודות ביקורת ו-QR</td><td>טופס נקודה, מסך הקוד, hash, סריקה ושגיאות. בטלפון: מדבקות מודפסות.</td><td><code>checkpoint_data_test</code>, <code>patrol_view_test</code></td></tr>
-      <tr><td class="id">T1.4</td><td>ביומן</td><td>כרטיס סיור עם הסריקות.</td><td><code>log_view_test</code> מורחב</td></tr>
-      <tr><td class="id">T2.1</td><td>כיול והמרה</td><td><code>calibration.dart</code>: טרנספורמציה, מרחק, "מחוץ לאתר"; כיול מדומה; הדמיית הליכה.</td><td><code>calibration_test</code>, <code>walk_sim_test</code></td></tr>
-      <tr><td class="id">T2.2</td><td>תיעוד</td><td>הסכמה, הרשאה, <code>geolocator</code>, סינון, שירות קדמי, סוללה.</td><td>בדיקות עם זרם מיקומים מדומה; בטלפון</td></tr>
-      <tr><td class="id">T2.3</td><td>מסלול במפה</td><td>קו על <code>flutter_map</code> במסך הסיור ובכרטיס; "מסך מלא"; הסתרה משומר אחר.</td><td><code>patrol_view_test</code>, <code>log_view_test</code></td></tr>
-      <tr><td class="id">T3</td><td>NFC</td><td>קריאה בסריקה, כתיבה לקב"ט באנדרואיד. בטלפון: תגי NTAG213.</td><td>בטלפון בלבד (תוסף)</td></tr>
+      <tr><td class="id">T1.1</td><td>שכבת נתונים</td><td><code>PatrolRepository</code>, <code>CheckpointRepository</code>; השרת המדומה עם הכללים; נקודות ביקורת מדומות.</td><td><code>mock_patrols_test</code></td><td class="c"><span class="pill could">מומש</span></td></tr>
+      <tr><td class="id">T1.2</td><td>סיור בלי מיקום</td><td><code>patrol_data.dart</code> (מצב, שעות, סיום אוטומטי, איזו משימה מסתמנת), <code>PatrolStore</code> בקובץ, הפס בכל הלשוניות, סיכום ושמירה. כמה משימות סיור בצ'ק ליסט (גם ב-<code>defaultTemplate</code>), והכניסה מלשונית הדיווח.</td><td><code>patrol_data_test</code>, <code>patrol_store_test</code></td><td class="c"><span class="pill could">מומש</span></td></tr>
+      <tr><td class="id">T1.3</td><td>נקודות ביקורת ו-QR</td><td>טופס נקודה, מסך הקוד, hash, סריקה ושגיאות. בטלפון: מדבקות מודפסות. מומשו: hash, הסריקה במצלמה, ברקודי ההתחלה והסיום והשגיאות; טופס הנקודה ומסך הקוד ב-Sprint 02.</td><td><code>checkpoint_data_test</code>, <code>patrol_view_test</code></td><td class="c"><span class="pill should">בחלקו</span></td></tr>
+      <tr><td class="id">T1.4</td><td>ביומן</td><td>כרטיס סיור עם הסריקות.</td><td><code>log_view_test</code> מורחב</td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
+      <tr><td class="id">T2.1</td><td>כיול והמרה</td><td><code>calibration.dart</code>: טרנספורמציה, מרחק, "מחוץ לאתר"; כיול מדומה; הדמיית הליכה.</td><td><code>calibration_test</code>, <code>walk_sim_test</code></td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
+      <tr><td class="id">T2.2</td><td>תיעוד</td><td>הסכמה, הרשאה, <code>geolocator</code>, סינון, שירות קדמי, סוללה.</td><td>בדיקות עם זרם מיקומים מדומה; בטלפון</td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
+      <tr><td class="id">T2.3</td><td>מסלול במפה</td><td>קו על <code>flutter_map</code> במסך הסיור ובכרטיס; "מסך מלא"; הסתרה משומר אחר.</td><td><code>patrol_view_test</code>, <code>log_view_test</code></td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
+      <tr><td class="id">T3</td><td>NFC</td><td>קריאה בסריקה, כתיבה לקב"ט באנדרואיד. בטלפון: תגי NTAG213.</td><td>בטלפון בלבד (תוסף)</td><td class="c"><span class="pill wont">שלב 3</span></td></tr>
     </tbody>
   </table>
   <div class="callout"><div class="t">היכולת מוכנה כש…</div>US-TRK-1 – US-TRK-6 עוברים בטלפון (סיור אמיתי בבית או בחצר עם הדמיית הליכה וגם עם GPS, מצב טיסה, סגירת האפליקציה באמצע), M-TRK-3 ו-M-TRK-4 נמדדו, הבדיקות האוטומטיות עוברות, ו-CLAUDE.md והמסמך הראשי (FR-43, FR-44, NFR-12, חלק 12) מעודכנים.</div>

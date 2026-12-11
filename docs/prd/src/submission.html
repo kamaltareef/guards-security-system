@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – Sprint 01: הגשה</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · Sprint 01 · הגשה"; } @bottom-left { content: "15.12.2026"; } }
+.sub-cover { margin-bottom: 14px; }
+.sub-cover .cover-title { font-size: 24pt; }
+.sub-cover .cover-band { padding-top: 20px; padding-bottom: 18px; }
+.sub-cover .cover-meta { grid-template-columns: repeat(3, 1fr); }
+.link { font-size: 12pt; font-weight: 700; direction: ltr; unicode-bidi: isolate; color: var(--ink); text-decoration: none; }
+.files li { direction: ltr; text-align: right; }
+td.owner { font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="sub-cover">
+  <div class="cover-band">
+    <div class="cover-kicker">פיתוח אפליקציות מובייל חכמות · Sprint 01 – אפיון, פיתוח והגשת פיצ'רים</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">NightGuard – מערכת שומרים</div>
+      <div class="cover-sub">אפליקציית Flutter לשומרי לילה ולקב"ט: מפת האתר, דיווחים עם תמונות גם בלי קליטה, יומן משמרת, צ'ק ליסט וסיור מתועד</div>
+    </div></div>
+    <div class="cover-en">Sprint 01 submission · Flutter &amp; Dart</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">חברי הצוות</div><div class="v">כמאל טריף · מריה מטר</div></div>
+    <div class="meta"><div class="k">מועד הגשה</div><div class="v">15.12.2026</div></div>
+    <div class="meta"><div class="k">פלטפורמות</div><div class="v">Android · iOS</div></div>
+  </div>
+</div>
+
+<section class="sec">
+  <div class="sec-h" style="--g:var(--ink)"><span class="num">1</span><h2>קוד המקור</h2></div>
+  <p>המאגר ציבורי, ומכיל את כל הקוד, מסמכי ה-PRD וקובץ README עם תיאור המערכת והוראות הרצה:</p>
+  <p><a class="link" href="https://github.com/kamaltareef/guards-security-system">https://github.com/kamaltareef/guards-security-system</a></p>
+</section>
+
+<section class="sec">
+  <div class="sec-h" style="--g:var(--ink)"><span class="num">2</span><h2>חלוקת הפיצ'רים ותחומי האחריות</h2></div>
+  <p>לכל פיצ'ר מסמך PRD נפרד, ובשער של כל מסמך מופיע/ה האחראי/ת על האפיון והפיתוח שלו.</p>
+  <table>
+    <thead><tr><th class="id">#</th><th style="width:19%">פיצ'ר</th><th style="width:13%">אחראי/ת</th><th>מה כולל</th><th style="width:15%">מצב</th><th style="width:21%">PRD</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1</td><td>מפת האתר</td><td class="owner">מריה מטר</td><td>מפה עם מערכים ושכבות, סינון לפי שכבה ותת-שכבה, זום והתאמה למסך</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-map.pdf</span></td></tr>
+      <tr><td class="id">2</td><td>יומן משמרת</td><td class="owner">מריה מטר</td><td>הדיווחים של כל לילה, לפי שבוע ולפי שומר, עם הגדלת תמונות</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-log.pdf</span></td></tr>
+      <tr><td class="id">3</td><td>צ'ק ליסט משמרת</td><td class="owner">מריה מטר</td><td>משימות הלילה וסימון שלהן; עריכת הרשימה והשעות בידי הקב"ט</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-checklist.pdf</span></td></tr>
+      <tr><td class="id">4</td><td>דיווחים ועבודה בלי קליטה</td><td class="owner">כמאל טריף</td><td>דיווח עם הערה ועד 15 תמונות; תור בטלפון שנשלח לבד כשהקליטה חוזרת</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-reports.pdf</span></td></tr>
+      <tr><td class="id">5</td><td>ניהול שומרים</td><td class="owner">כמאל טריף</td><td>רשימת משתמשים, רישום, עריכת טלפון, השבתה והפעלה, שינויים אחרונים</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-users.pdf</span></td></tr>
+      <tr><td class="id">6</td><td>תיקון דיווח</td><td class="owner">כמאל טריף</td><td>תיקון דיווח שנשלח: כל תיקון נשמר כגרסה, עם מי ומתי, והיסטוריה ביומן</td><td><span class="pill done">בנוי ונבדק בטלפון</span></td><td><span class="ltr">PRD-report-correction.pdf</span></td></tr>
+      <tr><td class="id">7</td><td>מעקב בשטח (סיור מתועד)</td><td class="owner">כמאל טריף</td><td>סריקת QR במצלמה, ברקוד התחלה וברקוד סיום; סיור נרשם רק כשכל נקודות הביקורת נסרקו</td><td><span class="pill now">בנוי בחלקו</span></td><td><span class="ltr">PRD-field-tracking.pdf</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout yellow"><div class="t">מעקב בשטח: תכולת <span class="ltr">Sprint 01</span></div>היכולת נבנית בשלבים. ב-<span class="ltr">Sprint 01</span> מומש הסיור המתועד עם סריקת QR, בלי מיקום. מסך הקודים לקב"ט, הסיור ביומן ומסלול ה-GPS מתוכננים ל-<span class="ltr">Sprint 02</span>, ו-NFC לשלב 3. הפירוט המלא, עם מספרי הדרישות, ב"תכולת <span class="ltr">Sprint 01</span>" בסעיף 4 של ה-PRD.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h" style="--g:var(--ink)"><span class="num">3</span><h2>הרצה ובדיקה</h2></div>
+  <div class="cols">
+    <div class="card"><h4>הרצה</h4><ul class="tight">
+      <li><span class="ltr">flutter pub get</span></li>
+      <li><span class="ltr">flutter run</span> (טלפון Android או אמולטור)</li>
+      <li>בדיקות אוטומטיות: <span class="ltr">flutter test</span></li>
+      <li>המערכת רצה מול שרת מדומה בזיכרון, שמתנהג כמו Firestore ואוכף את אותם כללי אבטחה. אין צורך בהגדרות, מפתחות או חשבון.</li>
+    </ul></div>
+    <div class="card"><h4>משתמשי בדיקה (כניסה בתעודת זהות מומצאת)</h4>
+      <table>
+        <tbody>
+          <tr><td><span class="ltr">000000018</span></td><td>קב"ט (כל הלשוניות)</td></tr>
+          <tr><td><span class="ltr">000000026</span></td><td>שומר</td></tr>
+          <tr><td><span class="ltr">000000067</span></td><td>שומר שני</td></tr>
+          <tr><td><span class="ltr">000000034</span></td><td>משתמש לא פעיל</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:8.8pt;color:var(--muted)">כל הנתונים מדומים ומתאפסים בכל הפעלה. בגרסת פיתוח יש במסך המצלמה של הסיור כפתורי "סריקה מדומה", כדי לבדוק בלי מדבקות מודפסות.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h" style="--g:var(--ink)"><span class="num">4</span><h2>הקבצים המצורפים</h2></div>
+  <p>שבעה מסמכי PRD, אחד לכל פיצ'ר (בתיקייה <span class="ltr">docs/prd/features</span> במאגר), ומסמך ה-PRD של המערכת כולה:</p>
+  <ul class="tight files">
+    <li>PRD-map.pdf · PRD-log.pdf · PRD-checklist.pdf</li>
+    <li>PRD-reports.pdf · PRD-users.pdf · PRD-report-correction.pdf · PRD-field-tracking.pdf</li>
+    <li>PRD-NightGuard.pdf</li>
+  </ul>
+</section>
+</body>
+</html>

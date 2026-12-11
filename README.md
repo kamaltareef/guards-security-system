@@ -23,6 +23,11 @@
 | **שכבות** | קב"ט | הוספה, עריכה ומחיקה של נקודות, ומיקום נקודה על המפה בגרירה. |
 | **שומרים** | קב"ט | רשימת משתמשים, רישום שומר חדש, עריכת טלפון, השבתה והפעלה, ושינויים אחרונים. |
 
+ושתי יכולות חדשות מעל המסכים:
+
+- **תיקון דיווח:** מהכרטיס ביומן. שומר מתקן דיווח שלו עד סוף המשמרת, וקב"ט מתקן כל דיווח. כל תיקון נשמר כגרסה חדשה, והכרטיס מציג "נערך" עם היסטוריית השינויים.
+- **סיור מתועד:** מהצ'ק ליסט או מלשונית הדיווח. המצלמה נפתחת, סורקים את ברקוד ההתחלה, אחר כך את קוד ה-QR של כל נקודת ביקורת בכל סדר, ובסוף את ברקוד הסיום. הסיור נרשם רק אם כל הנקודות נסרקו. בגרסת פיתוח יש במסך המצלמה כפתורי "סריקה מדומה", כדי לבדוק בלי מדבקות מודפסות.
+
 יש מצב בהיר ומצב כהה.
 
 ## הרצה
@@ -64,6 +69,7 @@ lib/
     reports/    טופס הדיווח, התמונות והתור
     log/        יומן המשמרת
     checklist/  הצ'ק ליסט ועורך הרשימה
+    patrol/     סיור מתועד: נקודות ביקורת, סריקה במצלמה, ברקודי התחלה וסיום
     admin/      שכבות ושומרים (קב"ט)
 tool/           סקריפטים: תמונת המפה המדומה ואייקוני האפליקציה
 docs/spec/      המפרט, ההשלמות וצילומי המסכים של המקור
@@ -71,7 +77,7 @@ docs/spec/      המפרט, ההשלמות וצילומי המסכים של המ
 
 כל מסך מדבר רק עם הממשקים ב-`lib/data/repositories.dart`. `lib/data/providers.dart` הוא המקום היחיד שקובע איזה מימוש פועל, ושם Firebase יחליף את השרת המדומה.
 
-**טכנולוגיות:** Flutter, Riverpod, `flutter_map`, `image_picker`, `connectivity_plus`, ובהמשך Firebase (Auth ו-Firestore).
+**טכנולוגיות:** Flutter, Riverpod, `flutter_map`, `image_picker`, `connectivity_plus`, `mobile_scanner`, ובהמשך Firebase (Auth ו-Firestore).
 
 ## סקריפטים
 
@@ -80,6 +86,20 @@ flutter test tool/render_map_labels.dart   # התוויות בעברית לתמ�
 dart run tool/gen_mock_map.dart            # תמונת המפה המדומה
 flutter test tool/render_app_icon.dart     # אייקוני האפליקציה מהלוגו
 ```
+
+## צוות וחלוקת אחריות (Sprint 01)
+
+| פיצ'ר | אחראי/ת | PRD |
+|---|---|---|
+| מפת האתר | מריה מטר | [PRD-map](docs/prd/features/PRD-map.pdf) |
+| יומן משמרת | מריה מטר | [PRD-log](docs/prd/features/PRD-log.pdf) |
+| צ'ק ליסט | מריה מטר | [PRD-checklist](docs/prd/features/PRD-checklist.pdf) |
+| דיווחים | כמאל טריף | [PRD-reports](docs/prd/features/PRD-reports.pdf) |
+| ניהול שומרים | כמאל טריף | [PRD-users](docs/prd/features/PRD-users.pdf) |
+| תיקון דיווח | כמאל טריף | [PRD-report-correction](docs/prd/features/PRD-report-correction.pdf) |
+| מעקב בשטח (סיור מתועד) | כמאל טריף | [PRD-field-tracking](docs/prd/features/PRD-field-tracking.pdf) |
+
+ה-PRD של המערכת כולה: [docs/prd/PRD-NightGuard.pdf](docs/prd/PRD-NightGuard.pdf).
 
 ## מסמכים
 

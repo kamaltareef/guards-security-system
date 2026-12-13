@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/format.dart';
+import 'package:guards_security_system/core/theme/app_theme.dart';
+import 'package:guards_security_system/core/widgets/controls.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/features/checklist/checklist_data.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
 import 'package:guards_security_system/features/checklist/shift.dart';
 import 'package:guards_security_system/features/patrol/patrol_data.dart';
+import 'package:guards_security_system/features/reports/report_data.dart';
 
 import 'app_harness.dart';
+import 'real_font.dart';
 
 const _guardId = '000000026';
 const _officerId = '000000018';
@@ -27,12 +34,13 @@ Future<MockBackend> _open(
   WidgetTester tester,
   String id, {
   DateTime? at,
+  List<Override> overrides = const [],
 }) async {
   _clock = at ?? DateTime.now();
   final backend = await pumpApp(
     tester,
     idNumber: id,
-    overrides: [clockProvider.overrideWithValue(() => _clock)],
+    overrides: [clockProvider.overrideWithValue(() => _clock), ...overrides],
   );
   await tester.tap(find.text("צ'ק ליסט"));
   await tester.pumpAndSettle();
@@ -53,6 +61,74 @@ Finder _inTask(String id, Finder f) =>
     find.descendant(of: find.byKey(Key('task-$id')), matching: f);
 
 void main() {
+  useRealFont();
+
+  testWidgets('an empty list: "אין משימות ברשימה."', (tester) async {
+    final backend = await _open(tester, _guardId);
+    backend.setTemplate(const ChecklistTemplate([]));
+    await tester.pumpAndSettle();
+    expect(find.text('אין משימות ברשימה.'), findsOneWidget);
+    expect(_lead(tester), endsWith('בוצעו 0 מתוך 0.'));
+  });
+
+  testWidgets('while loading: only the list is "טוען…" (gap 26)', (
+    tester,
+  ) async {
+    final never = StreamController<ChecklistTemplate>();
+    addTearDown(never.close);
+    await _open(
+      tester,
+      _officerId,
+      overrides: [templateProvider.overrideWith((ref) => never.stream)],
+    );
+    expect(find.text('טוען…'), findsOneWidget);
+    expect(_lead(tester), isNot(contains('בוצעו')));
+    // הכותרת וכפתורי הלילה נשארים, ו"עריכת רשימה" מחכה לרשימה.
+    expect(find.byKey(const Key('night-prev')), findsOneWidget);
+    expect(find.byKey(const Key('edit-template')), findsNothing);
+
+    never.add(const ChecklistTemplate([_plain]));
+    await tester.pumpAndSettle();
+    expect(find.text('טוען…'), findsNothing);
+    expect(_lead(tester), endsWith('בוצעו 0 מתוך 1.'));
+    expect(find.byKey(const Key('edit-template')), findsOneWidget);
+  });
+
+  testWidgets('dark mode, a narrow screen and a double font', (tester) async {
+    themeMode.value = ThemeMode.dark; // pumpApp מחזיר ל-system בסוף
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(tester, _officerId);
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('checklist-view'))))
+          .brightness,
+      Brightness.dark,
+    );
+    expect(tester.takeException(), isNull);
+    await _tap(tester, find.byKey(const Key('edit-template')));
+    expect(find.byKey(const Key('template-editor')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('all tasks done: "בוצעו 2 מתוך 2."', (tester) async {
+    final backend = await _open(tester, _guardId);
+    backend.setTemplate(
+      const ChecklistTemplate([
+        _plain,
+        ChecklistItem(id: 'lights', title: 'כיבוי אורות', time: '', link: null),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(const Key('act-fence')));
+    await _tap(tester, find.byKey(const Key('act-lights')));
+    expect(_lead(tester), endsWith('בוצעו 2 מתוך 2.'));
+    expect(_inTask('fence', find.text('בוצע')), findsOneWidget);
+    expect(_inTask('lights', find.text('בוצע')), findsOneWidget);
+    expect(backend.checksOnServer, hasLength(2));
+  });
+
   testWidgets('a guard sees tonight, without editing or night buttons', (
     tester,
   ) async {
@@ -244,6 +320,31 @@ void main() {
       expect(find.text('שמירת הרשימה'), findsOneWidget);
       backend.serverReachable = true;
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('edges: up and down are off at the ends; removing everything', (
+      tester,
+    ) async {
+      final backend = await _open(tester, _officerId);
+      tester.view.physicalSize = const Size(375, 1600);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.byKey(const Key('edit-template')));
+      GhostButton button(String key) => tester.widget(find.byKey(Key(key)));
+      expect(button('item-up-0').onPressed, isNull);
+      expect(button('item-down-0').onPressed, isNotNull);
+      expect(button('item-up-4').onPressed, isNotNull);
+      expect(button('item-down-4').onPressed, isNull);
+
+      // מותר לשמור רשימה ריקה (ה-Rules: עד 50 משימות, בלי מינימום).
+      for (var i = 4; i >= 0; i--) {
+        await _tap(tester, find.byKey(Key('item-remove-$i')));
+      }
+      expect(find.byKey(const Key('item-title-0')), findsNothing);
+      await _tap(tester, find.byKey(const Key('save-template')));
+      expect(find.text('הרשימה נשמרה'), findsOneWidget);
+      expect(backend.templateOnServer!['items'], isEmpty);
+      expect(find.text('אין משימות ברשימה.'), findsOneWidget);
+      expect(_lead(tester), endsWith('בוצעו 0 מתוך 0.'));
     });
 
     testWidgets('closing and reopening starts from the saved list', (

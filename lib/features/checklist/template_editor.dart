@@ -245,10 +245,11 @@ class _ItemEditor extends StatelessWidget {
               ],
             ),
           ),
-          // `.edit-actions`: בצד של סוף השורה.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          // `.edit-actions`: בצד של סוף השורה. כשאין מקום (גופן גדול) יורדים שורה.
+          Wrap(
+            alignment: WrapAlignment.end,
             spacing: 8,
+            runSpacing: 8,
             children: [
               GhostButton(
                 key: Key('item-up-$index'),

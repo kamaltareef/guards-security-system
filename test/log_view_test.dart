@@ -1,14 +1,19 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/format.dart';
+import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/features/checklist/shift.dart';
+import 'package:guards_security_system/features/log/log_data.dart';
 import 'package:guards_security_system/features/reports/models.dart';
 import 'package:image/image.dart' as img;
 
 import 'app_harness.dart';
+import 'real_font.dart';
 
 // היומן מול השרת המדומה, כשומר לדוגמה (`u-guard`).
 
@@ -44,8 +49,15 @@ ReportWrite _report({
   );
 }
 
-Future<MockBackend> _open(WidgetTester tester) async {
-  final backend = await pumpApp(tester, idNumber: '000000026');
+Future<MockBackend> _open(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
+  final backend = await pumpApp(
+    tester,
+    idNumber: '000000026',
+    overrides: overrides,
+  );
   await tester.tap(find.text('יומן משמרת'));
   await tester.pumpAndSettle();
   return backend;
@@ -59,6 +71,7 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  useRealFont();
   final tonight = shiftKey();
 
   testWidgets('an empty night, and the week navigation', (tester) async {
@@ -211,6 +224,156 @@ void main() {
     (network as dynamic).online = true;
     await tester.pumpAndSettle();
     expect(find.text('ממתין לשליחה'), findsNothing);
+  });
+
+  testWidgets('while loading: "טוען…", without a count', (tester) async {
+    final never = StreamController<List<Report>>();
+    addTearDown(never.close);
+    await _open(
+      tester,
+      overrides: [weekReportsProvider.overrideWith((ref, _) => never.stream)],
+    );
+    expect(find.text('טוען…'), findsOneWidget);
+    final day = tester.widget<Text>(find.byKey(const Key('log-day'))).data!;
+    expect(day, isNot(contains('·')));
+    expect(find.textContaining('עדיין אין דיווחים'), findsNothing);
+  });
+
+  testWidgets('a load error shows the message', (tester) async {
+    // `Error` ולא `Exception`: Riverpod לא מנסה שוב, ולא נשאר טיימר.
+    await _open(
+      tester,
+      overrides: [
+        weekReportsProvider.overrideWith(
+          (ref, _) => Stream.error(StateError('x')),
+        ),
+      ],
+    );
+    expect(find.text('לא הצלחנו לטעון את היומן.'), findsOneWidget);
+    expect(find.textContaining('עדיין אין דיווחים'), findsNothing);
+  });
+
+  testWidgets('dark mode: the log, the card and the photo', (tester) async {
+    themeMode.value = ThemeMode.dark; // pumpApp מחזיר ל-system בסוף
+    final backend = await _open(tester);
+    expect(
+      Theme.of(tester.element(find.byKey(const Key('log-view')))).brightness,
+      Brightness.dark,
+    );
+    final r = _report(
+      shift: tonight,
+      type: ReportType.close,
+      alarm: true,
+      alarmMode: AlarmMode.house2,
+      note: 'הכול סגור',
+      photos: const [ReportPhoto(path: 'reportPhotos/d-1', w: 4, h: 3)],
+    );
+    backend
+      ..seedPhoto('reportPhotos/d-1', 'u-guard', _png)
+      ..seedReport(r);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byKey(Key('entry-${r.id}')));
+    await _tap(tester, find.byKey(const Key('photo-open-0')));
+    expect(find.byKey(const Key('photo-viewer')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a narrow screen and a double font: nothing overflows', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final backend = await _open(tester);
+    tester.view.physicalSize = const Size(320, 640);
+    final long = _report(
+      shift: tonight,
+      type: ReportType.close,
+      uid: 'u-2',
+      name: 'אלכסנדרה בן־שמעון־רוזנבלום',
+      alarm: true,
+      alarmMode: AlarmMode.house2,
+      note: 'הערה ארוכה מאוד ' * 20,
+      photos: const [ReportPhoto(path: 'reportPhotos/n-1', w: 4, h: 3)],
+    );
+    backend
+      ..seedPhoto('reportPhotos/n-1', 'u-2', _png)
+      ..seedReport(_report(shift: tonight, hour: 21))
+      ..seedReport(long);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // התאריך בלוח השבועי בשורה אחת: לא יותר מפי שניים מגובה אות היום.
+    final night = find.byKey(Key('night-$tonight'));
+    final label = nightLabel(tonight);
+    final dayH = tester
+        .getSize(find.descendant(of: night, matching: find.text(label.day)))
+        .height;
+    final dateH = tester
+        .getSize(find.descendant(of: night, matching: find.text(label.date)))
+        .height;
+    expect(dateH, lessThan(dayH * 2));
+    await _tap(tester, find.byKey(Key('guard-${long.guardUid}')));
+    await _tap(tester, find.byKey(Key('entry-${long.id}')));
+    expect(find.byKey(const Key('report-card')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a night with 50 reports, and empty nights', (tester) async {
+    final backend = await _open(tester);
+    final reports = [
+      for (var i = 0; i < 50; i++)
+        _report(shift: tonight, hour: 21 + i ~/ 20, minute: i % 20 * 3),
+    ];
+    reports.forEach(backend.seedReport);
+    await tester.pumpAndSettle();
+
+    final day = tester.widget<Text>(find.byKey(const Key('log-day'))).data!;
+    expect(day, endsWith('· 50 דיווחים'));
+    expect(
+      find.descendant(
+        of: find.byKey(Key('night-$tonight')),
+        matching: find.text('50'),
+      ),
+      findsOneWidget,
+    );
+    final entries = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('entry-'),
+    );
+    expect(entries, findsNWidgets(50));
+    // הישן ביותר אחרון, ואפשר לגלול אליו.
+    await _tap(tester, find.byKey(Key('entry-${reports.first.id}')));
+    expect(find.byKey(const Key('report-card')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    // בשבוע הקודם כל הלילות עברו, ובלי דיווחים: "–" בכל אחד.
+    await _tap(tester, find.byKey(const Key('week-prev')));
+    expect(find.text('–'), findsNWidgets(7));
+  });
+
+  testWidgets('an incident without photos or alarm: only its rows', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    final r = _report(
+      shift: tonight,
+      type: ReportType.incident,
+      note: 'רכב חשוד ליד שער 2',
+    );
+    backend.seedReport(r);
+    await tester.pumpAndSettle();
+    expect(find.text('אני'), findsOneWidget);
+    expect(find.textContaining('תמונ'), findsNothing);
+
+    await _tap(tester, find.byKey(Key('entry-${r.id}')));
+    expect(find.byKey(const Key('report-card')), findsOneWidget);
+    expect(find.text('רכב חשוד ליד שער 2'), findsWidgets);
+    expect(find.byKey(const Key('card-photo-0')), findsNothing);
+    expect(find.text('לא סומן'), findsNothing);
+    expect(find.text('סוג דריכה'), findsNothing);
+    expect(find.byKey(const Key('card-edited')), findsNothing);
+    expect(find.byKey(const Key('history')), findsNothing);
   });
 
   testWidgets('future nights cannot be chosen', (tester) async {

@@ -87,6 +87,16 @@ Future<T> _server<T>(WidgetTester tester, Future<T> f) async {
   return f;
 }
 
+/// הלילה [night] בלוח השבועי. ביום ראשון הלילה הקודם בשבוע הקודם, ואז קודם
+/// עוברים לשבוע הקודם.
+Future<void> _openNight(WidgetTester tester, String night) async {
+  final f = find.byKey(Key('night-$night'));
+  if (f.evaluate().isEmpty) {
+    await _tap(tester, find.byKey(const Key('week-prev')));
+  }
+  await _tap(tester, f);
+}
+
 Future<void> _openCard(WidgetTester tester, ReportWrite r) =>
     _tap(tester, find.byKey(Key('entry-${r.id}')));
 
@@ -374,7 +384,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    await _tap(tester, find.byKey(Key('night-${addNights(tonight, -1)}')));
+    await _openNight(tester, addNights(tonight, -1));
     await _openCard(tester, old);
     expect(find.byKey(const Key('correct')), findsNothing);
     expect(
@@ -390,7 +400,7 @@ void main() {
     final night = addNights(tonight, -1);
     final r = _close(b, shift: night);
     await tester.pumpAndSettle();
-    await _tap(tester, find.byKey(Key('night-$night')));
+    await _openNight(tester, night);
     await _openCard(tester, r);
     expect(find.byKey(const Key('correct-hint')), findsNothing);
     await _tap(tester, find.byKey(const Key('correct')));
@@ -412,7 +422,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('יומן משמרת'));
     await tester.pumpAndSettle();
-    await _tap(tester, find.byKey(Key('night-$night')));
+    await _openNight(tester, night);
     await _openCard(tester, r);
     expect(find.textContaining('קב"ט לדוגמה,'), findsOneWidget);
     await _tap(tester, find.byKey(const Key('history')));

@@ -290,17 +290,27 @@ class _NightButton extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
+            // בגופן גדול היום והתאריך מתכווצים, ולא נשברים לכמה שורות.
             child: Column(
               spacing: 1,
               children: [
-                Text(l.day, style: TextStyle(fontSize: 12, color: soft)),
-                Text(
-                  l.date,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: fg,
-                    fontFeatures: tabular,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l.day,
+                    style: TextStyle(fontSize: 12, color: soft),
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l.date,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: fg,
+                      fontFeatures: tabular,
+                    ),
                   ),
                 ),
                 ConstrainedBox(

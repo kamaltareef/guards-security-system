@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/format.dart';
 import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/core/widgets/controls.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
+import 'package:guards_security_system/data/profile.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/features/checklist/checklist_data.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
 import 'package:guards_security_system/features/checklist/shift.dart';
+import 'package:guards_security_system/features/checklist/template_editor.dart';
 import 'package:guards_security_system/features/patrol/patrol_data.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
 
@@ -52,6 +55,24 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
   await tester.tap(f);
   await tester.pumpAndSettle();
+}
+
+/// כמו אנדרואיד 14 ומעלה בגופן ×1.5: גופן קטן גדל ×1.5, וגופן גדול כמעט לא.
+class _AndroidLikeScaler extends TextScaler {
+  const _AndroidLikeScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 20 ? fontSize * 1.5 : 30 + (fontSize - 20) * 0.1;
+
+  @override
+  double get textScaleFactor => 1.5;
+
+  @override
+  bool operator ==(Object other) => other is _AndroidLikeScaler;
+
+  @override
+  int get hashCode => 0;
 }
 
 String _lead(WidgetTester tester) =>
@@ -346,6 +367,85 @@ void main() {
       expect(find.text('אין משימות ברשימה.'), findsOneWidget);
       expect(_lead(tester), endsWith('בוצעו 0 מתוך 0.'));
     });
+
+    for (final scale in [1.5, 2.0]) {
+      testWidgets('a large font (x$scale): the whole time fits in its field', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _open(tester, _officerId);
+        await _tap(tester, find.byKey(const Key('edit-template')));
+        final field = find.byKey(const Key('item-time-0'));
+        expect(
+          tester
+              .widget<TextField>(
+                find.descendant(of: field, matching: find.byType(TextField)),
+              )
+              .controller!
+              .text,
+          '21:30',
+        );
+        // טקסט שלא נכנס נגלל הצידה, והספרה האחרונה נחתכת.
+        final editable = tester
+            .state<EditableTextState>(
+              find.descendant(of: field, matching: find.byType(EditableText)),
+            )
+            .renderEditable;
+        expect(editable.maxScrollExtent, 0);
+      });
+    }
+
+    testWidgets(
+      'a nonlinear large font (Android 14+): the whole time fits in its field',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: lightTheme,
+              home: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const _AndroidLikeScaler()),
+                  child: const Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Scaffold(
+                      body: SingleChildScrollView(
+                        child: TemplateEditor(
+                          profile: Profile(
+                            uid: 'u1',
+                            name: 'קב"ט',
+                            role: Role.officer,
+                            active: true,
+                          ),
+                          items: [
+                            ChecklistItem(
+                              id: 'a',
+                              title: 'סגירת שערים',
+                              time: '22:30',
+                              link: null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final field = find.byKey(const Key('item-time-0'));
+        final editable = tester
+            .state<EditableTextState>(
+              find.descendant(of: field, matching: find.byType(EditableText)),
+            )
+            .renderEditable;
+        expect(editable.maxScrollExtent, 0);
+      },
+    );
 
     testWidgets('closing and reopening starts from the saved list', (
       tester,

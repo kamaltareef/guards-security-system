@@ -218,7 +218,10 @@ class _ItemEditor extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 84,
+                // 24 ריווח פנימי, ועוד מקום ל-"22:30" שגדל עם הגופן. באנדרואיד
+                // 14 ומעלה ההגדלה לא לינארית, ולכן מודדים לפי גודל הגופן של
+                // השדה עצמו ולא לפי 60.
+                width: 24 + 60 * _timeGrow(context),
                 child: _Field(
                   key: Key('item-time-$index'),
                   controller: edit.time,
@@ -275,6 +278,12 @@ class _ItemEditor extends StatelessWidget {
       ),
     );
   }
+}
+
+/// כמה גדל הגופן של שדה השעה (`bodyLarge`, ברירת המחדל של `TextField`).
+double _timeGrow(BuildContext context) {
+  final size = Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16;
+  return MediaQuery.textScalerOf(context).scale(size) / size;
 }
 
 /// `input[type=text]`, ובשעה גם `.digits` ממורכז (משמאל לימין, עם ריווח).

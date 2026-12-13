@@ -9,17 +9,22 @@ import 'package:guards_security_system/features/map/mock_map_data.dart';
 import 'package:guards_security_system/features/map/models.dart';
 import 'package:guards_security_system/features/map/sub_chips.dart';
 
+import 'real_font.dart';
+
 void main() {
+  useRealFont();
+
   Future<void> pumpMap(
     WidgetTester tester, {
     Size size = const Size(375, 812),
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: darkTheme,
+        theme: theme ?? darkTheme,
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: Scaffold(body: MapView(data: mockMapData)),
@@ -202,16 +207,19 @@ void main() {
     expect(pinCount(), 9);
   });
 
-  // בקשת המשתמש: לא רואים את רקע המפה מסביב לתמונה, בשום מצב.
+  // בקשת המשתמש: לא רואים את רקע המפה מסביב לתמונה, בשום מצב. נמדד בפיקסלי
+  // מסך מ-`pixelOrigin`, כמו הציור עצמו. `visibleBounds` מעגל את המרכז כלפי
+  // מטה (`floor` ב-`pixelBoundsAtZoom`), וכשגובה המפה אי-זוגי הוא זז בחצי פיקסל.
   void expectInsideImage(MapCamera camera) {
     final site = mockMapData.site;
     final image = imageBounds(site.width, site.height);
-    final view = camera.visibleBounds;
-    const eps = 1e-6;
-    expect(view.west, greaterThanOrEqualTo(image.west - eps));
-    expect(view.east, lessThanOrEqualTo(image.east + eps));
-    expect(view.south, greaterThanOrEqualTo(image.south - eps));
-    expect(view.north, lessThanOrEqualTo(image.north + eps));
+    final nw = camera.projectAtZoom(image.northWest) - camera.pixelOrigin;
+    final se = camera.projectAtZoom(image.southEast) - camera.pixelOrigin;
+    const eps = 0.01;
+    expect(nw.dx, lessThanOrEqualTo(eps));
+    expect(nw.dy, lessThanOrEqualTo(eps));
+    expect(se.dx, greaterThanOrEqualTo(camera.size.width - eps));
+    expect(se.dy, greaterThanOrEqualTo(camera.size.height - eps));
   }
 
   MapCamera cameraOf(WidgetTester tester) =>
@@ -250,6 +258,82 @@ void main() {
     await tester.tap(find.bySemanticsLabel('הקטנה'));
     await tester.pumpAndSettle();
     expect(cameraOf(tester).zoom, zoom);
+  });
+
+  /// כפתור זום ([glyph] הוא `+` או `−`): `null` = כבוי.
+  InkWell zoomButton(WidgetTester tester, String glyph) => tester.widget(
+    find.ancestor(of: find.text(glyph), matching: find.byType(InkWell)).first,
+  );
+
+  /// מערך, "הכול", רשימה, וכרטיס של נקודה: כל החלקים של המסך.
+  Future<void> walkThrough(WidgetTester tester) async {
+    await openArea(tester, 'b1');
+    await tapKey(tester, 'all-chip');
+    await tapKey(tester, 'list-button');
+    await tester.ensureVisible(find.text('גלגלון 1-א'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('גלגלון 1-א'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('point-card')), findsOneWidget);
+  }
+
+  testWidgets('מצב בהיר: כל המסך עולה, וכפתורי הזום נשארים לבנים', (
+    tester,
+  ) async {
+    await pumpMap(tester, theme: lightTheme);
+    await walkThrough(tester);
+    expect(tester.takeException(), isNull);
+    // הכפתורים של Leaflet בלי מצב כהה, באותו צבע בשני המצבים.
+    final button = tester.widget<Material>(
+      find.ancestor(of: find.text('+'), matching: find.byType(Material)).first,
+    );
+    expect(button.color, Colors.white);
+  });
+
+  testWidgets('מסך צר וגופן כפול: בלי חריגה מהמסך', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpMap(tester, size: const Size(320, 640));
+    expect(tester.takeException(), isNull);
+    await walkThrough(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('סיבוב המסך אחרי זום: עדיין לא רואים מחוץ לתמונה', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.bySemanticsLabel('הגדלה'));
+      await tester.pumpAndSettle();
+    }
+    tester.view.physicalSize = const Size(812, 375);
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expectInsideImage(cameraOf(tester));
+
+    // הזום הכי רחוק מחושב מחדש לגודל החדש.
+    for (var i = 0; i < 8; i++) {
+      await tester.tap(find.bySemanticsLabel('הקטנה'));
+      await tester.pumpAndSettle();
+    }
+    expectInsideImage(cameraOf(tester));
+    expect(zoomButton(tester, '−').onTap, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('הגדלה עד maxZoom 3: הכפתור כבוי', (tester) async {
+    await pumpMap(tester);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.bySemanticsLabel('הגדלה'));
+      await tester.pumpAndSettle();
+    }
+    expect(cameraOf(tester).zoom, 3);
+    expect(zoomButton(tester, '+').onTap, isNull);
+    expect(zoomButton(tester, '−').onTap, isNotNull);
+    expectInsideImage(cameraOf(tester));
   });
 
   test('ארון וגלגלון הם קבוצה אחת עם שני סימונים', () {

@@ -239,97 +239,111 @@ class _MapViewState extends State<MapView>
       final shown = _shown;
       final selected = layers.where((l) => _selLayers.contains(l.id));
       final areaPoints = _areaPoints(area.id).toList();
+      // כפתור בשורת הכותרת: עד 40% מהשורה, ומתכווץ רק כשאין מקום (מסך צר
+      // וגופן גדול). בגודל רגיל הוא ברוחב הטבעי שלו.
+      Widget capped(double rowWidth, Widget child) => ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: rowWidth * 0.4),
+        child: FittedBox(fit: BoxFit.scaleDown, child: child),
+      );
       rows = [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 38),
-          child: Row(
-            spacing: 8,
-            children: [
-              Semantics(
-                button: true,
-                label: 'חזרה לכל האתר',
-                child: Tappable(
-                  key: const Key('back-to-site'),
-                  radius: 9,
-                  onTap: () => _selectArea(null),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: t.surface2,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Row(
-                      spacing: 6,
-                      children: [
-                        LineIcon(
-                          _chevronBack,
-                          size: 16,
-                          color: t.ink,
-                          viewBox: 16,
-                          strokeWidth: 2,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              spacing: 8,
+              children: [
+                capped(
+                  box.maxWidth,
+                  Semantics(
+                    button: true,
+                    label: 'חזרה לכל האתר',
+                    child: Tappable(
+                      key: const Key('back-to-site'),
+                      radius: 9,
+                      onTap: () => _selectArea(null),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
                         ),
-                        Text(
-                          'כל האתר',
-                          style: TextStyle(fontSize: 14, color: t.ink),
+                        decoration: BoxDecoration(
+                          color: t.surface2,
+                          borderRadius: BorderRadius.circular(9),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  label: '${area.name}, מעבר למערך אחר',
-                  child: Tappable(
-                    key: const Key('area-switch'),
-                    radius: 8,
-                    onTap: _openAreas,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 2,
-                        vertical: 4,
-                      ),
-                      // שם וחץ בשורת טקסט אחת: בטלפון צר השם מתקצר עם "…".
-                      child: Text.rich(
-                        TextSpan(
+                        child: Row(
+                          spacing: 6,
                           children: [
-                            TextSpan(text: area.name),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 6,
-                                ),
-                                child: LineIcon(
-                                  _chevronDown,
-                                  size: 16,
-                                  color: t.muted,
-                                  viewBox: 16,
-                                  strokeWidth: 2,
-                                ),
-                              ),
+                            LineIcon(
+                              _chevronBack,
+                              size: 16,
+                              color: t.ink,
+                              viewBox: 16,
+                              strokeWidth: 2,
+                            ),
+                            Text(
+                              'כל האתר',
+                              style: TextStyle(fontSize: 14, color: t.ink),
                             ),
                           ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: title,
                       ),
                     ),
                   ),
                 ),
-              ),
-              if (shown.isNotEmpty)
-                GhostButton(
-                  key: const Key('list-button'),
-                  onPressed: _openList,
-                  child: Text('רשימה · ${shown.length}'),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: '${area.name}, מעבר למערך אחר',
+                    child: Tappable(
+                      key: const Key('area-switch'),
+                      radius: 8,
+                      onTap: _openAreas,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 4,
+                        ),
+                        // שם וחץ בשורת טקסט אחת: בטלפון צר השם מתקצר עם "…".
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: area.name),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 6,
+                                  ),
+                                  child: LineIcon(
+                                    _chevronDown,
+                                    size: 16,
+                                    color: t.muted,
+                                    viewBox: 16,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: title,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-            ],
+                if (shown.isNotEmpty)
+                  capped(
+                    box.maxWidth,
+                    GhostButton(
+                      key: const Key('list-button'),
+                      onPressed: _openList,
+                      child: Text('רשימה · ${shown.length}'),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         if (layers.isNotEmpty)

@@ -171,7 +171,8 @@ mixin SiteCamera<T extends StatefulWidget>
 
   /// "התאמה למסך": מיד, בלי אנימציה.
   void fitCamera() {
-    if (!cameraReady) return;
+    // נקרא גם מ-postFrameCallback: ייתכן שהמסך כבר נסגר.
+    if (!mounted || !cameraReady) return;
     stopCameraAnimation();
     mapController.fitCamera(_fitFor(fitArea));
     _syncButtons(mapController.camera.zoom);

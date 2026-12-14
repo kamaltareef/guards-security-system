@@ -203,13 +203,20 @@ class _Header extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'בית האריזה',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                          color: t.ink,
+                      // שורה אחת, שמתכווצת בגופן מוגדל.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          'בית האריזה',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                            color: t.ink,
+                          ),
                         ),
                       ),
                       Text(
@@ -344,14 +351,20 @@ class _TabButton extends StatelessWidget {
                 spacing: 3,
                 children: [
                   LineIcon(tab.icon, size: 22, color: color),
-                  Text(
-                    tab.label,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      fontSize: crowded ? 11.5 : 13,
-                      color: color,
-                      fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                  // בגופן מוגדל הטקסט מתכווץ, ולא נמשך לתוך הלשונית שלידו.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      tab.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: crowded ? 11.5 : 13,
+                        color: color,
+                        fontWeight: selected
+                            ? FontWeight.w500
+                            : FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],

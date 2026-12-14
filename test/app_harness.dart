@@ -16,18 +16,24 @@ import 'package:guards_security_system/main.dart';
 
 /// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
 /// הרשת היא [MockNetwork] (`backend.network`), והתור והסיור הפעיל בזיכרון.
+/// [clock] הוא השעה של השרת המדומה (ברירת המחדל: השעה האמיתית).
 Future<MockBackend> pumpApp(
   WidgetTester tester, {
   String? idNumber,
   List<Override> overrides = const [],
   PatrolStore? patrolStore,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(() => themeMode.value = ThemeMode.system);
   final network = MockNetwork();
-  final backend = MockBackend(latency: Duration.zero, network: network);
+  final backend = MockBackend(
+    latency: Duration.zero,
+    network: network,
+    clock: clock,
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

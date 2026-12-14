@@ -20,8 +20,7 @@ import 'app_harness.dart';
 
 const _guardId = '000000026';
 
-/// 23:00 של הלילה הנוכחי: בתוך שעות המשמרת. אחרי חצות הלילה התחיל אתמול
-/// (השרת המדומה עובד בשעה האמיתית).
+/// 23:00 של הלילה הנוכחי: בתוך שעות המשמרת. אחרי חצות הלילה התחיל אתמול.
 DateTime _night() {
   final now = DateTime.now();
   final day = now.hour < 12 ? now.subtract(const Duration(days: 1)) : now;
@@ -40,6 +39,8 @@ Future<MockBackend> _open(
     tester,
     idNumber: _guardId,
     patrolStore: store,
+    // השרת באותה שעה: הוא דוחה זמן התחלה שיותר מ-5 דקות בעתיד.
+    clock: () => _clock,
     overrides: [clockProvider.overrideWithValue(() => _clock)],
   );
   // מסך גבוה, כדי שכל שש נקודות הסריקה המדומה ייכנסו.

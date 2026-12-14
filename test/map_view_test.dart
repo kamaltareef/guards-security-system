@@ -70,6 +70,26 @@ void main() {
     expect(pinCount(), 0);
   });
 
+  for (final light in [true, false]) {
+    testWidgets(
+      'המפה בכרטיס עם פינות מעוגלות ושוליים (${light ? 'בהיר' : 'כהה'})',
+      (tester) async {
+        await pumpMap(tester, theme: light ? lightTheme : darkTheme);
+        final card = find.byKey(const Key('map-card'));
+        final clip = tester.widget<ClipRRect>(
+          find.descendant(of: card, matching: find.byType(ClipRRect)).first,
+        );
+        expect(clip.borderRadius, BorderRadius.circular(16));
+        // המפה עצמה בתוך הכרטיס, 12 מהצדדים ומלמטה.
+        final map = tester.getRect(find.byType(FlutterMap));
+        expect(map.left, 12);
+        expect(map.right, 375 - 12);
+        expect(map.bottom, 812 - 12);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('לחיצה על מבנה במפה פותחת את המערך', (tester) async {
     await pumpMap(tester);
     // מרכז ה-focus נמצא בתוך מבנה 1.

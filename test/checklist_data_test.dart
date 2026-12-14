@@ -197,8 +197,12 @@ void main() {
       expect(r, SendResult.queued);
       expect((await b.watchChecks('2026-11-04').first).single.pending, isTrue);
       network.online = true;
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect((await b.watchChecks('2026-11-04').first).single.pending, isFalse);
+      // מחכים שהסימון יגיע לשרת, ולא זמן קבוע (בהרצה עמוסה זה לוקח יותר).
+      final sent = await b
+          .watchChecks('2026-11-04')
+          .firstWhere((l) => !l.single.pending)
+          .timeout(const Duration(seconds: 2));
+      expect(sent.single.pending, isFalse);
     });
   });
 

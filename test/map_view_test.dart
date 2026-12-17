@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/theme/app_theme.dart';
+import 'package:guards_security_system/core/theme/tokens.dart';
 import 'package:guards_security_system/core/widgets/controls.dart';
 import 'package:guards_security_system/features/map/map_camera.dart';
 import 'package:guards_security_system/features/map/map_view.dart';
@@ -85,6 +86,12 @@ void main() {
         expect(map.left, 12);
         expect(map.right, 375 - 12);
         expect(map.bottom, 812 - 12);
+        // מסביב לכרטיס אותו רקע כמו הסרגל, כך שאין מלבן נוסף סביבו.
+        final theme = light ? lightTheme : darkTheme;
+        final bg = tester.widget<ColoredBox>(
+          find.byKey(const Key('map-card-bg')),
+        );
+        expect(bg.color, theme.extension<AppTokens>()!.surface);
         expect(tester.takeException(), isNull);
       },
     );

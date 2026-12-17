@@ -191,28 +191,33 @@ class _MapViewState extends State<MapView>
         _panel(context),
         // סעיף 5.5: המפה נוצרת רק כשיש למיכל גודל. בטלפון הפריים הראשון בלי גודל.
         // המפה בכרטיס עם פינות מעוגלות ושוליים (בקשת המשתמש; במקור מקצה לקצה).
+        // מסביב לכרטיס אותו רקע כמו הסרגל, בלי קו ביניהם, כך שאין מלבן נוסף.
         Expanded(
-          child: Padding(
-            key: const Key('map-card'),
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(_cardRadius),
-                border: Border.all(color: context.tokens.line),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+          child: ColoredBox(
+            key: const Key('map-card-bg'),
+            color: context.tokens.surface,
+            child: Padding(
+              key: const Key('map-card'),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(_cardRadius),
+                  border: Border.all(color: context.tokens.line),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(_cardRadius),
+                  child: LayoutBuilder(
+                    builder: (context, box) => box.biggest.isEmpty
+                        ? const SizedBox.shrink()
+                        : _map(context, box.biggest),
                   ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(_cardRadius),
-                child: LayoutBuilder(
-                  builder: (context, box) => box.biggest.isEmpty
-                      ? const SizedBox.shrink()
-                      : _map(context, box.biggest),
                 ),
               ),
             ),
@@ -416,10 +421,7 @@ class _MapViewState extends State<MapView>
     // שורות הצ'יפים נמתחות עד שולי הסרגל (`margin: 0 -12`), והשאר בתוך ריווח של 12.
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: t.surface,
-        border: Border(bottom: BorderSide(color: t.line)),
-      ),
+      color: t.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,

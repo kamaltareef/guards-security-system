@@ -7,6 +7,7 @@ import 'package:guards_security_system/features/admin/point_draft.dart';
 import 'package:guards_security_system/features/map/map_coords.dart';
 import 'package:guards_security_system/features/map/mock_map_data.dart';
 import 'package:guards_security_system/features/map/models.dart';
+import 'package:guards_security_system/features/patrol/models.dart';
 
 import 'app_harness.dart';
 
@@ -416,5 +417,60 @@ void main() {
       mockMapData.site.height,
     );
     expect((back.x, back.y), (p.x, p.y));
+  });
+
+  group('"נקודת ביקורת בסיור" in the point form (FR-44.1)', () {
+    testWidgets('on for an ordinary point: a checkpoint with a new code', (
+      tester,
+    ) async {
+      final backend = await _open(tester);
+      final p = _demo('גלאי עשן 1-ב');
+      expect(backend.checkpointsOnServer.containsKey(p.id), isFalse);
+      await _tap(tester, _key('record-${p.id}'));
+      // עוד לא נקודת ביקורת: אין כניסה לקוד.
+      expect(_key('checkpoint-code'), findsNothing);
+      await _tap(tester, _key('checkpoint-toggle'));
+      await _tap(tester, _key('point-save'));
+      final cp = backend.checkpointsOnServer[p.id]!;
+      expect((cp['name'], cp['active']), (p.name, true));
+      final code = backend.codesOnServer[p.id]!;
+      expect(isCheckpointCode(code), isTrue);
+      expect(cp['codeHash'], checkpointCodeHash(code));
+    });
+
+    testWidgets('off for a checkpoint: inactive, the code stays', (
+      tester,
+    ) async {
+      final backend = await _open(tester);
+      final p = _demo('שער 2');
+      final hash = backend.checkpointsOnServer[p.id]!['codeHash'];
+      await _tap(tester, _key('record-${p.id}'));
+      await _tap(tester, _key('checkpoint-toggle'));
+      await _tap(tester, _key('point-save'));
+      final cp = backend.checkpointsOnServer[p.id]!;
+      expect((cp['active'], cp['codeHash']), (false, hash));
+    });
+
+    testWidgets('a checkpoint opens its code screen from the form', (
+      tester,
+    ) async {
+      await _open(tester);
+      final p = _demo('שער 2');
+      await _tap(tester, _key('record-${p.id}'));
+      await _tap(tester, _key('checkpoint-code'));
+      expect(_key('code-screen'), findsOneWidget);
+      expect(_text(tester, 'code-title'), 'שער 2');
+      expect(_key('code-qr'), findsOneWidget);
+    });
+
+    testWidgets('a point that is not a checkpoint is saved without one', (
+      tester,
+    ) async {
+      final backend = await _open(tester);
+      final p = _demo('גלאי עשן 1-ב');
+      await _tap(tester, _key('record-${p.id}'));
+      await _tap(tester, _key('point-save'));
+      expect(backend.checkpointsOnServer.containsKey(p.id), isFalse);
+    });
   });
 }

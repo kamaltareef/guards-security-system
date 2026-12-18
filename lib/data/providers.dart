@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/map/models.dart';
+import '../features/patrol/models.dart';
 import 'device_network.dart';
 import 'mock/mock_backend.dart';
 import 'repositories.dart';
@@ -20,8 +21,17 @@ final onlineProvider = StreamProvider<bool>(
   (ref) => ref.watch(networkProvider).onlineChanges(),
 );
 
+/// `--dart-define=NG_MOCK_NO_START=true`: האתר המדומה בלי ברקוד התחלה רשום,
+/// כדי לבדוק בטלפון את FR-44.15.
+const _noStartMarker = bool.fromEnvironment('NG_MOCK_NO_START');
+
 final mockBackendProvider = Provider<MockBackend>(
-  (ref) => MockBackend(network: ref.watch(networkProvider)),
+  (ref) => MockBackend(
+    network: ref.watch(networkProvider),
+    registeredMarkers: _noStartMarker
+        ? const {MarkerKind.end}
+        : const {MarkerKind.start, MarkerKind.end},
+  ),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(

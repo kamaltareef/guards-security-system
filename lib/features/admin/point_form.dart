@@ -35,6 +35,7 @@ class PointForm extends StatefulWidget {
     required this.onPlace,
     required this.onSave,
     required this.onDelete,
+    this.onOpenCode,
   });
 
   final Layer layer;
@@ -48,6 +49,9 @@ class PointForm extends StatefulWidget {
   final FormAction onPlace;
   final FormAction onSave;
   final FormAction onDelete;
+
+  /// פותח את מסך הקוד (S-23). רק לנקודה שכבר נקודת ביקורת (FR-44.1).
+  final VoidCallback? onOpenCode;
 
   @override
   State<PointForm> createState() => _PointFormState();
@@ -220,6 +224,11 @@ class _PointFormState extends State<PointForm> {
               onChanged: (v) => _update(_draft.copyWith(desc: v)),
             ),
           ),
+          _CheckpointToggle(
+            on: _draft.checkpoint,
+            onChanged: (v) => _update(_draft.copyWith(checkpoint: v)),
+            onOpenCode: widget.onOpenCode,
+          ),
           for (var i = 0; i < _details.length; i++)
             _details[i].fixed
                 ? _Field(
@@ -344,6 +353,79 @@ class _Field extends StatelessWidget {
             ),
           ),
           child,
+        ],
+      ),
+    );
+  }
+}
+
+/// "נקודת ביקורת בסיור" (FR-44.1), ואם כבר נקודת ביקורת, הכניסה לקוד שלה.
+class _CheckpointToggle extends StatelessWidget {
+  const _CheckpointToggle({
+    required this.on,
+    required this.onChanged,
+    required this.onOpenCode,
+  });
+
+  final bool on;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback? onOpenCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Semantics(
+            toggled: on,
+            label: 'נקודת ביקורת בסיור',
+            child: Tappable(
+              key: const Key('checkpoint-toggle'),
+              radius: 12,
+              onTap: () => onChanged(!on),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  border: Border.all(color: t.line),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'נקודת ביקורת בסיור',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: t.ink,
+                        ),
+                      ),
+                    ),
+                    // מצב בלבד: הלחיצה היא של כל השורה.
+                    ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: Switch(value: on, onChanged: (_) {}),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (onOpenCode != null)
+            SecondaryButton(
+              key: const Key('checkpoint-code'),
+              text: 'קוד ה-QR של הנקודה',
+              onPressed: onOpenCode,
+            ),
         ],
       ),
     );

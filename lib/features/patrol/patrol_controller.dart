@@ -122,7 +122,13 @@ class PatrolController extends Notifier<ActivePatrol?> {
   Future<String?> canStart() async {
     try {
       final all = await _read(checkpointsProvider.future);
-      return startProblem(_now(), all, hasActive: state != null);
+      final markers = await _read(markersProvider.future);
+      return startProblem(
+        _now(),
+        all,
+        hasActive: state != null,
+        markers: markers,
+      );
     } catch (_) {
       return noActiveCheckpoints;
     }
@@ -146,7 +152,7 @@ class PatrolController extends Notifier<ActivePatrol?> {
       return noActiveCheckpoints;
     }
     final problem =
-        startProblem(now, all, hasActive: state != null) ??
+        startProblem(now, all, hasActive: state != null, markers: markers) ??
         checkStartScan(code, markers);
     if (problem != null) return problem;
     final expected = expectedAtStart(all);

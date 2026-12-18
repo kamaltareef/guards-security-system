@@ -11,7 +11,8 @@ Checkpoint _cp(String id, {bool active = true}) => Checkpoint(
   active: active,
 );
 
-String _code(String id) => 'NG1:${id.padRight(20, '0')}';
+// קוד של מדבקה קיימת: בלי פורמט (FR-44.3). הזיהוי הוא לפי hash.
+String _code(String id) => 'https://site.test/c/$id';
 
 ChecklistItem _patrol(String id, String time) =>
     ChecklistItem(id: id, title: 'סיור', time: time, link: ReportType.patrol);
@@ -121,6 +122,7 @@ void main() {
 
     test('a code that is not of the site', () {
       expect((scan('hello') as ScanError).message, scanUnknown);
+      expect((scan('') as ScanError).message, scanUnknown);
       expect((scan(_code('zz')) as ScanError).message, scanUnknown);
     });
 
@@ -163,7 +165,9 @@ void main() {
       expect(checkStartScan(_code('a'), markers), scanStartFirst);
       expect(checkStartScan(_code('end'), markers), scanStartFirst);
       expect(checkStartScan(_code('zz'), markers), scanStartFirst);
-      expect(checkStartScan('hello', markers), scanUnknown);
+      // בלי פורמט: כל קוד שאינו ההתחלה הוא "קודם סורקים"; ריק אינו קוד.
+      expect(checkStartScan('hello', markers), scanStartFirst);
+      expect(checkStartScan('  ', markers), scanUnknown);
     });
 
     test('during the patrol, in any order', () {

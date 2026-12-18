@@ -1,4 +1,5 @@
 import '../map/map_coords.dart';
+import '../patrol/models.dart';
 import '../map/models.dart';
 
 // הטיוטה של טופס הנקודה (`PointForm.tsx` בסעיף 5.9): לוגיקה טהורה, בלי Flutter.
@@ -17,6 +18,7 @@ class PointDraft {
     this.desc = '',
     this.details = const [],
     this.placed,
+    this.checkpoint = false,
   });
 
   final String? subId;
@@ -26,6 +28,9 @@ class PointDraft {
   final List<Detail> details;
   final Placed? placed;
 
+  /// "נקודת ביקורת בסיור" (FR-44.1).
+  final bool checkpoint;
+
   PointDraft copyWith({
     String? subId,
     String? areaId,
@@ -33,6 +38,7 @@ class PointDraft {
     String? desc,
     List<Detail>? details,
     Placed? placed,
+    bool? checkpoint,
   }) => PointDraft(
     subId: subId ?? this.subId,
     areaId: areaId ?? this.areaId,
@@ -40,6 +46,7 @@ class PointDraft {
     desc: desc ?? this.desc,
     details: details ?? this.details,
     placed: placed ?? this.placed,
+    checkpoint: checkpoint ?? this.checkpoint,
   );
 
   /// המיקום שנבחר, אם נבחר במערך הנוכחי של הטיוטה.
@@ -92,7 +99,12 @@ PointDraft emptyDraft(Layer layer, String? areaId) =>
     PointDraft(areaId: areaId, details: withFields(layer, null, const []));
 
 /// `draftFromPoint`.
-PointDraft draftFromPoint(MapPoint p, Layer layer) => PointDraft(
+PointDraft draftFromPoint(
+  MapPoint p,
+  Layer layer, {
+  Checkpoint? checkpoint,
+}) => PointDraft(
+  checkpoint: checkpoint?.active ?? false,
   subId: p.subId,
   areaId: p.areaId,
   name: p.name,
@@ -136,6 +148,40 @@ PointWrite pointWrite(
   ],
   updatedBy: by,
 );
+
+/// "נקודת ביקורת בסיור" (FR-44.1): מה לכתוב ל-`checkpoints` אחרי ששמרו את
+/// הנקודה, או `null` אם אין מה לשנות. סימון יוצר נקודת ביקורת עם קוד אקראי
+/// חדש; ביטול הופך אותה ללא פעילה (הקוד נשאר, והסריקות הישנות נשארות).
+/// שינוי שם הנקודה מעדכן גם את שם נקודת הביקורת, עם אותו קוד.
+CheckpointWrite? checkpointWriteFor({
+  required PointDraft draft,
+  required String pointId,
+  required Checkpoint? existing,
+  required String updatedBy,
+  String Function()? newCode,
+}) {
+  final name = draft.name.trim();
+  if (existing == null) {
+    if (!draft.checkpoint) return null;
+    return CheckpointWrite.withCode(
+      pointId: pointId,
+      name: name,
+      active: true,
+      updatedBy: updatedBy,
+      code: (newCode ?? newCheckpointCode)(),
+    );
+  }
+  if (existing.active == draft.checkpoint && existing.name == name) {
+    return null;
+  }
+  return CheckpointWrite(
+    pointId: pointId,
+    name: name,
+    active: draft.checkpoint,
+    updatedBy: updatedBy,
+    codeHash: existing.codeHash,
+  );
+}
 
 // ---- מיקום במפה (`PlaceOnMap`) ----
 

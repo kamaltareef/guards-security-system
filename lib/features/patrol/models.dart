@@ -31,8 +31,16 @@ String newCheckpointCode([Random? random]) {
       );
 }
 
-/// האם [text] בנוי כמו קוד של נקודת ביקורת.
+/// האם [text] בנוי כמו קוד שהאפליקציה יוצרת.
 bool isCheckpointCode(String text) => _codePattern.hasMatch(text);
+
+/// עד כמה תווים בקוד שנשמר (`checkpointCodes`, `patrolMarkerCodes`).
+const maxCodeLength = 200;
+
+/// מה שהכללים מקבלים כקוד: כל מחרוזת לא ריקה עד [maxCodeLength] תווים. קוד של
+/// מדבקה קיימת נשמר כפי שנסרק (FR-44.3), ולכן אין פורמט.
+bool isStoredCode(String text) =>
+    text.isNotEmpty && text.length <= maxCodeLength;
 
 /// `codeHash`: SHA-256 של הקוד, באותיות hex קטנות. כמו
 /// `hashing.sha256(code).toHexString().lower()` בכללים.

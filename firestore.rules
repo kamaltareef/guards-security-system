@@ -262,7 +262,8 @@ service cloud.firestore {
       allow create, update: if isOfficer()
         && request.resource.data.keys().hasOnly(['code'])
         && request.resource.data.code is string
-        && request.resource.data.code.matches('^NG1:[A-Za-z0-9]{20}$')
+        && request.resource.data.code.size() > 0
+        && request.resource.data.code.size() <= 200
         && getAfter(/databases/$(database)/documents/checkpoints/$(id)).data.codeHash
              == hashing.sha256(request.resource.data.code).toHexString().lower();
     }
@@ -287,7 +288,8 @@ service cloud.firestore {
         && kind in ['start', 'end']
         && request.resource.data.keys().hasOnly(['code'])
         && request.resource.data.code is string
-        && request.resource.data.code.matches('^NG1:[A-Za-z0-9]{20}$')
+        && request.resource.data.code.size() > 0
+        && request.resource.data.code.size() <= 200
         && getAfter(/databases/$(database)/documents/patrolMarkers/$(kind)).data.codeHash
              == hashing.sha256(request.resource.data.code).toHexString().lower();
     }

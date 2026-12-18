@@ -7,6 +7,7 @@ import 'package:guards_security_system/core/theme/app_theme.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/data/providers.dart';
+import 'package:guards_security_system/features/patrol/models.dart';
 import 'package:guards_security_system/features/patrol/patrol_controller.dart';
 import 'package:guards_security_system/features/patrol/patrol_scanner.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
@@ -23,6 +24,8 @@ Future<MockBackend> pumpApp(
   List<Override> overrides = const [],
   PatrolStore? patrolStore,
   DateTime Function()? clock,
+  Set<MarkerKind> registeredMarkers = const {MarkerKind.start, MarkerKind.end},
+  Widget Function(ValueChanged<String>)? cameraView,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
@@ -33,6 +36,7 @@ Future<MockBackend> pumpApp(
     latency: Duration.zero,
     network: network,
     clock: clock,
+    registeredMarkers: registeredMarkers,
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -44,7 +48,9 @@ Future<MockBackend> pumpApp(
           patrolStore ?? MemoryPatrolStore(),
         ),
         // אין מצלמה בבדיקות: סורקים בסריקה המדומה של גרסת הפיתוח.
-        cameraViewProvider.overrideWithValue((_) => const SizedBox.expand()),
+        cameraViewProvider.overrideWithValue(
+          cameraView ?? (_) => const SizedBox.expand(),
+        ),
         ...overrides,
       ],
       child: const GuardsApp(),

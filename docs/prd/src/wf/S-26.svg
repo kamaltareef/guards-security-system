@@ -1,0 +1,19 @@
+<!-- S-26 ברקודי הסיור (קב"ט) -->
+<g>
+<!--HEADER-->
+<text x="178" y="56" class="wf-t wf-b">ברקודי הסיור</text>
+<text x="178" y="70" class="wf-s">מתחילים ומסיימים כל סיור</text>
+<rect x="10" y="80" width="170" height="52" rx="6" class="wf-box wf-sel"/>
+<text x="172" y="97" class="wf-t wf-b">ברקוד התחלה</text>
+<rect x="18" y="104" width="52" height="12" rx="3" class="wf-fill"/><text x="44" y="113" text-anchor="middle" class="wf-s">רשום</text>
+<text x="172" y="125" class="wf-s">פותח את הסיור</text>
+<rect x="10" y="138" width="170" height="52" rx="6" class="wf-box"/>
+<text x="172" y="155" class="wf-t wf-b">ברקוד סיום</text>
+<rect x="18" y="162" width="52" height="12" rx="3" class="wf-box"/><text x="44" y="171" text-anchor="middle" class="wf-s">חסר</text>
+<text x="172" y="183" class="wf-s">סוגר את הסיור</text>
+<rect x="10" y="202" width="170" height="30" rx="4" class="wf-note"/>
+<text x="172" y="214" class="wf-s">לחיצה פותחת את מסך הקוד (S-23):</text>
+<text x="172" y="226" class="wf-s">רישום מדבקה קיימת, או יצירת קוד.</text>
+<!--TABS:3-->
+<!--CO:1,188,98--><!--CO:2,188,156--><!--CO:3,2,217-->
+</g>

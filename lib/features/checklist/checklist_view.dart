@@ -12,6 +12,7 @@ import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../../data/providers.dart';
 import '../map/sub_chips.dart';
+import '../patrol/barcodes_card.dart';
 import '../patrol/patrol_controller.dart';
 import '../patrol/patrol_data.dart';
 import '../patrol/patrol_panel.dart';
@@ -237,6 +238,11 @@ class _ChecklistViewState extends ConsumerState<ChecklistView> {
                       onAct: () => _act(row.item, shift),
                     ),
                   for (final c in model.orphans) _OrphanTile(check: c),
+                ],
+                // ברקודי הסיור (S-26): לקב"ט בלבד.
+                if (officer) ...[
+                  const SizedBox(height: 18),
+                  BarcodesCard(profile: widget.profile),
                 ],
               ],
             ),

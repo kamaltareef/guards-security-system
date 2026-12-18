@@ -3,6 +3,7 @@ import 'dart:math';
 import '../checklist/models.dart';
 import '../checklist/shift.dart';
 import '../reports/models.dart';
+import 'checkpoint_register.dart';
 import 'models.dart';
 
 // הלוגיקה של הסיור (FR-43, FR-44), בלי תצוגה: מתי אפשר להתחיל, מתי הסיור
@@ -21,9 +22,17 @@ String? startProblem(
   DateTime now,
   List<Checkpoint> checkpoints, {
   required bool hasActive,
+  List<PatrolMarker>? markers,
 }) {
   if (hasActive) return hasActivePatrol;
   if (!inShiftHours(now)) return notInShiftHours;
+  // בלי ברקוד התחלה רשום אי אפשר להתחיל (FR-44.15). `null`: לא נבדק.
+  if (markers != null &&
+      !markers.any(
+        (m) => m.kind == MarkerKind.start && m.codeHash.isNotEmpty,
+      )) {
+    return startMarkerMissing;
+  }
   if (!checkpoints.any((c) => c.active)) return noActiveCheckpoints;
   return null;
 }
@@ -106,10 +115,10 @@ MarkerKind? markerOf(String code, List<PatrolMarker> markers) {
 /// ואחרת ההודעה.
 String? checkStartScan(String code, List<PatrolMarker> markers) {
   final text = code.trim();
-  if (!isCheckpointCode(text)) return scanUnknown;
+  if (text.isEmpty) return scanUnknown;
   final kind = markerOf(text, markers);
   if (kind == MarkerKind.start) return null;
-  // נקודת ביקורת, ברקוד הסיום, או קוד שלא מכירים.
+  // נקודת ביקורת, ברקוד הסיום, או קוד שלא מכירים. הזיהוי הוא לפי hash בלבד.
   return scanStartFirst;
 }
 
@@ -125,7 +134,7 @@ ScanOutcome checkScan(
   List<PatrolMarker> markers = const [],
 }) {
   final text = code.trim();
-  if (!isCheckpointCode(text)) return const ScanError(scanUnknown);
+  if (text.isEmpty) return const ScanError(scanUnknown);
   switch (markerOf(text, markers)) {
     case MarkerKind.start:
       return const ScanError(scanAlreadyStarted);

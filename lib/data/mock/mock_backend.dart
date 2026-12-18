@@ -107,6 +107,7 @@ class MockBackend
     this.latency = const Duration(milliseconds: 400),
     NetworkStatus? network,
     DateTime Function()? clock,
+    this.registeredMarkers = const {MarkerKind.start, MarkerKind.end},
   }) : network = network ?? MockNetwork(),
        _now = clock ?? DateTime.now {
     for (final u in users) {
@@ -123,6 +124,10 @@ class MockBackend
 
   /// השהיה של פעולות "רשת", כדי לראות מצבי טעינה.
   final Duration latency;
+
+  /// אילו ברקודים (התחלה, סיום) רשומים בהפעלה. בלי אחד מהם הקב"ט צריך
+  /// לרשום אותו (FR-44.15).
+  final Set<MarkerKind> registeredMarkers;
 
   /// בלי רשת השרת לא זמין: כתיבות ממתינות, וקריאה מהשרת נכשלת.
   final NetworkStatus network;
@@ -1144,7 +1149,7 @@ class MockBackend
         c['active'] is bool &&
         c['updatedBy'] == _uid.value &&
         c['updatedAt'] == now &&
-        (newCode == null || isCheckpointCode(newCode)) &&
+        (newCode == null || isStoredCode(newCode)) &&
         code != null &&
         checkpointCodeHash(code) == hash;
   }
@@ -1160,15 +1165,23 @@ class MockBackend
 
   late final _markers = <MarkerKind, Map<String, Object?>>{
     for (final e in mockMarkerCodes.entries)
-      e.key: {
+      if (registeredMarkers.contains(e.key))
+        e.key: {
         'kind': e.key.value,
         'codeHash': checkpointCodeHash(e.value),
         'updatedBy': 'u-officer',
         'updatedAt': DateTime(2026, 12),
       },
   };
-  late final _markerCodes = Map<MarkerKind, String>.of(mockMarkerCodes);
+  late final _markerCodes = <MarkerKind, String>{
+    for (final e in mockMarkerCodes.entries)
+      if (registeredMarkers.contains(e.key)) e.key: e.value,
+  };
   final _pendingMarkers = <MarkerKind, Map<String, Object?>>{};
+
+  /// `patrolMarkers` שבשרת, לבדיקות.
+  Map<MarkerKind, Map<String, Object?>> get markersOnServer =>
+      Map.unmodifiable(_markers);
 
   /// `patrolMarkerCodes` שבשרת, לבדיקות.
   Map<MarkerKind, String> get markerCodesOnServer =>
@@ -1215,7 +1228,7 @@ class MockBackend
       _isOfficer &&
       _hasOnly(m, const {'kind', 'codeHash', 'updatedBy', 'updatedAt'}) &&
       m['kind'] == kind.value &&
-      isCheckpointCode(code) &&
+      isStoredCode(code) &&
       m['codeHash'] == checkpointCodeHash(code) &&
       m['updatedBy'] == _uid.value &&
       m['updatedAt'] == now;

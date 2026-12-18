@@ -11,6 +11,10 @@ import '../../data/providers.dart';
 import '../map/map_coords.dart';
 import '../map/models.dart';
 import '../map/sub_chips.dart';
+import '../patrol/checkpoint_register.dart';
+import '../patrol/code_screen.dart';
+import '../patrol/models.dart';
+import '../patrol/patrol_controller.dart';
 import 'place_on_map.dart';
 import 'point_draft.dart';
 import 'point_form.dart';
@@ -82,6 +86,15 @@ class _RecordsState extends ConsumerState<_Records> {
 
   // ---- עריכה ----
 
+  /// נקודת הביקורת של הנקודה שבעריכה, אם יש.
+  Checkpoint? _checkpointOf(String id) =>
+      checkpointOf(id, ref.read(checkpointsProvider).value ?? const []);
+
+  /// בשמירה מחכים שנקודות הביקורת ייטענו: בלעדיהן נקודה שכבר נקודת ביקורת
+  /// נראית כמו חדשה, והקוד שלה היה מוחלף.
+  Future<Checkpoint?> _loadedCheckpointOf(String id) async =>
+      checkpointOf(id, await ref.read(checkpointsProvider.future));
+
   void _open(Layer layer, MapPoint? point) {
     _editing = _Editing(
       layer: layer,
@@ -89,7 +102,7 @@ class _RecordsState extends ConsumerState<_Records> {
       id: point?.id ?? ref.read(mapRepositoryProvider).newPointId(),
       draft: point == null
           ? emptyDraft(layer, _filter.areaId)
-          : draftFromPoint(point, layer),
+          : draftFromPoint(point, layer, checkpoint: _checkpointOf(point.id)),
     );
     _setStatus(err: '', busy: false);
     _showForm();
@@ -110,6 +123,14 @@ class _RecordsState extends ConsumerState<_Records> {
         onPlace: _toPlace,
         onSave: _saveWithoutMove,
         onDelete: _remove,
+        onOpenCode: e.point == null || _checkpointOf(e.id) == null
+            ? null
+            : () => openCodeScreen(
+                context,
+                profile: widget.profile,
+                target: PointTarget(pointId: e.id, name: e.point!.name),
+                subtitle: '${e.layer.name} · ${_areaName(e.draft.areaId)}',
+              ),
       ),
     );
     if (!mounted) return;
@@ -143,6 +164,13 @@ class _RecordsState extends ConsumerState<_Records> {
         : null;
   }
 
+  String _areaName(String? id) {
+    for (final a in _data.areas) {
+      if (a.id == id) return a.name;
+    }
+    return '';
+  }
+
   Future<bool> _save(XY at) async {
     final e = _editing!;
     _setStatus(err: '', busy: true);
@@ -157,6 +185,20 @@ class _RecordsState extends ConsumerState<_Records> {
         ref.read(mapRepositoryProvider).setPoint(e.id, write),
         ref.read(networkProvider),
       );
+      // "נקודת ביקורת בסיור" (FR-44.1): אחרי שהנקודה נשמרה, כי הכללים דורשים
+      // שהיא קיימת.
+      final cp = checkpointWriteFor(
+        draft: e.draft,
+        pointId: e.id,
+        existing: await _loadedCheckpointOf(e.id),
+        updatedBy: widget.profile.uid,
+      );
+      if (cp != null) {
+        await commitWrite(
+          ref.read(checkpointRepositoryProvider).setCheckpoint(cp),
+          ref.read(networkProvider),
+        );
+      }
       toast(saveMessage(result, e.draft.name));
       if (mounted) setState(() => _editing = null);
       _setStatus(busy: false);
@@ -207,6 +249,8 @@ class _RecordsState extends ConsumerState<_Records> {
 
   @override
   Widget build(BuildContext context) {
+    // נשאר מחובר כל עוד הלשונית פתוחה, כדי שהטופס יידע מה כבר נקודת ביקורת.
+    ref.watch(checkpointsProvider);
     final e = _editing;
     if (e != null && e.placing) {
       return PlaceOnMap(

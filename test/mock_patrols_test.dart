@@ -160,17 +160,29 @@ void main() {
       final start = (await w.backend.watchMarkers().first).first;
       expect(start.matches(code), isTrue);
       expect(start.matches(mockMarkerCodes[MarkerKind.start]!), isFalse);
-      // קוד שלא בפורמט נדחה.
-      await expectLater(
-        w.backend.setMarker(
-          const MarkerWrite(
-            kind: MarkerKind.end,
-            updatedBy: 'u-officer',
-            code: 'short',
-          ),
+      // קוד של מדבקה קיימת נשמר כפי שנסרק, בלי פורמט (FR-44.3).
+      await w.backend.setMarker(
+        const MarkerWrite(
+          kind: MarkerKind.end,
+          updatedBy: 'u-officer',
+          code: 'short',
         ),
-        _denied,
       );
+      expect(w.backend.markerCodesOnServer[MarkerKind.end], 'short');
+      // ריק, או ארוך מ-200 תווים, נדחה.
+      for (final bad in ['', 'x' * (maxCodeLength + 1)]) {
+        await expectLater(
+          w.backend.setMarker(
+            MarkerWrite(
+              kind: MarkerKind.end,
+              updatedBy: 'u-officer',
+              code: bad,
+            ),
+          ),
+          _denied,
+        );
+      }
+      expect(w.backend.markerCodesOnServer[MarkerKind.end], 'short');
     });
   });
 
@@ -303,7 +315,7 @@ void main() {
           _denied,
         );
         await expectLater(
-          w.backend.setCheckpoint(write(code: 'NG1:short')),
+          w.backend.setCheckpoint(write(code: 'x' * (maxCodeLength + 1))),
           _denied,
         );
         // נקודה חדשה בלי קוד: אין קוד בשרת שה-hash שלו יתאים.
@@ -638,6 +650,14 @@ void main() {
       expect(newCheckpointCode(), isNot(a));
       expect(isCheckpointCode('NG1:abc'), isFalse);
       expect(isCheckpointCode('NG2:${'a' * 20}'), isFalse);
+    });
+
+    test('the server takes any non-empty code up to 200 characters', () {
+      expect(isStoredCode('12345'), isTrue);
+      expect(isStoredCode('ארון כיבוי 3'), isTrue);
+      expect(isStoredCode('x' * 200), isTrue);
+      expect(isStoredCode(''), isFalse);
+      expect(isStoredCode('x' * 201), isFalse);
     });
 
     test('the hash is SHA-256 in lower-case hex', () {

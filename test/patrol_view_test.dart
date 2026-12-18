@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/format.dart';
+import 'package:guards_security_system/core/widgets/controls.dart' show AppTag;
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/features/checklist/checklist_data.dart';
+import 'package:guards_security_system/features/patrol/code_image.dart';
 import 'package:guards_security_system/features/patrol/mock_checkpoints.dart';
 import 'package:guards_security_system/features/patrol/models.dart';
 import 'package:guards_security_system/features/patrol/patrol_controller.dart'
@@ -33,15 +36,21 @@ Future<MockBackend> _open(
   WidgetTester tester, {
   DateTime? at,
   MemoryPatrolStore? store,
+  String id = _guardId,
+  Set<MarkerKind> markers = const {MarkerKind.start, MarkerKind.end},
+  List<Override> extra = const [],
+  Widget Function(ValueChanged<String>)? camera,
 }) async {
   _clock = at ?? _night();
   final backend = await pumpApp(
     tester,
-    idNumber: _guardId,
+    idNumber: id,
+    registeredMarkers: markers,
+    cameraView: camera,
     patrolStore: store,
     // השרת באותה שעה: הוא דוחה זמן התחלה שיותר מ-5 דקות בעתיד.
     clock: () => _clock,
-    overrides: [clockProvider.overrideWithValue(() => _clock)],
+    overrides: [clockProvider.overrideWithValue(() => _clock), ...extra],
   );
   // מסך גבוה, כדי שכל שש נקודות הסריקה המדומה ייכנסו.
   tester.view.physicalSize = const Size(375, 1400);
@@ -356,5 +365,208 @@ void main() {
     expect((await store.load())!.id, 'p1');
     await store.clear();
     expect(await store.load(), isNull);
+  });
+
+  group('barcodes card and code screen (FR-44.14, FR-44.15)', () {
+    const officer = '000000018';
+
+    /// מצלמה שמדווחת על כל קוד שמבקשים, כדי לסרוק תוכן של מדבקה קיימת.
+    Widget Function(ValueChanged<String>) camera(List<String> codes) =>
+        (onCode) => Column(
+          children: [
+            for (final c in codes)
+              TextButton(
+                key: Key('cam-$c'),
+                onPressed: () => onCode(c),
+                child: Text(c),
+              ),
+          ],
+        );
+
+    Future<MockBackend> openCard(
+      WidgetTester tester, {
+      Set<MarkerKind> markers = const {MarkerKind.start, MarkerKind.end},
+      List<String> codes = const [],
+      List<Override> extra = const [],
+    }) async {
+      final backend = await _open(
+        tester,
+        id: officer,
+        markers: markers,
+        camera: camera(codes),
+        extra: extra,
+      );
+      await _tap(tester, find.text("צ'ק ליסט"));
+      return backend;
+    }
+
+    String statusOf(WidgetTester tester, String kind) =>
+        tester.widget<AppTag>(find.byKey(Key('barcode-$kind-status'))).text;
+
+    testWidgets('the card is for the officer only: two rows, with a status', (
+      tester,
+    ) async {
+      await openCard(tester, markers: {MarkerKind.end});
+      expect(find.text('ברקודי הסיור'), findsOneWidget);
+      expect(find.text('ברקוד התחלה'), findsOneWidget);
+      expect(find.text('ברקוד סיום'), findsOneWidget);
+      expect(statusOf(tester, 'start'), 'חסר');
+      expect(statusOf(tester, 'end'), 'רשום');
+    });
+
+    testWidgets('a guard does not see it', (tester) async {
+      await _open(tester);
+      await _tap(tester, find.text("צ'ק ליסט"));
+      expect(find.byKey(const Key('barcodes-card')), findsNothing);
+    });
+
+    testWidgets('a row opens the code screen: the QR, the name, no checkpoint toggle', (
+      tester,
+    ) async {
+      await openCard(tester);
+      await _tap(tester, find.byKey(const Key('barcode-start')));
+      expect(find.byKey(const Key('code-screen')), findsOneWidget);
+      expect(_text(tester, 'code-title'), 'ברקוד התחלה');
+      expect(find.byKey(const Key('code-qr')), findsOneWidget);
+      expect(_text(tester, 'code-status'), 'ברקוד התחלה · קוד רשום');
+      expect(find.byKey(const Key('checkpoint-toggle')), findsNothing);
+    });
+
+    testWidgets('sharing for print gives the saved code, without replacing it', (
+      tester,
+    ) async {
+      final shared = <(String, String)>[];
+      final backend = await openCard(
+        tester,
+        extra: [
+          shareCodeProvider.overrideWithValue(
+            (code, title) async => shared.add((code, title)),
+          ),
+        ],
+      );
+      await _tap(tester, find.byKey(const Key('barcode-start')));
+      await _tap(tester, find.byKey(const Key('code-share')));
+      expect(shared, [(mockMarkerCodes[MarkerKind.start]!, 'ברקוד התחלה')]);
+      expect(
+        backend.markerCodesOnServer[MarkerKind.start],
+        mockMarkerCodes[MarkerKind.start],
+      );
+    });
+
+    testWidgets('replacing the code takes two taps, then it is new', (
+      tester,
+    ) async {
+      final backend = await openCard(tester);
+      await _tap(tester, find.byKey(const Key('barcode-end')));
+      await _tap(tester, find.byKey(const Key('code-replace')));
+      expect(find.text('הקוד הנוכחי יפסיק לעבוד. להמשיך?'), findsOneWidget);
+      expect(
+        backend.markerCodesOnServer[MarkerKind.end],
+        mockMarkerCodes[MarkerKind.end],
+      );
+      await _tap(tester, find.byKey(const Key('code-replace')));
+      final now = backend.markerCodesOnServer[MarkerKind.end]!;
+      expect(now, isNot(mockMarkerCodes[MarkerKind.end]));
+      expect(isCheckpointCode(now), isTrue);
+    });
+
+    testWidgets('registering over an existing code asks first, then scans', (
+      tester,
+    ) async {
+      const sticker = 'https://site.test/c/end';
+      final backend = await openCard(tester, codes: [sticker]);
+      await _tap(tester, find.byKey(const Key('barcode-end')));
+      await _tap(tester, find.byKey(const Key('code-register')));
+      expect(find.byKey(const Key('scanner')), findsNothing);
+      expect(find.text('הקוד הנוכחי יפסיק לעבוד. להמשיך?'), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('code-register')));
+      expect(_text(tester, 'scanner-hint'), 'סרקו את המדבקה שבאתר');
+      await _tap(tester, find.byKey(const Key('cam-$sticker')));
+      expect(find.byKey(const Key('code-screen')), findsOneWidget);
+      expect(find.text('הקוד נרשם: ברקוד סיום.'), findsOneWidget);
+      expect(backend.markerCodesOnServer[MarkerKind.end], sticker);
+      // והמדבקה שנרשמה היא מה שמזהה את הסיום: ה-hash של התוכן המלא.
+      expect(
+        backend.markersOnServer[MarkerKind.end]!['codeHash'],
+        checkpointCodeHash(sticker),
+      );
+    });
+
+    testWidgets('a code that belongs to a point or the other barcode is refused', (
+      tester,
+    ) async {
+      const fresh = 'NG1:SiteStickerNew000001';
+      final backend = await openCard(
+        tester,
+        codes: [
+          mockCheckpointCodes['שער 2']!,
+          mockMarkerCodes[MarkerKind.start]!,
+          fresh,
+        ],
+      );
+      await _tap(tester, find.byKey(const Key('barcode-end')));
+      await _tap(tester, find.byKey(const Key('code-register')));
+      await _tap(tester, find.byKey(const Key('code-register')));
+      await _tap(tester, find.byKey(Key('cam-${mockCheckpointCodes['שער 2']}')));
+      expect(find.text('הקוד הזה כבר רשום לשער 2.'), findsOneWidget);
+      // המצלמה נשארת פתוחה, ושום דבר לא נכתב.
+      expect(find.byKey(const Key('scanner')), findsOneWidget);
+      await _tap(
+        tester,
+        find.byKey(Key('cam-${mockMarkerCodes[MarkerKind.start]}')),
+      );
+      expect(find.text('הקוד הזה כבר רשום לברקוד התחלה.'), findsOneWidget);
+      expect(
+        backend.markerCodesOnServer[MarkerKind.end],
+        mockMarkerCodes[MarkerKind.end],
+      );
+      await _tap(tester, find.byKey(Key('cam-$fresh')));
+      expect(backend.markerCodesOnServer[MarkerKind.end], fresh);
+    });
+
+    testWidgets('a missing barcode is registered in one tap, and the card says so', (
+      tester,
+    ) async {
+      const sticker = '7';
+      final backend = await openCard(
+        tester,
+        markers: {MarkerKind.end},
+        codes: [sticker],
+      );
+      await _tap(tester, find.byKey(const Key('barcode-start')));
+      expect(find.byKey(const Key('code-qr')), findsNothing);
+      expect(_text(tester, 'code-status'), 'ברקוד התחלה · הקוד עוד לא נרשם');
+      await _tap(tester, find.byKey(const Key('code-register')));
+      expect(find.byKey(const Key('scanner')), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('cam-$sticker')));
+      expect(find.byKey(const Key('code-qr')), findsOneWidget);
+      expect(backend.markerCodesOnServer[MarkerKind.start], sticker);
+      await _tap(tester, find.byKey(const Key('code-back')));
+      expect(statusOf(tester, 'start'), 'רשום');
+    });
+
+    testWidgets('a missing barcode can be created with a new code', (
+      tester,
+    ) async {
+      final backend = await openCard(tester, markers: {MarkerKind.end});
+      await _tap(tester, find.byKey(const Key('barcode-start')));
+      await _tap(tester, find.byKey(const Key('code-replace')));
+      expect(isCheckpointCode(backend.markerCodesOnServer[MarkerKind.start]!), isTrue);
+      expect(find.byKey(const Key('code-qr')), findsOneWidget);
+    });
+
+    testWidgets('without a registered start barcode a guard cannot start', (
+      tester,
+    ) async {
+      final backend = await _open(tester, markers: {MarkerKind.end});
+      await _tap(tester, find.text("צ'ק ליסט"));
+      await _tap(tester, find.byKey(const Key('act-patrol')));
+      expect(
+        find.text('ברקוד ההתחלה של האתר עוד לא נרשם. פנו לקב"ט.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('scanner')), findsNothing);
+      expect(backend.patrolsOnServer, isEmpty);
+    });
   });
 }

@@ -132,9 +132,9 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     final code = await openScanner<String>(
       context,
       hint: registerHint,
-      onCode: (raw) async {
+      onCode: (read) async {
         final outcome = checkRegistration(
-          raw,
+          read.code,
           checkpoints: await ref.read(checkpointsProvider.future),
           markers: await ref.read(markersProvider.future),
         );

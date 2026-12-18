@@ -36,10 +36,10 @@ Future<void> startPatrol(
   final started = await openScanner<bool>(
     context,
     hint: scanStartHint,
-    onCode: (code) async {
+    onCode: (read) async {
       final problem = await controller.start(
         profile,
-        code: code,
+        code: read.code,
         itemId: itemId,
       );
       if (problem == null) return true;
@@ -56,15 +56,17 @@ Future<void> scanInPatrol(BuildContext context, WidgetRef ref) async {
   final result = await openScanner<ScanOutcome>(
     context,
     hint: scanPointHint,
-    onCode: (code) => _onPatrolCode(ref, code),
+    onCode: (read) => _onPatrolCode(ref, read),
   );
   if (result is ScanSaved && context.mounted) {
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 }
 
-Future<ScanOutcome?> _onPatrolCode(WidgetRef ref, String code) async {
-  final outcome = await ref.read(patrolControllerProvider.notifier).scan(code);
+Future<ScanOutcome?> _onPatrolCode(WidgetRef ref, CodeRead read) async {
+  final outcome = await ref
+      .read(patrolControllerProvider.notifier)
+      .scan(read.code, method: read.method);
   switch (outcome) {
     case ScanOk(:final checkpoint):
       unawaited(HapticFeedback.mediumImpact());

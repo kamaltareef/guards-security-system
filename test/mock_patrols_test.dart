@@ -406,6 +406,53 @@ void main() {
       },
     );
 
+    test('FR-44.16: a scan with method nfc is saved and read back', () async {
+      final w = _World();
+      final id = await _active(w);
+      final scans = [
+        PatrolScan(
+          checkpointId: _ids[0],
+          name: _nameOf(_ids[0]),
+          time: w.now,
+          method: ScanMethod.nfc,
+        ),
+        _scan(_ids[1], w.now),
+      ];
+      await w.backend.recordScans(id, scans);
+      final doc = w.backend.patrolsOnServer[id]!['scans'] as List;
+      expect([for (final s in doc) (s as Map)['method']], ['nfc', 'qr']);
+      final read = await w.backend.watchPatrol(id).first;
+      expect(read!.scans.map((s) => s.method), [ScanMethod.nfc, ScanMethod.qr]);
+
+      // וגם אחרי השמירה בסוף (הסריקות הקודמות נשארות כמו שהן).
+      final reportId = w.backend.newReportId();
+      await w.backend.finishPatrol(
+        _finish(
+          w,
+          id,
+          reportId,
+          scans: [
+            ...scans,
+            for (final c in _ids.skip(2))
+              PatrolScan(
+                checkpointId: c,
+                name: _nameOf(c),
+                time: w.now,
+                method: ScanMethod.nfc,
+              ),
+          ],
+        ),
+        report: _report(w, reportId, patrolId: id),
+      );
+      final done = await w.backend.watchPatrol(id).first;
+      expect(done!.complete, isTrue);
+      expect(done.scans.map((s) => s.method), [
+        ScanMethod.nfc,
+        ScanMethod.qr,
+        for (final _ in _ids.skip(2)) ScanMethod.nfc,
+      ]);
+    });
+
     test(
       'starting: rejected for someone else, with no checkpoints, or scans',
       () async {

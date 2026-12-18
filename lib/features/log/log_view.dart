@@ -9,6 +9,7 @@ import '../../core/widgets/pin.dart';
 import '../../data/profile.dart';
 import '../checklist/shift.dart';
 import '../map/sub_chips.dart';
+import '../patrol/patrol_log.dart';
 import '../reports/models.dart';
 import '../reports/report_data.dart';
 import 'log_data.dart';
@@ -228,7 +229,7 @@ class _LogViewState extends ConsumerState<LogView> {
                 for (final e in m.list)
                   _LogEntryTile(
                     entry: e,
-                    mine: e.report.guardUid == widget.profile.uid,
+                    profile: widget.profile,
                     onTap: () => _open(e),
                   ),
               ],
@@ -337,18 +338,19 @@ class _NightButton extends StatelessWidget {
 class _LogEntryTile extends StatelessWidget {
   const _LogEntryTile({
     required this.entry,
-    required this.mine,
+    required this.profile,
     required this.onTap,
   });
 
   final LogEntry entry;
-  final bool mine;
+  final Profile profile;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final r = entry.report;
+    final mine = r.guardUid == profile.uid;
     final type = r.type;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -416,6 +418,8 @@ class _LogEntryTile extends StatelessWidget {
                           runSpacing: 6,
                           children: [
                             AppTag(mine ? 'אני' : r.guardName),
+                            if (type == ReportType.patrol)
+                              PatrolPointsTag(report: r, profile: profile),
                             if (r.photos.isNotEmpty)
                               AppTag(photosLabel(r.photos.length)),
                             if (type.alarm != null && r.alarm == true)

@@ -227,7 +227,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 </style>
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: מעקב בשטח (מסלול סיור ונקודות ביקורת) · גרסה 1.8"; } @bottom-left { content: "18.12.2026"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: מעקב בשטח (מסלול סיור ונקודות ביקורת) · גרסה 1.9"; } @bottom-left { content: "19.12.2026"; } }
 </style>
 </head>
 <body>
@@ -281,7 +281,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">1.5</td><td>18.12.2026</td><td><b>NFC: תשתית בלבד.</b> סוכם עם המרצה שבקורס NFC לא ימומש עד הסוף: בונים רק את התשתית (ממשק קורא נקודות ביקורת עם מימוש QR, ושדה <code>method</code> שכבר מכיר <code>nfc</code>), בלי חבילת NFC, בלי קריאה וכתיבה של תגים אמיתיים ובלי בדיקה על תגים. נוספו הסעיף "NFC: תשתית בלבד" בסעיף 4 ו-FR-44.16, ועודכנו FR-44.10 – FR-44.12, תוכנית המימוש (T3.1, T3.2) והסיכונים.</td></tr>
       <tr><td class="id">1.6</td><td>18.12.2026</td><td><b>מסלול על המפה נדחה.</b> בקורס מתעדים סיור רק בסריקת ברקודים (ברקוד התחלה, נקודות הביקורת, ברקוד סיום). שלב T2 (הסכמה, GPS, כיול, הדמיית הליכה, המסלול על המפה) נדחה לעתיד ולא יימומש בקורס. הדרישות והמסכים שלו נשארים במסמך כתיעוד, מסומנים "נדחה": FR-43.3, FR-43.4, FR-43.7, FR-43.8, FR-43.13, FR-43.15, FR-44.8, והחלקים של FR-43.5, FR-43.12, FR-43.14 שעוסקים במסלול, וגם סעיף 9 ו-S-19.</td></tr>
       <tr><td class="id">1.7</td><td>18.12.2026</td><td><b>הכללים הורחבו לקוד של מדבקה קיימת.</b> <code>checkpointCodes.code</code> ו-<code>patrolMarkerCodes.code</code> מקבלים כל מחרוזת לא ריקה עד 200 תווים (במקום <code>NG1:</code> ו-20 תווים), כי מדבקה קיימת באתר אינה בפורמט שלנו. הסריקה בסיור מזהה לפי hash בלבד, בלי הנחה על הקידומת. עודכנו FR-44.3, FR-44.14 וסעיף 10 ("בלי שינוי בכללים" הוסר). נוסף מסך הקוד (S-23), כרטיס "ברקודי הסיור" והסימון "נקודת ביקורת בסיור" (T1.5, בחלקו).</td></tr>
-      <tr><td class="id">1.8</td><td>18.12.2026</td><td><b>תשתית NFC מומשה (T3.1, FR-44.16).</b> מסך הסריקה (S-21) והרישום במסך הקוד (S-23) מקבלים קוד רק דרך הממשק <code>CheckpointReader</code>, שמחזיר את התוכן ואת ה-<code>method</code>. המימוש היחיד הוא QR (<code>QrCheckpointReader</code>: המצלמה, והסריקה המדומה בגרסת פיתוח), והספק <code>checkpointReaderProvider</code> קובע איזה מימוש פועל. הבקר שומר את ה-<code>method</code> שהגיע מהמקור. אין חבילת NFC, אין הרשאה, ואין שינוי בהתנהגות, בטקסטים או בכללים. נבדק שסריקה עם <code>method: nfc</code> נשמרת ונקראת בשרת המדומה.</td></tr></tbody>
+      <tr><td class="id">1.8</td><td>18.12.2026</td><td><b>תשתית NFC מומשה (T3.1, FR-44.16).</b> מסך הסריקה (S-21) והרישום במסך הקוד (S-23) מקבלים קוד רק דרך הממשק <code>CheckpointReader</code>, שמחזיר את התוכן ואת ה-<code>method</code>. המימוש היחיד הוא QR (<code>QrCheckpointReader</code>: המצלמה, והסריקה המדומה בגרסת פיתוח), והספק <code>checkpointReaderProvider</code> קובע איזה מימוש פועל. הבקר שומר את ה-<code>method</code> שהגיע מהמקור. אין חבילת NFC, אין הרשאה, ואין שינוי בהתנהגות, בטקסטים או בכללים. נבדק שסריקה עם <code>method: nfc</code> נשמרת ונקראת בשרת המדומה.</td></tr>
+      <tr><td class="id">1.9</td><td>19.12.2026</td><td><b>הסיור ביומן בלי מסלול (T1.4).</b> FR-43.12 – FR-43.14 נכתבו מחדש לגרסה בלי מסלול: בכרטיס של דיווח הסיור, לקב"ט ולשומר שסייר, שעות ההתחלה והסיום, המשך, מספר הנקודות ורשימת הסריקות עם השעות; שומר אחר רואה את הדיווח בלי הסריקות; ובשורה ביומן התגית "6 נקודות". נוספו US-TRK-8 ו-S-22 בלי מפה. בלי שינוי בכללים. T1.3 סומן "הושלם" (נבדק על הטלפון ב-T1.5).</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -418,7 +419,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:7%">שלב</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
     <tbody>
       <tr class="sub-row"><td colspan="4">התחלה</td></tr>
-      <tr class="sub-row"><td colspan="4">נדחה (18.12.2026): FR-43.3, FR-43.4, FR-43.7, FR-43.8, FR-43.13 ו-FR-43.15 (שלב T2) לא יימומשו בקורס. ב-FR-43.5, FR-43.12 ו-FR-43.14 נדחו החלקים של המסלול והמפה; הסריקות והשעות נשארות.</td></tr>
+      <tr class="sub-row"><td colspan="4">נדחה (18.12.2026): FR-43.3, FR-43.4, FR-43.7, FR-43.8 ו-FR-43.15 (שלב T2) לא יימומשו בקורס. ב-FR-43.5, FR-43.12, FR-43.13 ו-FR-43.14 נדחו החלקים של המסלול והמפה; הסריקות והשעות נשארות (גרסה 1.9).</td></tr>
       <tr><td class="id">FR-43.1</td><td>בצ'ק ליסט יכולות להיות כמה משימות סיור בלילה, וכל אחת מוצגת ומסתמנת בנפרד (S-25). בכל משימת סיור שלא בוצעה יש רק "התחלת סיור". "ביצעתי סיור" יוצא: אין סימון של סיור בלי תיעוד. משימה שבוצעה בסיור מתועד מציגה "סיור מתועד · X/Y". כשיש לשומר סיור פעיל: במשימה שממנה התחיל "סיור פעיל · להמשך", ובשאר משימות הסיור הכפתורים כבויים עם "יש לך סיור פעיל".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.2</td><td>אפשר להתחיל סיור רק בשעות המשמרת (<span class="ltr">21:00–05:00</span>), רק כשאין סיור פעיל, ורק כשיש באתר נקודת ביקורת פעילה אחת לפחות ("אין נקודות ביקורת פעילות באתר. אי אפשר להתחיל סיור."). מחוץ לשעות: "אפשר להתחיל סיור רק בשעות המשמרת."</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-43.3<br><span class="pill wont">נדחה</span></td><td>בסיור הראשון בטלפון: חלון "תיעוד מסלול הסיור" (S-19) עם ההסבר, "מסכים, להתחיל" ו"בלי מסלול", ו"לא לשאול שוב בטלפון הזה". אחרי ההסכמה האפליקציה מבקשת הרשאת מיקום "בזמן השימוש" בלבד.</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
@@ -439,9 +440,9 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">FR-43.10</td><td>סיור מסתיים לבד אחרי 3 שעות או ב-05:30, המוקדם ביניהם, ונרשם כאילו נלחץ "סיום סיור", עם "הסיור הסתיים אוטומטית". סיור בלי תיעוד מתבטל במקום זה, עם "הסיור הסתיים בלי תיעוד ולא נרשם." (FR-43.18). כך גם "לסיים עכשיו" אחרי סגירת האפליקציה. יציאה מהחשבון מסיימת אותו לפני היציאה.</td><td class="c">T1</td><td class="c"><span class="pill should">Should</span></td></tr>
       <tr class="sub-row"><td colspan="4">סיום וביומן</td></tr>
       <tr><td class="id">FR-43.11</td><td>"סיום סיור" פותח סיכום: משך, מרחק, הנקודות שנסרקו עם השעות, ואם חסרה נקודה, אילו (FR-43.18). בסיכום "סרקו את ברקוד הסיום כדי לשמור את הסיור" (FR-43.20), "חזרה לסיור" ו"ביטול הסיור". השמירה (בברקוד הסיום, בסוף האוטומטי וב"לסיים עכשיו") כותבת ב-batch אחד: דיווח סיור (כמו היום), סימון משימת סיור לפי FR-43.17, והסיור עצמו עם <code>reportId</code>. הודעה: "הסיור נרשם".</td><td class="c">T1</td><td class="c"><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-43.12</td><td>בכרטיס של דיווח סיור מתועד ביומן (S-22), לקב"ט ולשומר שסייר: מפה קטנה עם המסלול, נקודת התחלה וסיום ונקודות הביקורת; שעות, משך, מרחק, מספר הנקודות, ורשימת הסריקות עם השעות (וסריקה רחוקה, FR-44.8). "מסך מלא" פותח מפה גדולה.</td><td class="c">T1–T2</td><td class="c"><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-43.13<br><span class="pill wont">נדחה</span></td><td>שומר אחר רואה את דיווח הסיור בלי המסלול, עם "המסלול גלוי רק לקב"ט ולשומר."</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-43.14</td><td>בשורה ביומן: תגיות "6 נקודות" ו"מסלול".</td><td class="c">T1–T2</td><td class="c"><span class="pill could">Could</span></td></tr>
+      <tr><td class="id">FR-43.12</td><td>בכרטיס של דיווח סיור מתועד ביומן (S-22), לקב"ט ולשומר שסייר: "שעות" (התחלה–סיום, למשל <span class="ltr">22:04–22:41</span>), "משך" ("37 דקות"; מעל שעה "<span class="ltr">1:12</span> שעות"), "נסרקו" ("6 נקודות"), ואחריהם "הסריקות": כל נקודת ביקורת והשעה שבה נסרקה, לפי סדר הסריקה. השעות הן של הטלפון (<code>clientStart</code>, <code>clientEnd</code>, <code>scans[].t</code>), כמו בדף הסיור, כך שגם סיור שעוד לא הגיע לשרת מוצג. בזמן הטעינה "טוען סריקות…"; כשהטעינה נכשלת "לא הצלחנו לטעון את הסריקות. לחצו לנסות שוב.", ולחיצה מנסה שוב. <b>נדחה (T2):</b> מפה קטנה עם המסלול, נקודות ההתחלה והסיום, מרחק, סריקה רחוקה (FR-44.8) ו"מסך מלא".</td><td class="c">T1.4</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-43.13</td><td>שומר אחר רואה את דיווח הסיור בלי הסריקות, עם "הסריקות גלויות רק לקב"ט ולשומר שסייר." הכללים לא משתנים: <code>patrols</code> נקרא רק בידי הקב"ט והשומר שסייר, ולכן האפליקציה לא מבקשת אותו בשביל שומר אחר. (במקור: "המסלול גלוי רק לקב"ט ולשומר.", שנדחה עם המסלול.)</td><td class="c">T1.4</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-43.14</td><td>בשורה של דיווח סיור ביומן, לקב"ט ולשומר שסייר: התגית "6 נקודות" (מספר הסריקות; "נקודה אחת" כשיש אחת), עד שהסיור נטען אין תגית. שומר אחר לא מקבל תגית. התגית "מסלול" נדחתה (T2).</td><td class="c">T1.4</td><td class="c"><span class="pill could">Could</span></td></tr>
       <tr class="sub-row"><td colspan="4">בדיקה והדגמה</td></tr>
       <tr><td class="id">FR-43.15<br><span class="pill wont">נדחה</span></td><td>בגרסת פיתוח בלבד: "הדמיית הליכה" במסך הסיור מזינה מסלול מוכן לאורך הדרכים במפה המדומה, דרך אותו מסלול המרה כמו GPS אמיתי, במהירות הליכה (פי 10 לבחירה). לא קיים בגרסת release.</td><td class="c">T2</td><td class="c"><span class="pill must">Must</span></td></tr>
     </tbody>
@@ -522,6 +523,14 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בכרטיס "ברקודי הסיור" · <b>כאשר</b> אני לוחץ "ברקוד התחלה" ורושם את המדבקה שבאתר · <b>אז</b> הסטטוס שלו "רשום", ושומר יכול להתחיל סיור בסריקתה.</td></tr>
     <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמדבקה נקרעה · <b>כאשר</b> אני לוחץ "שיתוף להדפסה" · <b>אז</b> נפתח חלון השיתוף עם אותו קוד, והמדבקה החדשה נסרקת כמו הישנה.</td></tr>
     <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שסרקתי מדבקה שכבר רשומה ל"שער 2" · <b>כאשר</b> אני מנסה לרשום אותה לנקודה אחרת · <b>אז</b> מופיע "הקוד הזה כבר רשום לשער 2.", ושום דבר לא משתנה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-TRK-8</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לראות בבוקר מתי נסרקה כל נקודת ביקורת בסיור, גם בלי מסלול, כדי לדעת שהסיור נעשה כמו שצריך.</span><span class="fr">FR-43.12 – FR-43.14</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהיה סיור מתועד בלילה · <b>כאשר</b> אני פותח את יומן המשמרת · <b>אז</b> בשורה של הסיור מופיעה התגית "6 נקודות", ובכרטיס "שעות", "משך", "נסרקו: 6 נקודות", וכל נקודה עם השעה שבה נסרקה, לפי הסדר.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני השומר שסייר · <b>כאשר</b> אני פותח את הדיווח שלי · <b>אז</b> אני רואה את אותו כרטיס.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שאני שומר אחר · <b>כאשר</b> אני פותח את אותו דיווח · <b>אז</b> אני רואה את הדיווח עם "הסריקות גלויות רק לקב"ט ולשומר שסייר.", בלי תגית בשורה, ובשרת הבקשה לסיור נדחית.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> ששמרתי סיור בלי קליטה · <b>כאשר</b> אני פותח אותו ביומן · <b>אז</b> הוא מופיע עם "ממתין לשליחה", עם השעות והסריקות מהטלפון.</td></tr>
+    <tr><td class="kind k-err">שגיאה</td><td><b>בהינתן</b> שטעינת הסיור נכשלה · <b>אז</b> בכרטיס "לא הצלחנו לטעון את הסריקות. לחצו לנסות שוב.", ולחיצה מנסה שוב.</td></tr>
   </tbody></table></div>
 </section>
 </div>
@@ -621,7 +630,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <figure>
     <div class="fig-t"><span class="fid">תרשים 1ב ·</span> Wireframes: הסיור ביומן, קוד נקודת ביקורת וברקודי הסיור (S-22, S-23, S-26)</div>
     <svg viewBox="0 0 702 432" xmlns="http://www.w3.org/2000/svg" class="fig wf">
-<g transform="translate(490,8)"><!-- S-22 מסלול הסיור ביומן -->
+<g transform="translate(490,8)"><!-- S-22 הסיור ביומן, בלי מסלול (T1.4) -->
 <g>
 <rect width="190" height="390" rx="16" class="wf-frame"/>
 <rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
@@ -630,30 +639,32 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 <circle cx="50" cy="20" r="8" class="wf-box"/>
 <line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
 <text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<rect x="10" y="66" width="170" height="34" rx="6" class="wf-box"/>
 <rect width="190" height="390" rx="16" class="wf-frame"/>
 <rect x="164" y="11" width="16" height="16" rx="3" class="wf-fill"/>
 <text x="158" y="20" class="wf-t wf-b">בית האריזה</text>
 <line x1="0" y1="38" x2="190" y2="38" class="wf-line"/>
 <rect x="1" y="1" width="188" height="388" rx="15" class="wf-dim"/>
-<path d="M0,76 q0,-14 14,-14 h162 q14,0 14,14 V374 q0,15 -15,15 H15 q-15,0 -15,-15 z" class="wf-sheet"/>
-<rect x="80" y="68" width="30" height="4" rx="2" class="wf-handle"/>
-<circle cx="166" cy="96" r="11" class="wf-fill"/>
-<text x="150" y="94" class="wf-t wf-b">סיור</text>
-<text x="150" y="106" class="wf-s">שומר לדוגמה, 22:58–23:41</text>
-<rect x="10" y="116" width="170" height="120" rx="6" class="wf-area"/>
-<path d="M150,220 L150,180 L110,175 L105,140 L60,130 L55,150 L80,205 L140,210" class="wf-line" style="stroke:#222;stroke-width:2.2;fill:none"/>
-<circle cx="150" cy="220" r="4" class="wf-dark"/><circle cx="140" cy="210" r="4" class="wf-pin"/>
-<rect x="144" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="100" y="150" width="10" height="10" rx="2" class="wf-dark"/><rect x="52" y="124" width="10" height="10" rx="2" class="wf-dark"/>
-<text x="178" y="252" class="wf-s">משך</text><text x="70" y="252" class="wf-s wf-b">43 דקות</text>
-<text x="178" y="265" class="wf-s">מרחק</text><text x="70" y="265" class="wf-s wf-b">2.1 ק"מ</text>
-<text x="178" y="278" class="wf-s">נקודות ביקורת</text><text x="70" y="278" class="wf-s wf-b">6 מתוך 6</text>
-<text x="178" y="296" class="wf-s">✓ שער ראשי 23:02 · ✓ מחסן קירור 2 23:11</text>
-<text x="178" y="309" class="wf-s">✓ גדר מזרחית 23:24 · ✓ ארון כיבוי 3 23:30 …</text>
-<rect x="10" y="318" width="170" height="20" rx="5" class="wf-box"/><text x="95" y="331" text-anchor="middle" class="wf-s">מסך מלא</text>
-<g class="co"><circle cx="2" cy="176" r="8"/><text x="2" y="179.5">1</text></g><g class="co"><circle cx="188" cy="265" r="8"/><text x="188" y="268.5">2</text></g><g class="co"><circle cx="188" cy="302" r="8"/><text x="188" y="305.5">3</text></g><g class="co"><circle cx="2" cy="328" r="8"/><text x="2" y="331.5">4</text></g>
+<path d="M0,116 q0,-14 14,-14 h162 q14,0 14,14 V374 q0,15 -15,15 H15 q-15,0 -15,-15 z" class="wf-sheet"/>
+<rect x="80" y="108" width="30" height="4" rx="2" class="wf-handle"/>
+<circle cx="166" cy="136" r="11" class="wf-fill"/>
+<text x="150" y="134" class="wf-t wf-b">סיור</text>
+<text x="150" y="146" class="wf-s">שומר לדוגמה, 19.12.2026 בשעה 22:41</text>
+<text x="178" y="168" class="wf-s">שעות</text><text x="38" y="168" text-anchor="middle" class="wf-s wf-b">22:04</text><text x="50" y="168" text-anchor="middle" class="wf-s wf-b">–</text><text x="62" y="168" text-anchor="middle" class="wf-s wf-b">22:41</text>
+<text x="178" y="182" class="wf-s">משך</text><text x="70" y="182" class="wf-s wf-b">37 דקות</text>
+<text x="178" y="196" class="wf-s">נסרקו</text><text x="70" y="196" class="wf-s wf-b">6 נקודות</text>
+<text x="178" y="216" class="wf-s wf-b">הסריקות</text>
+<text x="178" y="232" class="wf-s">✓ שער ראשי</text><text x="44" y="232" class="wf-s">22:05</text>
+<text x="178" y="246" class="wf-s">✓ שער אושרה</text><text x="44" y="246" class="wf-s">22:11</text>
+<text x="178" y="260" class="wf-s">✓ שער 1</text><text x="44" y="260" class="wf-s">22:18</text>
+<text x="178" y="274" class="wf-s">✓ שער 2</text><text x="44" y="274" class="wf-s">22:24</text>
+<text x="178" y="288" class="wf-s">✓ שער 3</text><text x="44" y="288" class="wf-s">22:31</text>
+<text x="178" y="302" class="wf-s">✓ מצלמה דרומית</text><text x="44" y="302" class="wf-s">22:39</text>
+<rect x="10" y="316" width="170" height="20" rx="5" class="wf-box"/><text x="95" y="329" text-anchor="middle" class="wf-s">תיקון</text>
+<g class="co"><circle cx="188" cy="182" r="8"/><text x="188" y="185.5">1</text></g><g class="co"><circle cx="188" cy="260" r="8"/><text x="188" y="263.5">2</text></g>
 </g>
 </g>
-<text x="585.0" y="424" text-anchor="middle" class="wf-cap">S-22 מסלול הסיור ביומן</text>
+<text x="585.0" y="424" text-anchor="middle" class="wf-cap">S-22 הסיור ביומן, בלי מסלול (T1.4)</text>
 <g transform="translate(256,8)"><!-- S-23 קוד נקודת ביקורת (קב"ט) -->
 <g>
 <rect width="190" height="390" rx="16" class="wf-frame"/>
@@ -709,10 +720,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 <text x="117.0" y="424" text-anchor="middle" class="wf-cap">S-26 ברקודי הסיור (קב"ט)</text>
 </svg>
     <table class="wf-legend"><tbody>
-<tr><td class="scr" rowspan="4">S-22</td><td class="n"><span>1</span></td><td>המסלול, ההתחלה והסיום, ונקודות הביקורת.</td><td class="fr">FR-43.12</td></tr>
-<tr><td class="n"><span>2</span></td><td>משך, מרחק, מספר הנקודות.</td><td class="fr">FR-43.12</td></tr>
-<tr><td class="n"><span>3</span></td><td>הסריקות עם השעות; סריקה רחוקה מסומנת.</td><td class="fr">FR-43.12, FR-44.8</td></tr>
-<tr><td class="n"><span>4</span></td><td>"מסך מלא".</td><td class="fr">FR-43.12</td></tr>
+<tr><td class="scr" rowspan="2">S-22</td><td class="n"><span>1</span></td><td>שעות, משך ומספר הנקודות. בשורה ביומן: התגית "6 נקודות".</td><td class="fr">FR-43.12, FR-43.14</td></tr>
+<tr><td class="n"><span>2</span></td><td>הסריקות עם השעות, לפי הסדר. (המפה, המרחק ו"מסך מלא" נדחו עם המסלול.)</td><td class="fr">FR-43.12</td></tr>
 <tr><td class="scr" rowspan="6">S-23</td><td class="n"><span>1</span></td><td>"נקודת ביקורת בסיור".</td><td class="fr">FR-44.1</td></tr>
 <tr><td class="n"><span>2</span></td><td>קוד ה-QR ושם הנקודה.</td><td class="fr">FR-44.2, FR-44.3</td></tr>
 <tr><td class="n"><span>3</span></td><td>"שיתוף להדפסה".</td><td class="fr">FR-44.2</td></tr>
@@ -892,8 +901,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <tbody>
       <tr><td class="id">T1.1</td><td>שכבת נתונים</td><td><code>PatrolRepository</code>, <code>CheckpointRepository</code>; השרת המדומה עם הכללים; נקודות ביקורת מדומות.</td><td><code>mock_patrols_test</code></td><td class="c"><span class="pill could">מומש</span></td></tr>
       <tr><td class="id">T1.2</td><td>סיור בלי מיקום</td><td><code>patrol_data.dart</code> (מצב, שעות, סיום אוטומטי, איזו משימה מסתמנת), <code>PatrolStore</code> בקובץ, הפס בכל הלשוניות, סיכום ושמירה. כמה משימות סיור בצ'ק ליסט (גם ב-<code>defaultTemplate</code>), והכניסה מלשונית הדיווח.</td><td><code>patrol_data_test</code>, <code>patrol_store_test</code></td><td class="c"><span class="pill could">מומש</span></td></tr>
-      <tr><td class="id">T1.3</td><td>נקודות ביקורת ו-QR</td><td>טופס נקודה, מסך הקוד, hash, סריקה ושגיאות. בטלפון: מדבקות מודפסות. מומשו: hash, הסריקה במצלמה, ברקודי ההתחלה והסיום והשגיאות, הסימון "נקודת ביקורת בסיור" בטופס ומסך הקוד (QR, שיתוף, החלפה); לא נבדקו על הטלפון.</td><td><code>checkpoint_data_test</code>, <code>patrol_view_test</code></td><td class="c"><span class="pill should">בחלקו</span></td></tr>
-      <tr><td class="id">T1.4</td><td>ביומן</td><td>כרטיס סיור עם הסריקות.</td><td><code>log_view_test</code> מורחב</td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
+      <tr><td class="id">T1.3</td><td>נקודות ביקורת ו-QR</td><td>טופס נקודה, מסך הקוד, hash, סריקה ושגיאות. בטלפון: מדבקות מודפסות. מומשו: hash, הסריקה במצלמה, ברקודי ההתחלה והסיום והשגיאות, הסימון "נקודת ביקורת בסיור" בטופס ומסך הקוד (QR, שיתוף, החלפה). נבדק על הטלפון ב-T1.5 (18.12.2026).</td><td><code>checkpoint_data_test</code>, <code>patrol_view_test</code></td><td class="c"><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">T1.4</td><td>ביומן</td><td>כרטיס סיור בלי מסלול (FR-43.12 – FR-43.14, US-TRK-8): שעות, משך, מספר הנקודות והסריקות עם השעות; שומר אחר בלי הסריקות; התגית "6 נקודות" בשורה. בלי שינוי בכללים.</td><td><code>log_view_test</code> מורחב, <code>patrol_data_test</code></td><td class="c"><span class="pill should">Sprint 02</span></td></tr>
       <tr><td class="id">T1.5</td><td>רישום ברקודים קיימים</td><td>"רישום מדבקה קיימת" במסך הקוד (סריקה במצלמה, בדיקת כפילות, כתיבה כמו יצירת קוד), כרטיס "ברקודי הסיור" (S-26), והדפסה מחדש מהקוד השמור. בטלפון: מדבקות האתר, או מדבקות מודפסות לדוגמה. בודקים שהסריקה לא מניחה את הקידומת <code>NG1:</code>. נבדק על הטלפון (18.12.2026): רישום, כפילות, חסימת סיור בלי ברקוד התחלה, חלון השיתוף וסריקת QR אמיתי.</td><td><code>checkpoint_register_test</code>, <code>patrol_view_test</code></td><td class="c"><span class="pill done">הושלם</span></td></tr>
       <tr><td class="id">T2.1</td><td>כיול והמרה</td><td><code>calibration.dart</code>: טרנספורמציה, מרחק, "מחוץ לאתר"; כיול מדומה; הדמיית הליכה.</td><td><code>calibration_test</code>, <code>walk_sim_test</code></td><td class="c"><span class="pill wont">נדחה</span></td></tr>
       <tr><td class="id">T2.2</td><td>תיעוד</td><td>הסכמה, הרשאה, <code>geolocator</code>, סינון, שירות קדמי, סוללה.</td><td>בדיקות עם זרם מיקומים מדומה; בטלפון</td><td class="c"><span class="pill wont">נדחה</span></td></tr>
@@ -902,7 +911,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">T3.2</td><td>NFC מלא</td><td>קריאה בסריקה, כתיבה לקב"ט באנדרואיד. בטלפון: תגי NTAG213. <b>מחוץ להיקף הקורס</b> (סוכם עם המרצה).</td><td>בטלפון בלבד (תוסף)</td><td class="c"><span class="pill wont">לא בקורס</span></td></tr>
     </tbody>
   </table>
-  <div class="callout"><div class="t">היכולת מוכנה כש…</div>US-TRK-1, US-TRK-4 – US-TRK-7 עוברים בטלפון (סיור עם מדבקות QR אמיתיות, מצב טיסה, סגירת האפליקציה באמצע), US-TRK-2 ו-US-TRK-3 (מסלול) נדחו, M-TRK-3 נמדד, הבדיקות האוטומטיות עוברות, ו-CLAUDE.md והמסמך הראשי (FR-43, FR-44, NFR-12, חלק 12) מעודכנים.</div>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>US-TRK-1, US-TRK-4 – US-TRK-8 עוברים בטלפון (סיור עם מדבקות QR אמיתיות, מצב טיסה, סגירת האפליקציה באמצע), US-TRK-2 ו-US-TRK-3 (מסלול) נדחו, M-TRK-3 נמדד, הבדיקות האוטומטיות עוברות, ו-CLAUDE.md והמסמך הראשי (FR-43, FR-44, NFR-12, חלק 12) מעודכנים.</div>
 </section>
 
 <section class="sec">

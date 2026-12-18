@@ -12,6 +12,7 @@ import '../../core/widgets/pin.dart';
 import '../../data/profile.dart';
 import '../checklist/checklist_data.dart';
 import '../checklist/shift.dart';
+import '../patrol/patrol_log.dart';
 import '../reports/correction_data.dart';
 import '../reports/models.dart';
 import '../reports/report_data.dart';
@@ -115,6 +116,9 @@ class ReportCard extends ConsumerWidget {
             ],
           ),
         ),
+        // סיור מתועד: שעות, משך והסריקות (FR-43.12, FR-43.13).
+        if (type == ReportType.patrol)
+          PatrolCardSection(report: r, profile: profile),
         // `dl.facts`, רק בסוג שיש בו אזעקה.
         if (type.alarm case final alarm?)
           Padding(

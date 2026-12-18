@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../data/profile.dart';
 import '../checklist/models.dart';
 import '../checklist/shift.dart';
 import '../reports/models.dart';
@@ -194,3 +195,24 @@ String patrolCountTag(Patrol p) =>
 /// "6 מתוך 6 נקודות".
 String patrolCountText(Patrol p) =>
     '${p.scannedIds.length} מתוך ${p.expected.length} נקודות';
+
+// ---- ביומן (FR-43.12 – FR-43.14, T1.4) ----
+
+const scansLoading = 'טוען סריקות…';
+const scansFailed = 'לא הצלחנו לטעון את הסריקות. לחצו לנסות שוב.';
+const scansHidden = 'הסריקות גלויות רק לקב"ט ולשומר שסייר.';
+
+/// הסיור נקרא רק בידי הקב"ט והשומר שסייר (`patrols` ב-Rules, FR-43.13).
+bool canSeePatrol(Report r, Profile p) => p.isOfficer || r.guardUid == p.uid;
+
+/// "6 נקודות", "נקודה אחת" (FR-43.14).
+String pointsText(int n) => n == 1 ? 'נקודה אחת' : '$n נקודות';
+
+/// משך הסיור (FR-43.12): "פחות מדקה", "דקה אחת", "37 דקות", ומשעה "1:12 שעות".
+String patrolDurationText(Duration d) {
+  final m = max(0, d.inMinutes);
+  if (m == 0) return 'פחות מדקה';
+  if (m == 1) return 'דקה אחת';
+  if (m < 60) return '$m דקות';
+  return '${m ~/ 60}:${(m % 60).toString().padLeft(2, '0')} שעות';
+}

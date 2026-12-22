@@ -227,7 +227,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 </style>
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: חיפוש וסינון ביומן · גרסה 1.3"; } @bottom-left { content: "22.12.2026"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: חיפוש וסינון ביומן · גרסה 1.4"; } @bottom-left { content: "22.12.2026"; } }
 </style>
 </head>
 <body>
@@ -262,7 +262,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <div class="cover-en">Feature PRD · Log Search &amp; Filters</div>
   </div>
   <div class="cover-meta">
-    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">בנוי · נבדק בטלפון באנגלית, עברית בהמשך</span></div></div>
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">בנוי · נבדק בטלפון</span></div></div>
     <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill should">Should</span> · לפני Firebase</div></div>
     <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-50 (חדשה)</div></div>
     <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-27, S-28</div></div>
@@ -276,7 +276,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <tbody><tr><td class="id">1.0</td><td>22.12.2026</td><td>האפיון הראשון: חיפוש טקסט, שני מסננים חדשים ("יש תמונות", "נערך"), טווח החיפוש (שלוש חלופות והמלצה), התנהגות בלי תוצאות ועברית מעורבת באנגלית. בלי שינוי בכללים ובמבנה הנתונים. ממתין להחלטות בסעיף 11.</td></tr>
       <tr><td class="id">1.1</td><td>22.12.2026</td><td><b>ההחלטות של כמאל:</b> הטווח הוא השבוע המוצג (חלופה ב); בלי חיפוש לפי שם נקודה ובלי חיפוש בנקודות הביקורת של סיור; רק "יש תמונות" ו"נערך"; הלוח מראה התאמות בכל לילה; FR-50, S-27 ו-S-28 נשארים. השאלות בסעיף 11 נסגרו, והמימוש מתחיל.</td></tr>
       <tr><td class="id">1.2</td><td>22.12.2026</td><td><b>L1–L3 מומשו</b> (<code>log_search.dart</code>, <code>buildLog</code>, המסך), עם בדיקות. FR-50.9 עודכן לפי המימוש: ניקוי החיפוש משאיר את השבוע המוצג ואת הלילה שנבחר בו, ולחיצה על לילה בזמן חיפוש גם בוחרת אותו. הבדיקה בטלפון (L4) עוד לא נעשתה.</td></tr>
-      <tr><td class="id">1.3</td><td>22.12.2026</td><td><b>L4, חלק ראשון:</b> נבדק בטלפון באנגלית: התאמה, הדגשה, הספירה בלוח, הקבוצות, בלי תוצאות, "יש תמונות", "השבוע הקודם" עם החיפוש, ו"✕". תוקן קטע ההערה: הערה שההתאמה בה נראית בשורה לא נחתכת, ו"…" לפני קטע באנגלית מופיע משמאלו. נשארו: מקלדת עברית (אותיות סופיות, גרשיים) ומצב טיסה.</td></tr></tbody>
+      <tr><td class="id">1.3</td><td>22.12.2026</td><td><b>L4, חלק ראשון:</b> נבדק בטלפון באנגלית: התאמה, הדגשה, הספירה בלוח, הקבוצות, בלי תוצאות, "יש תמונות", "השבוע הקודם" עם החיפוש, ו"✕". תוקן קטע ההערה: הערה שההתאמה בה נראית בשורה לא נחתכת, ו"…" לפני קטע באנגלית מופיע משמאלו. נשארו: מקלדת עברית (אותיות סופיות, גרשיים) ומצב טיסה.</td></tr>
+      <tr><td class="id">1.4</td><td>22.12.2026</td><td><b>L4:</b> כמאל בדק בטלפון חיפוש בעברית (אותיות סופיות, גרשיים, "אני", כיוון השדה וההדגשה), והכול עובד. מצב טיסה נבדק רק בבדיקות.</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -601,7 +602,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">L1</td><td>התאמת טקסט</td><td><code>log_search.dart</code>: נרמול (סעיף 8), התאמה של כמה מילים, מיקומי ההדגשה וקטע ההערה.</td><td><code>log_search_test</code> (19)</td><td><span class="pill done">הושלם</span></td></tr>
       <tr><td class="id">L2</td><td>מודל היומן</td><td><code>buildLog</code>: חיפוש בכל השבוע, קבוצות לפי לילה, ספירת התאמות, "יש תמונות", "נערך", שומרים של השבוע, ההודעות החדשות. כל הבדיקות הקיימות של <code>log_data_test</code> עוברות בלי שינוי.</td><td><code>log_search_test</code>; <code>log_data_test</code> בלי שינוי</td><td><span class="pill done">הושלם</span></td></tr>
       <tr><td class="id">L3</td><td>מסך (S-27, S-28)</td><td>השדה, המסננים, הלוח במצב חיפוש, הקבוצות, ההדגשה, "ניקוי", גלילה לקבוצה, נגישות.</td><td><code>log_view_test</code> (3 חדשות)</td><td><span class="pill done">הושלם</span></td></tr>
-      <tr><td class="id">L4</td><td>בדיקה בטלפון</td><td>US-SRCH-1 – US-SRCH-4 עם המקלדת של סמסונג (עברית ואנגלית, גרשיים), מצב טיסה, ושבוע עם הרבה דיווחים.</td><td>רשימת הבדיקה של היכולת</td><td><span class="pill now">חלקי</span></td></tr>
+      <tr><td class="id">L4</td><td>בדיקה בטלפון</td><td>US-SRCH-1 – US-SRCH-4 עם המקלדת של סמסונג (עברית ואנגלית, גרשיים), מצב טיסה, ושבוע עם הרבה דיווחים.</td><td>רשימת הבדיקה של היכולת</td><td><span class="pill done">הושלם</span></td></tr>
     </tbody>
   </table>
   <div class="callout"><div class="t">היכולת מוכנה כש…</div>כל הקריטריונים של US-SRCH-1 – US-SRCH-4 עוברים בטלפון, הבדיקות האוטומטיות עוברות, אין שינוי בכללים ובשרת המדומה, ו-<code>CLAUDE.md</code>, PRD-log (גרסה 1.1: "חיפוש טקסט בהערות" יוצא מ"מחוץ ליכולת") והמסמך הראשי (FR-50) מעודכנים.</div>

@@ -1,0 +1,40 @@
+<!-- S-27 חיפוש ביומן -->
+<g>
+<!--HEADER-->
+<text x="178" y="54" class="wf-t wf-b">יומן משמרת</text>
+<text x="178" y="65" class="wf-s">יומן משותף לכל השומרים. כל יום בלוח הוא לילה אחד.</text>
+<rect x="10" y="71" width="170" height="18" rx="9" class="wf-box wf-sel"/>
+<circle cx="170" cy="79" r="3.5" class="wf-box"/><line x1="167.5" y1="81.5" x2="165" y2="84" class="wf-line"/>
+<text x="159" y="83.5" class="wf-s wf-b">שער</text>
+<text x="20" y="83.5" text-anchor="middle" class="wf-s">✕</text>
+<rect x="132" y="95" width="48" height="15" rx="4" class="wf-box"/><text x="156" y="105" text-anchor="middle" class="wf-s">השבוע הקודם</text>
+<text x="95" y="106" text-anchor="middle" class="wf-s wf-b">שבוע <tspan class="ltrs">15.11–21.11</tspan></text>
+<rect x="10" y="95" width="44" height="15" rx="4" class="wf-box wf-dashed"/><text x="32" y="105" text-anchor="middle" class="wf-s" style="fill:#aaa">השבוע הבא</text>
+<g class="wf-week">
+<rect x="157" y="115" width="23" height="30" rx="4" class="wf-box"/><rect x="133" y="115" width="23" height="30" rx="4" class="wf-box wf-sel"/><rect x="109" y="115" width="23" height="30" rx="4" class="wf-box"/><rect x="85" y="115" width="23" height="30" rx="4" class="wf-box"/>
+<rect x="61" y="115" width="23" height="30" rx="4" class="wf-box wf-sel"/><rect x="37" y="115" width="23" height="30" rx="4" class="wf-box wf-dashed"/><rect x="13" y="115" width="23" height="30" rx="4" class="wf-box wf-dashed"/>
+<text x="168" y="126" text-anchor="middle">א׳</text><text x="144" y="126" text-anchor="middle">ב׳</text><text x="120" y="126" text-anchor="middle">ג׳</text><text x="96" y="126" text-anchor="middle">ד׳</text><text x="72" y="126" text-anchor="middle">ה׳</text><text x="48" y="126" text-anchor="middle">ו׳</text><text x="24" y="126" text-anchor="middle">ש׳</text>
+<text x="168" y="140" text-anchor="middle">–</text><text x="144" y="140" text-anchor="middle" font-weight="700">1</text><text x="120" y="140" text-anchor="middle">–</text><text x="96" y="140" text-anchor="middle">–</text><text x="72" y="140" text-anchor="middle" font-weight="700">2</text>
+</g>
+<text x="178" y="158" class="wf-s wf-b">3 תוצאות בשבוע <tspan class="ltrs">15.11–21.11</tspan></text>
+<rect x="152" y="163" width="28" height="14" rx="7" class="wf-dark"/><text x="166" y="173" text-anchor="middle" class="wf-s wf-inv">הכול</text>
+<rect x="100" y="163" width="48" height="14" rx="7" class="wf-box"/><text x="124" y="173" text-anchor="middle" class="wf-s">סגירת שערים</text>
+<rect x="48" y="163" width="48" height="14" rx="7" class="wf-box"/><text x="72" y="173" text-anchor="middle" class="wf-s">פתיחת שערים</text>
+<rect x="10" y="163" width="34" height="14" rx="7" class="wf-box"/><text x="27" y="173" text-anchor="middle" class="wf-s">סיור</text>
+<rect x="134" y="181" width="46" height="14" rx="7" class="wf-box"/><text x="157" y="191" text-anchor="middle" class="wf-s">יש תמונות</text>
+<rect x="98" y="181" width="32" height="14" rx="7" class="wf-box"/><text x="114" y="191" text-anchor="middle" class="wf-s">נערך</text>
+<line x1="10" y1="203" x2="180" y2="203" class="wf-line"/>
+<text x="178" y="214" class="wf-s wf-b">לילה ה׳, <tspan class="ltrs">19.11–20.11</tspan> · 2</text>
+<rect x="10" y="219" width="170" height="44" rx="6" class="wf-box"/>
+<circle cx="168" cy="232" r="7" class="wf-fill"/><text x="156" y="235" class="wf-t wf-b">בעיה / תקלה</text><text x="18" y="235" class="wf-s" style="direction:ltr;text-anchor:start">02:10</text>
+<text x="172" y="250" class="wf-s">ה<tspan font-weight="700">שער</tspan> המזרחי לא ננעל. הוחלף מנעול…</text>
+<rect x="144" y="254" width="28" height="7" rx="2" class="wf-fill"/><rect x="114" y="254" width="26" height="7" rx="2" class="wf-fill"/>
+<rect x="10" y="267" width="170" height="34" rx="6" class="wf-box"/>
+<circle cx="168" cy="280" r="7" class="wf-fill"/><text x="156" y="283" class="wf-t wf-b">סגירת שערים</text><text x="18" y="283" class="wf-s" style="direction:ltr;text-anchor:start">21:34</text>
+<text x="172" y="296" class="wf-s"><tspan font-weight="700">שער</tspan>ים 1–3 נסגרו.</text>
+<text x="178" y="315" class="wf-s wf-b">לילה ב׳, <tspan class="ltrs">16.11–17.11</tspan> · 1</text>
+<rect x="10" y="320" width="170" height="30" rx="6" class="wf-box"/>
+<circle cx="168" cy="333" r="7" class="wf-fill"/><text x="156" y="336" class="wf-t wf-b">אירוע חריג</text><text x="18" y="336" class="wf-s" style="direction:ltr;text-anchor:start">23:05</text>
+<!--TABS:2-->
+<!--CO:1,188,80--><!--CO:2,2,130--><!--CO:3,188,188--><!--CO:4,2,212--><!--CO:5,2,247-->
+</g>

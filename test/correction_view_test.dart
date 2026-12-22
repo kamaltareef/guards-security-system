@@ -413,7 +413,14 @@ void main() {
     // השומר רואה "נערך", את שם הקב"ט, את הסיבה ומה השתנה.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('נערך'), findsOneWidget);
+    // התגית בשורה, ולא הצ'יפ "נערך" של הסינון (PRD-log-search).
+    expect(
+      find.descendant(
+        of: find.byKey(Key('entry-${r.id}')),
+        matching: find.text('נערך'),
+      ),
+      findsOneWidget,
+    );
     await b.signOut();
     await _server(
       tester,

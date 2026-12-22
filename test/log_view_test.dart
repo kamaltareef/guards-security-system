@@ -364,7 +364,14 @@ void main() {
     backend.seedReport(r);
     await tester.pumpAndSettle();
     expect(find.text('אני'), findsOneWidget);
-    expect(find.textContaining('תמונ'), findsNothing);
+    // בשורה אין תגית תמונות (הצ'יפ "יש תמונות" של הסינון לא בשורה).
+    expect(
+      find.descendant(
+        of: find.byKey(Key('entry-${r.id}')),
+        matching: find.textContaining('תמונ'),
+      ),
+      findsNothing,
+    );
 
     await _tap(tester, find.byKey(Key('entry-${r.id}')));
     expect(find.byKey(const Key('report-card')), findsOneWidget);
@@ -387,5 +394,123 @@ void main() {
         startsWith('הלילה'),
       );
     }
+  });
+
+  // PRD-log-search (FR-50).
+  group('search and filters', () {
+    String lastWeek(int i) => addNights(weekStart(tonight), i - 7);
+
+    Finder inEntry(String id, Finder f) =>
+        find.descendant(of: find.byKey(Key('entry-$id')), matching: f);
+
+    testWidgets('searches the whole week, grouped by night', (tester) async {
+      final backend = await _open(tester);
+      final a = _report(shift: lastWeek(1), note: 'השער המזרחי נתקע');
+      final b = _report(
+        shift: lastWeek(4),
+        type: ReportType.problem,
+        note: 'סיור רגיל בכל המתחם, הכול תקין חוץ מהשער המזרחי',
+      );
+      final c = _report(shift: lastWeek(4), hour: 23, note: 'תאורה בחניה');
+      backend
+        ..seedReport(a)
+        ..seedReport(b)
+        ..seedReport(c);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.byKey(const Key('week-prev')));
+
+      await tester.enterText(find.byKey(const Key('log-search')), 'מזרחי שער');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 תוצאות בשבוע'), findsOneWidget);
+      expect(find.byKey(Key('group-${lastWeek(4)}')), findsOneWidget);
+      expect(find.byKey(Key('group-${lastWeek(1)}')), findsOneWidget);
+      expect(find.byKey(Key('entry-${a.id}')), findsOneWidget);
+      expect(find.byKey(Key('entry-${b.id}')), findsOneWidget);
+      expect(find.byKey(Key('entry-${c.id}')), findsNothing);
+      // הלוח: מספר ההתאמות בכל לילה.
+      expect(
+        find.descendant(
+          of: find.byKey(Key('night-${lastWeek(4)}')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      // השורה של b מתחילה ב"…" ומדגישה את ההתאמה.
+      final line = tester.widget<RichText>(
+        find.descendant(
+          of: inEntry(b.id, find.byKey(const Key('note-match'))),
+          matching: find.byType(RichText),
+        ),
+      );
+      final text = line.text.toPlainText();
+      expect(text.startsWith('…'), isTrue);
+      expect(text, contains('השער המזרחי'));
+
+      // השבוע הבא: אותו חיפוש, בלי תוצאות.
+      await _tap(tester, find.byKey(const Key('week-next')));
+      expect(find.textContaining('אין תוצאות בשבוע'), findsOneWidget);
+      expect(
+        find.text('לא נמצאו דיווחים שמתאימים לחיפוש בשבוע הזה.'),
+        findsOneWidget,
+      );
+      expect(find.text('אפשר לחפש גם בשבוע הקודם.'), findsOneWidget);
+
+      // "✕" מנקה ומחזיר את היומן הרגיל.
+      await _tap(tester, find.byKey(const Key('week-prev')));
+      await _tap(tester, find.byKey(const Key('log-search-clear')));
+      expect(find.textContaining('תוצאות'), findsNothing);
+      expect(find.byKey(const Key('log-search-clear')), findsNothing);
+      expect(find.byKey(Key('entry-${c.id}')), findsNothing);
+    });
+
+    testWidgets('"יש תמונות" and "נערך" do not change the counts', (
+      tester,
+    ) async {
+      final backend = await _open(tester);
+      final withPhoto = _report(
+        shift: tonight,
+        type: ReportType.incident,
+        photos: const [ReportPhoto(path: 'reportPhotos/x-1', w: 4, h: 3)],
+      );
+      final plain = _report(shift: tonight, hour: 23);
+      backend
+        ..seedReport(withPhoto)
+        ..seedReport(plain);
+      await tester.pumpAndSettle();
+
+      await _tap(tester, find.byKey(const Key('flag-photos')));
+      expect(find.byKey(Key('entry-${withPhoto.id}')), findsOneWidget);
+      expect(find.byKey(Key('entry-${plain.id}')), findsNothing);
+      expect(find.textContaining('· 2 דיווחים'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const Key('flag-edited')));
+      expect(find.text('אין דיווחים שמתאימים לסינון.'), findsOneWidget);
+      await _tap(tester, find.byKey(const Key('log-clear')));
+      expect(find.byKey(Key('entry-${withPhoto.id}')), findsOneWidget);
+      expect(find.byKey(Key('entry-${plain.id}')), findsOneWidget);
+    });
+
+    testWidgets('no results with a filter: clear everything', (tester) async {
+      final backend = await _open(tester);
+      final r = _report(shift: tonight, note: 'המצלמה DVR-2 לא מקליטה');
+      backend.seedReport(r);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('log-search')), 'dvr');
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('entry-${r.id}')), findsOneWidget);
+
+      await _tap(tester, find.byKey(const Key('flag-photos')));
+      expect(
+        find.text('לא נמצאו דיווחים שמתאימים לחיפוש ולסינון בשבוע הזה.'),
+        findsOneWidget,
+      );
+      await _tap(tester, find.byKey(const Key('log-clear')));
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('log-search')),
+      );
+      expect(field.controller!.text, '');
+      expect(find.byKey(Key('entry-${r.id}')), findsOneWidget);
+    });
   });
 }

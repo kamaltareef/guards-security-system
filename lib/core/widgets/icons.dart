@@ -79,4 +79,9 @@ abstract final class ShellIcons {
   /// תמונה נעולה בטופס התיקון (FR-48.6). לא במקור.
   static const lock =
       '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+
+  /// סימן QR בכפתור "סריקת נקודה" (S-20). לא במקור.
+  static const qr =
+      '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
+      '<path d="M6.5 6.5v.01M17.5 6.5v.01M6.5 17.5v.01M14 14h3v3M21 14v.01M14 17.5V21M17.5 21H21v-3.5"/>';
 }

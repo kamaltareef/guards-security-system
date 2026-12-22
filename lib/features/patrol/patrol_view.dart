@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/controls.dart';
+import '../../core/widgets/icons.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../checklist/checklist_data.dart';
@@ -243,11 +244,10 @@ class _PatrolPageState extends ConsumerState<PatrolPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
-                spacing: 8,
+                spacing: 14,
                 children: [
-                  PrimaryButton(
+                  _ScanButton(
                     key: const Key('patrol-scan'),
-                    text: 'סריקת נקודה',
                     onPressed: _scan,
                   ),
                   SecondaryButton(
@@ -263,6 +263,38 @@ class _PatrolPageState extends ConsumerState<PatrolPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "סריקת נקודה": עיגול צהוב עם סימן QR (בקשת המשתמש). הטקסט נשאר לקורא מסך.
+class _ScanButton extends StatelessWidget {
+  const _ScanButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'סריקת נקודה',
+      child: Tappable.circle(
+        onTap: onPressed,
+        child: Container(
+          width: 100,
+          height: 100,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppTokens.signal,
+            shape: BoxShape.circle,
+          ),
+          child: const LineIcon(
+            ShellIcons.qr,
+            size: 50,
+            color: AppTokens.signalInk,
+          ),
         ),
       ),
     );

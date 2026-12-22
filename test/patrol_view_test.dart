@@ -136,6 +136,11 @@ void main() {
     await _tap(tester, find.byKey(const Key('fake-scan-start')));
     expect(find.byKey(const Key('patrol-page')), findsOneWidget);
     expect(_text(tester, 'patrol-count'), '0 מתוך 6 נקודות ביקורת');
+    // כפתור הסריקה: עיגול עם סימן QR, והטקסט רק לקורא מסך.
+    final scan = find.byKey(const Key('patrol-scan'));
+    expect(tester.getSize(scan), const Size(100, 100));
+    expect(find.text('סריקת נקודה'), findsNothing);
+    expect(find.bySemanticsLabel('סריקת נקודה'), findsOneWidget);
     expect(backend.patrolsOnServer.values.single['clientStart'], _clock);
 
     // הסדר חופשי (FR-43.18).

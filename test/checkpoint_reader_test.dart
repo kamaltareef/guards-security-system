@@ -10,6 +10,7 @@ import 'package:guards_security_system/features/patrol/models.dart';
 import 'package:guards_security_system/features/patrol/patrol_data.dart';
 import 'package:guards_security_system/features/patrol/patrol_scanner.dart';
 import 'package:guards_security_system/features/patrol/qr_reader.dart';
+import 'package:guards_security_system/features/patrol/scan_feedback.dart';
 
 import 'app_harness.dart';
 
@@ -59,12 +60,14 @@ Future<MockBackend> _open(
   WidgetTester tester, {
   required String id,
   required CheckpointReader reader,
+  ScanFeedback? feedback,
 }) async {
   final clock = _night();
   final backend = await pumpApp(
     tester,
     idNumber: id,
     clock: () => clock,
+    feedback: feedback,
     overrides: [
       clockProvider.overrideWithValue(() => clock),
       checkpointReaderProvider.overrideWithValue(reader),
@@ -75,17 +78,32 @@ Future<MockBackend> _open(
   return backend;
 }
 
-/// מסך הסריקה לבד, מול [reader].
+/// מסך הסריקה לבד, מול [reader]. [onCode] מחזיר תוצאה (משוב הצלחה, והמסך
+/// נסגר) או `null` (דחייה, והמסך נשאר). המשוב נרשם ב-[feedback].
 Future<void> _pumpScanner(
   WidgetTester tester,
   CheckpointReader reader,
-  Future<String?> Function(CodeRead read) onCode,
-) async {
+  Future<String?> Function(CodeRead read) onCode, {
+  ScanFeedback? feedback,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [checkpointReaderProvider.overrideWithValue(reader)],
+      overrides: [
+        checkpointReaderProvider.overrideWithValue(reader),
+        scanFeedbackProvider.overrideWithValue(
+          feedback ?? RecordingScanFeedback(),
+        ),
+      ],
       child: MaterialApp(
-        home: PatrolScanner<String>(hint: 'הסבר', onCode: onCode),
+        home: PatrolScanner<String>(
+          hint: 'הסבר',
+          onCode: (r) async {
+            final v = await onCode(r);
+            return v == null
+                ? const ScanVerdict.stay(FeedbackKind.reject)
+                : ScanVerdict(FeedbackKind.ok, v);
+          },
+        ),
       ),
     ),
   );
@@ -207,6 +225,28 @@ void main() {
       expect(count, 2);
     });
 
+    testWidgets('feedback: prepared on open, played once per checked read '
+        '(FR-52.7, FR-52.8, FR-52.13)', (tester) async {
+      final feedback = RecordingScanFeedback();
+      await _pumpScanner(
+        tester,
+        _TestReader(['NG1:x', 'NG1:y']),
+        (r) async => null,
+        feedback: feedback,
+      );
+      expect(feedback.prepared, 1);
+      expect(feedback.played, isEmpty);
+      await tester.tap(find.byKey(const Key('read-NG1:x')));
+      await tester.pump();
+      // אותו קוד בתוך שתי שניות לא נבדק, ולכן גם לא מקבל משוב.
+      await tester.tap(find.byKey(const Key('read-NG1:x')));
+      await tester.pump();
+      expect(feedback.played, [FeedbackKind.reject]);
+      await tester.tap(find.byKey(const Key('read-NG1:y')));
+      await tester.pump();
+      expect(feedback.played, [FeedbackKind.reject, FeedbackKind.reject]);
+    });
+
     testWidgets('a value from onCode closes the screen and is returned', (
       tester,
     ) async {
@@ -215,6 +255,7 @@ void main() {
         ProviderScope(
           overrides: [
             checkpointReaderProvider.overrideWithValue(_TestReader(['NG1:x'])),
+            scanFeedbackProvider.overrideWithValue(RecordingScanFeedback()),
           ],
           child: MaterialApp(
             home: Builder(
@@ -223,7 +264,10 @@ void main() {
                 onPressed: () async => result = await openScanner<String>(
                   context,
                   hint: 'הסבר',
-                  onCode: (r) async => '${r.method.value}:${r.code}',
+                  onCode: (r) async => ScanVerdict(
+                    FeedbackKind.ok,
+                    '${r.method.value}:${r.code}',
+                  ),
                 ),
                 child: const Text('open'),
               ),
@@ -245,13 +289,14 @@ void main() {
       mockMarkerCodes[MarkerKind.end]!,
     ];
 
-    testWidgets('a whole patrol: the scans are saved with its method', (
-      tester,
-    ) async {
+    testWidgets('a whole patrol: the scans are saved with its method, '
+        'and every scan gets feedback (FR-52.13)', (tester) async {
+      final feedback = RecordingScanFeedback();
       final backend = await _open(
         tester,
         id: '000000026',
         reader: _TestReader(all),
+        feedback: feedback,
       );
       await _tap(tester, find.text("צ'ק ליסט"));
       await _tap(tester, find.byKey(const Key('act-patrol')));
@@ -274,16 +319,20 @@ void main() {
       final scans = patrol['scans'] as List;
       expect(scans, hasLength(mockCheckpointCodes.length));
       expect({for (final s in scans) (s as Map)['method']}, {'nfc'});
+      // ההתחלה, כל הנקודות והסיום: הצלחה, בלי שינוי במקור.
+      expect(feedback.played, List.filled(all.length, FeedbackKind.ok));
     });
 
     testWidgets('registering an existing sticker in S-23 (FR-44.14)', (
       tester,
     ) async {
       const sticker = 'https://site.test/c/end';
+      final feedback = RecordingScanFeedback();
       final backend = await _open(
         tester,
         id: '000000018',
         reader: _TestReader([sticker]),
+        feedback: feedback,
       );
       await _tap(tester, find.text("צ'ק ליסט"));
       await _tap(tester, find.byKey(const Key('barcode-end')));
@@ -296,6 +345,7 @@ void main() {
       await _tap(tester, find.byKey(const Key('read-$sticker')));
       expect(find.text('הקוד נרשם: ברקוד סיום.'), findsOneWidget);
       expect(backend.markerCodesOnServer[MarkerKind.end], sticker);
+      expect(feedback.played, [FeedbackKind.ok]);
     });
   });
 }

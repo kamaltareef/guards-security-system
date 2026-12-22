@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -15,6 +14,7 @@ import 'patrol_controller.dart';
 import 'patrol_data.dart';
 import 'patrol_scanner.dart';
 import 'patrol_store.dart';
+import 'scan_feedback.dart';
 
 // דף הסיור (S-20), הסיכום בסוף (FR-43.11), והפס "סיור פעיל" (FR-43.6).
 
@@ -42,16 +42,18 @@ Future<void> startPatrol(
         code: read.code,
         itemId: itemId,
       );
-      if (problem == null) return true;
+      final kind = feedbackForStart(problem);
+      if (problem == null) return ScanVerdict(kind, true);
       toast(problem);
-      return null;
+      return ScanVerdict.stay(kind);
     },
   );
   if (started == true && context.mounted) await openPatrol(context);
 }
 
-/// "סריקת נקודה" בסיור הפעיל (FR-44.5 – FR-44.7, FR-43.20). נקודה: רטט,
-/// הודעה, וחזרה לדף הסיור. ברקוד הסיום שמר: חזרה ללשונית.
+/// "סריקת נקודה" בסיור הפעיל (FR-44.5 – FR-44.7, FR-43.20). נקודה: הודעה
+/// וחזרה לדף הסיור. ברקוד הסיום שמר: חזרה ללשונית. הרטט והצליל במסך הסריקה,
+/// לפי [feedbackForScan] (FR-52).
 Future<void> scanInPatrol(BuildContext context, WidgetRef ref) async {
   final result = await openScanner<ScanOutcome>(
     context,
@@ -63,28 +65,30 @@ Future<void> scanInPatrol(BuildContext context, WidgetRef ref) async {
   }
 }
 
-Future<ScanOutcome?> _onPatrolCode(WidgetRef ref, CodeRead read) async {
+Future<ScanVerdict<ScanOutcome>> _onPatrolCode(
+  WidgetRef ref,
+  CodeRead read,
+) async {
   final outcome = await ref
       .read(patrolControllerProvider.notifier)
       .scan(read.code, method: read.method);
+  final kind = feedbackForScan(outcome);
   switch (outcome) {
     case ScanOk(:final checkpoint):
-      unawaited(HapticFeedback.mediumImpact());
       final s = ref.read(patrolControllerProvider)?.scanOf(checkpoint.id);
       toast(
         '${checkpoint.name} נסרק'
         '${s == null ? '' : ' · ${fmtTime(s.time)}'}',
       );
-      return outcome;
+      return ScanVerdict(kind, outcome);
     case ScanSaved(:final queued):
-      unawaited(HapticFeedback.mediumImpact());
       toast(queued ? patrolQueued : 'הסיור נרשם');
-      return outcome;
+      return ScanVerdict(kind, outcome);
     case ScanError(:final message):
       toast(message);
-      return null;
+      return ScanVerdict.stay(kind);
     case ScanEnd():
-      return null;
+      return ScanVerdict.stay(kind);
   }
 }
 

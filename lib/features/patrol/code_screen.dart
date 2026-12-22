@@ -13,6 +13,7 @@ import 'code_image.dart';
 import 'models.dart';
 import 'patrol_controller.dart';
 import 'patrol_scanner.dart';
+import 'scan_feedback.dart';
 
 // מסך הקוד לקב"ט (S-23, FR-44.2, FR-44.13, FR-44.14): ה-QR של נקודת ביקורת
 // או של ברקוד התחלה וסיום, שיתוף להדפסה, רישום מדבקה קיימת והחלפת קוד.
@@ -138,12 +139,13 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
           checkpoints: await ref.read(checkpointsProvider.future),
           markers: await ref.read(markersProvider.future),
         );
+        final kind = feedbackForRegister(outcome);
         switch (outcome) {
           case RegisterOk(:final code):
-            return code;
+            return ScanVerdict(kind, code);
           case RegisterError(:final message):
             toast(message);
-            return null;
+            return ScanVerdict.stay(kind);
         }
       },
     );

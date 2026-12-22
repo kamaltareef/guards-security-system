@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: רטט וצליל בסריקה</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: רטט וצליל בסריקה · גרסה 1.3"; } @bottom-left { content: "22.12.2026"; } }
+figure svg.fig.wf { width: 42%; margin: 0 auto; }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">רטט וצליל בסריקה</div>
+      <div class="cover-sub">לדעת אם הסריקה נקלטה בלי להסתכל על המסך</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Scan Feedback (Haptics &amp; Sound)</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אפיון מאושר · במימוש</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill should">Should</span> · לפני Firebase</div></div>
+    <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-52 (חדשה)</div></div>
+    <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-30</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">אחראי/ת אפיון ופיתוח</div><div class="v">כמאל טריף</div></div>
+  <div class="meta cover-team"><div class="k">צוות</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>22.12.2026</td><td>האפיון הראשון: שלוש קבוצות משוב (הצלחה, שים לב, דחייה) לכל תוצאת סריקה בסיור וברישום, דפוסי רטט וצליל, מקור הצלילים, מצב שקט, הגדרה מקומית "צליל", מקום אחד שמפעיל את המשוב, הרשאות ובדיקות. בלי שינוי בכללים ובנתונים. ממתין להחלטות בסעיף 11.</td></tr>
+      <tr><td class="id">1.1</td><td>22.12.2026</td><td><b>ההחלטות של כמאל:</b> הצליל פועל תמיד, בכל מצב של הטלפון (גם רטט ושקט), ו<b>אין</b> כפתור לכבות אותו (FR-52.6, FR-52.10); בסמסונג מצב שקט חוסם את הרטט, ולכן הצליל הוא המשוב שתמיד מגיע. סריקה חוזרת של נקודה מקבלת משוב <b>הצלחה</b> (השומר שכח שסרק). נשארות שלוש קבוצות. מקור הצלילים (<code>audioplayers</code> וצלילים שלנו) והרטט (<code>vibration</code>) לפי ההמלצה. S-30 בלי הכפתור. השאלות בסעיף 11 נסגרו, והמימוש מתחיל.</td></tr>
+      <tr><td class="id">1.2</td><td>22.12.2026</td><td><b>F1–F3 מומשו</b>, עם בדיקות: <code>scan_feedback.dart</code> (הקבוצות, <code>ScanVerdict</code>, המיפוי, הממשק והספק), <code>device_scan_feedback.dart</code> (<code>audioplayers</code> בזרם המדיה בלי audio focus, <code>vibration</code>), <code>tool/gen_scan_sounds.dart</code> ושלושת הקבצים, <code>VIBRATE</code> במניפסט, ומסך הסריקה מפעיל את המשוב. ההודעה "חסרות: …" מזוהה לפי <code>missingPrefix</code>. כל הבדיקות עוברות (544). F4, הבדיקה בטלפון, ממתין לאישור של כמאל.</td></tr>
+      <tr><td class="id">1.3</td><td>22.12.2026</td><td><b>F4 הושלם: נבדק על הטלפון</b> (Samsung SM-S908E). רישום מדבקה ב-S-23 (כפילות: דחייה; מדבקה חדשה: הצלחה), וסיור שלם במצב רטט ו"נא לא להפריע": נקודה לפני ההתחלה, ברקוד ההתחלה באמצע וסיום מוקדם ("שים לב"), ההתחלה, נקודה וסריקה חוזרת (הצלחה), וקוד זר (דחייה). בכל סריקה Android רשם את דפוס הרטט הנכון והפעלת צליל בזרם המדיה, וכמאל הרגיש ושמע את שלוש הקבוצות והבחין ביניהן.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה יעבוד</h4>
+      <div class="toc-row"><span class="n">07</span>מסך וטקסטים <span class="p">תרשים 1</span></div>
+      <div class="toc-row"><span class="n">08</span>צלילים, רטט ומצב שקט</div>
+      <div class="toc-row"><span class="n">09</span>ארכיטקטורה והרשאות</div></div>
+    <div class="toc-group grp-d"><h4>ד · מימוש</h4>
+      <div class="toc-row"><span class="n">10</span>תוכנית מימוש ובדיקות</div>
+      <div class="toc-row"><span class="n">11</span>סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard), ומרחיב את הסריקה של PRD-field-tracking (FR-44.5 – FR-44.7, FR-44.14, FR-43.19, FR-43.20). מזהים חדשים: FR-52.n (פירוט הדרישה), US-FB-n (סיפורים), S-30 (מסך). FR-51 ו-S-29 שמורים לשעון המשמרת של מריה. טקסטים במירכאות הם הטקסטים המוצעים לאפליקציה.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר</h2></div>
+  <p class="lead">בסיור השומר מחזיק את הטלפון מול מדבקה, לפעמים בחושך, ביד אחת ועם פנס ביד השנייה. היום התוצאה מופיעה רק כהודעה קצרה על המסך, וסריקה תקינה מקבלת רטט קצר (<code>HapticFeedback</code>). סריקה שנדחתה לא מקבלת שום אות שאינו על המסך, והרטט הקיים לא עובד בכלל כשבסמסונג כבוי "רטט במגע".</p>
+  <p>היכולת נותנת לכל תוצאת סריקה <b>משוב שמרגישים ושומעים</b>, באחת משלוש קבוצות: <b>הצלחה</b> (הסריקה נקלטה), <b>שים לב</b> (הקוד שלנו, אבל לא השתנה כלום) ו<b>דחייה</b> (הקוד לא נקלט). המשוב מופעל במקום אחד, מסך הסריקה (S-21), ולכן מגיע גם לרישום מדבקה (S-23) ובעתיד גם ל-NFC בלי שינוי.</p>
+  <table>
+    <thead><tr><th style="width:16%">קבוצה</th><th style="width:28%">רטט</th><th style="width:28%">צליל</th><th>מתי</th></tr></thead>
+    <tbody>
+      <tr><td><b>הצלחה</b></td><td>רטט קצר אחד (80ms)</td><td>"דינג" עולה, שני טונים, כ-150ms</td><td>הסיור התחיל, נקודה נסרקה (גם שוב), הסיור נרשם, מדבקה נקלטה לרישום.</td></tr>
+      <tr><td><b>שים לב</b></td><td>שני רטטים קצרים (60ms, הפסקה 100ms)</td><td>שני צפצופים שווים, באמצע הטווח</td><td>סיום מוקדם, ברקוד התחלה באמצע סיור, נקודה לפני ברקוד ההתחלה.</td></tr>
+      <tr><td><b>דחייה</b></td><td>רטט ארוך אחד (400ms)</td><td>צליל נמוך וצורם, כ-350ms</td><td>קוד זר, נקודה לא פעילה או שנוספה אחרי ההתחלה, כפילות ברישום, שמירה שנכשלה.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">ההחלטות (22.12.2026)</div>שלוש קבוצות, שמובחנות גם ברטט לבד (אחד קצר, שניים קצרים, אחד ארוך). צלילים קצרים <b>שאנחנו מייצרים בעצמנו</b> בסקריפט (בלי שאלת רישיון), מנוגנים עם <code>audioplayers</code>; רטט עם <code>vibration</code>. <b>הצליל פועל תמיד</b>, גם כשהטלפון במצב רטט או שקט, ואין באפליקציה כפתור לכבות אותו: בסמסונג מצב שקט חוסם את הרטט, והצליל הוא המשוב שמגיע בכל מצב. סעיף 11.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>הודעה על המסך מספיקה כשמסתכלים עליו. בסיור הטלפון מכוון למדבקה, לפעמים גבוה או בזווית, והשומר רואה את המסך רק אחרי שהוריד אותו. בלי אות ברור הוא סורק שוב "ליתר ביטחון", או ממשיך הלאה בלי לדעת שהסריקה נדחתה, ומגלה את זה רק בברקוד הסיום ("חסרות: …").</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:16%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">M-FB-1</td><td>יודעים את התוצאה בלי להסתכל</td><td>בבדיקה עיוורת (המסך מוסתר), השומר מזהה נכון הצלחה / שים לב / דחייה, רק לפי רטט</td><td>≥ 9 מתוך 10</td></tr>
+      <tr><td class="id">M-FB-2</td><td>המשוב מיידי</td><td>הזמן מזיהוי הקוד עד תחילת הרטט והצליל, בטלפון הבדיקה</td><td>≤ 150ms</td></tr>
+      <tr><td class="id">M-FB-3</td><td>פחות סריקות כפולות</td><td>סריקות "כבר נסרקה" בסיור, לפני ואחרי</td><td>יורד</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <p>המשוב פועל לכל מי שסורק: <b>שומר וקב"ט בסיור</b>, ו<b>קב"ט ברישום מדבקה</b> (S-23). אין כאן מידע חדש ואין גישה לנתונים: המשוב מבוסס רק על התוצאה שהמסך כבר מציג. אין הגדרה, ולכן גם אין מה לשמור בטלפון או בשרת.</p>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>שלוש קבוצות משוב, ומיפוי של כל תוצאת סריקה לקבוצה.</li>
+      <li>רטט וצליל לכל קבוצה, בכל סריקה במסך הסריקה (S-21): התחלה, נקודות, סיום, ורישום מדבקה (S-23).</li>
+      <li>שלושה קבצי צליל קצרים שמיוצרים בסקריפט (<code>tool/gen_scan_sounds.dart</code>).</li>
+      <li>ממשק משוב שאפשר להחליף בבדיקות.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>משוב לפעולות שאינן סריקה (שמירת דיווח, סימון בצ'ק ליסט, הודעות "אי אפשר להתחיל סיור" שלפני המצלמה).</li>
+      <li>כל הגדרה באפליקציה: כיבוי צליל או רטט, עוצמה נפרדת, בחירת צלילים (Q-FB-5).</li>
+      <li>משוב קולי (הקראת שם הנקודה).</li>
+      <li>NFC עצמו (FR-44.16): רק מוודאים שיקבל את המשוב בלי שינוי.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">הקבוצות</td></tr>
+      <tr><td class="id">FR-52.1</td><td>כל קוד שמסך הסריקה (S-21) בודק מקבל משוב אחד בדיוק, באחת משלוש הקבוצות: <b>הצלחה</b>, <b>שים לב</b>, <b>דחייה</b>, לפי הטבלה בדרישה FR-52.2. המשוב מופעל יחד עם ההודעה הקיימת (<code>toast</code>), שלא משתנה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.2</td><td>המיפוי:
+        <table>
+          <thead><tr><th>תוצאה</th><th>ההודעה (קיימת)</th><th style="width:16%">קבוצה</th></tr></thead>
+          <tbody>
+            <tr><td>ברקוד ההתחלה, הסיור התחיל</td><td>(דף הסיור נפתח)</td><td>הצלחה</td></tr>
+            <tr><td>נקודה חדשה בסיור (<code>ScanOk</code>)</td><td>"{שם} נסרק · {שעה}"</td><td>הצלחה</td></tr>
+            <tr><td>נקודה שכבר נסרקה בסיור הזה (השומר שכח, Q-FB-1)</td><td>"נקודת הביקורת הזו כבר נסרקה בסיור הזה."</td><td>הצלחה</td></tr>
+            <tr><td>ברקוד הסיום, הסיור נרשם (<code>ScanSaved</code>, גם בלי קליטה)</td><td>"הסיור נרשם" / "אין קליטה. הסיור נשמר בטלפון…"</td><td>הצלחה</td></tr>
+            <tr><td>רישום: מדבקה שאפשר לרשום (<code>RegisterOk</code>)</td><td>(המצלמה נסגרת, ואז "הקוד נרשם…")</td><td>הצלחה</td></tr>
+            <tr><td>סיום מוקדם: ברקוד הסיום כשחסרות נקודות</td><td>"סיור נרשם רק אחרי שכל נקודות הביקורת נסרקו. חסרות: …"</td><td>שים לב</td></tr>
+            <tr><td>ברקוד ההתחלה בסיור פעיל</td><td>"הסיור כבר התחיל."</td><td>שים לב</td></tr>
+            <tr><td>לפני ההתחלה: נקודה, ברקוד הסיום או קוד אחר</td><td>"קודם סורקים את ברקוד ההתחלה."</td><td>שים לב</td></tr>
+            <tr><td>קוד זר</td><td>"הקוד לא שייך לנקודת ביקורת באתר."</td><td>דחייה</td></tr>
+            <tr><td>נקודה לא פעילה / נוספה אחרי ההתחלה</td><td>"נקודת הביקורת הזו לא פעילה." / "…נוספה אחרי שהסיור התחיל."</td><td>דחייה</td></tr>
+            <tr><td>שמירה בברקוד הסיום נכשלה</td><td>"לא הצלחנו לשמור את הסיור. נסו שוב."</td><td>דחייה</td></tr>
+            <tr><td>ברקוד ההתחלה, אבל אי אפשר להתחיל (למשל השעה עברה את 05:00)</td><td>ההודעה של <code>startProblem</code></td><td>דחייה</td></tr>
+            <tr><td>רישום: כפילות</td><td>"הקוד הזה כבר רשום ל{שם}."</td><td>דחייה</td></tr>
+            <tr><td>רישום: קוד ריק או ארוך מ-200</td><td>"לא זוהה קוד. נסו שוב."</td><td>דחייה</td></tr>
+          </tbody>
+        </table>
+        העיקרון: <b>הצלחה</b> = משהו נשמר או התקדם, או שהנקודה כבר רשומה בסיור (השומר יכול להמשיך). <b>שים לב</b> = הקוד שלנו ובמקום, אבל לא קרה כלום ואין נזק (צריך לעשות משהו אחר). <b>דחייה</b> = הקוד לא יכול להיקלט כאן, או שהפעולה נכשלה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.3</td><td>תוצאה חדשה שתתווסף לסריקה בעתיד חייבת לקבל קבוצה: המיפוי הוא <code>switch</code> ממצה על התוצאה, כך שבלי קבוצה הקוד לא מתקמפל.</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">רטט וצליל</td></tr>
+      <tr><td class="id">FR-52.4</td><td>רטט: הצלחה = פעימה אחת של 80ms; שים לב = שתי פעימות של 60ms עם הפסקה של 100ms; דחייה = פעימה אחת של 400ms. הדפוסים מובחנים גם בלי צליל (M-FB-1).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.5</td><td>צליל: שלושה קבצי WAV קצרים (עד 400ms, מונו, עד 40KB כל אחד) בנכסי האפליקציה (<code>assets/sounds/</code>): <code>scan_ok.wav</code>, <code>scan_notice.wav</code>, <code>scan_reject.wav</code>. הקבצים נוצרים בסקריפט שלנו (סעיף 8), כך שאין להם רישיון של צד שלישי.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.6</td><td><b>הצליל פועל תמיד</b> (Q-FB-4): גם כשהטלפון במצב רטט, שקט או "נא לא להפריע", בעוצמת המדיה של הטלפון. הצליל לא עוצר מוזיקה ולא מבקש "audio focus" (מתערבב). הרטט מופעל בכל סריקה, אבל הטלפון יכול לחסום אותו (בסמסונג מצב שקט חוסם), ולכן הצליל הוא המשוב שמגיע בכל מצב.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.7</td><td>המשוב מתחיל עד 150ms מזיהוי הקוד (M-FB-2): הצלילים נטענים כשמסך הסריקה נפתח, ולא בכל סריקה. המשוב לא מעכב את הבדיקה ואת ההודעה, ושגיאה בו (למשל טלפון בלי רטט) נבלעת בשקט.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.8</td><td>אותו קוד לא נבדק שוב במשך 2 שניות (הסינון הקיים במסך הסריקה), ולכן גם לא מקבל משוב חוזר. קוד שנדחה ונשאר מול המצלמה מקבל משוב לכל היותר פעם בשתי שניות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.9</td><td>הרטט הקיים (<code>HapticFeedback.mediumImpact</code> ב-<code>patrol_view.dart</code>) מוסר, והמשוב החדש מחליף אותו. FR-44.6 ("סריקה תקינה: רטט") מתקיים דרך FR-52.4.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">בלי הגדרות</td></tr>
+      <tr><td class="id">FR-52.10</td><td><b>אין באפליקציה הגדרה</b> לכבות את הצליל או את הרטט (Q-FB-5): המשוב הוא חלק מהתיעוד של הסיור, ושומר לא יכול לוותר עליו. מסך הסריקה לא משתנה (S-30), ואין קובץ הגדרות, אין שדה ב-Firestore ואין שינוי ב-<code>firestore.rules</code>.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.11</td><td>עוצמת הצליל היא עוצמת המדיה של הטלפון, והאפליקציה לא משנה אותה. עוצמת מדיה 0 = אין צליל (R-FB-2).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">מקום אחד</td></tr>
+      <tr><td class="id">FR-52.13</td><td>המשוב מופעל <b>רק</b> במסך הסריקה (S-21), אחרי שה-<code>onCode</code> של המסך מחזיר את הקבוצה יחד עם התוצאה. כל קריאה מכל <code>CheckpointReader</code> עוברת שם, ולכן מימוש NFC עתידי (FR-44.16) מקבל את אותו משוב בלי שינוי, וכך גם כל מסך חדש שיפתח את מסך הסריקה. הבקר (<code>PatrolController</code>) והרישום לא מפעילים משוב בעצמם.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-52.14</td><td>המשוב עובר דרך ממשק (<code>ScanFeedback</code>) שנקבע בספק אחד (<code>scanFeedbackProvider</code>). בבדיקות מחליפים אותו במשוב מדומה שרושם את הקבוצות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <div class="us"><div class="us-h"><span class="id">US-FB-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה להרגיש שהנקודה נסרקה, כדי להמשיך לנקודה הבאה בלי להסתכל על המסך.</span><span class="fr">FR-52.1 – FR-52.4</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> סיור פעיל · <b>כאשר</b> אני סורק נקודה שעוד לא נסרקה · <b>אז</b> רטט קצר אחד וצליל עולה, "{שם} נסרק · {שעה}", וחזרה לדף הסיור.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שכל הנקודות נסרקו · <b>כאשר</b> אני סורק את ברקוד הסיום · <b>אז</b> משוב הצלחה ו"הסיור נרשם" (גם במצב טיסה, עם "אין קליטה…").</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהנקודה כבר נסרקה ושכחתי · <b>כאשר</b> אני סורק אותה שוב · <b>אז</b> משוב הצלחה וההודעה "כבר נסרקה": הנקודה רשומה, ואני ממשיך.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שחסרות נקודות · <b>כאשר</b> אני סורק את ברקוד הסיום · <b>אז</b> משוב "שים לב", ההודעה עם מה שחסר, והסיור ממשיך.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FB-2</span><span class="txt">בתור <b>שומר</b>, אני רוצה לדעת מיד שסרקתי קוד לא נכון, כדי לא להמשיך הלאה בטעות.</span><span class="fr">FR-52.2, FR-52.4, FR-52.8</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> סיור פעיל · <b>כאשר</b> אני סורק קוד זר · <b>אז</b> רטט ארוך וצליל נמוך, "הקוד לא שייך…", והמצלמה נשארת פתוחה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהקוד הזר נשאר מול המצלמה · <b>אז</b> המשוב חוזר לכל היותר פעם בשתי שניות.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FB-3</span><span class="txt">בתור <b>שומר</b>, אני רוצה לקבל משוב בכל מצב של הטלפון, כדי שלא אצטרך לזכור להעביר אותו למצב מסוים לפני סיור.</span><span class="fr">FR-52.6, FR-52.10, FR-52.11</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהטלפון במצב רטט · <b>כאשר</b> אני סורק · <b>אז</b> יש רטט וגם צליל.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהטלפון (סמסונג) במצב שקט, שחוסם רטט · <b>כאשר</b> אני סורק · <b>אז</b> יש צליל.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שמתנגנת מוזיקה · <b>כאשר</b> אני סורק · <b>אז</b> הצליל מתערבב איתה, והמוזיקה ממשיכה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FB-4</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לשמוע אם המדבקה נקלטה לרישום, כשאני עומד על סולם מול מדבקה גבוהה.</span><span class="fr">FR-52.2, FR-52.13</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> מסך הקוד של נקודה · <b>כאשר</b> אני סורק מדבקה שלא רשומה · <b>אז</b> משוב הצלחה, המצלמה נסגרת, ו"הקוד נרשם לנקודה {שם}.".</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>כאשר</b> אני סורק מדבקה שכבר רשומה לנקודה אחרת · <b>אז</b> משוב דחייה ו"הקוד הזה כבר רשום ל{שם}.".</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה יעבוד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסך וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframe: מסך הסריקה ושלוש קבוצות המשוב (S-30)</div>
+    <!--WF:S-30-->
+    <!--LEGEND
+S-30|1|המסך לא משתנה: בלי כפתור צליל.|FR-52.10
+S-30|2|הצלחה: רטט קצר אחד וצליל עולה, עם ההודעה הקיימת. גם בסריקה חוזרת.|FR-52.2, FR-52.4
+S-30|3|שים לב: שני רטטים קצרים ושני צפצופים (למשל סיום מוקדם).|FR-52.2, FR-52.4
+S-30|4|דחייה: רטט ארוך וצליל נמוך. המצלמה נשארת פתוחה.|FR-52.2, FR-52.4
+-->
+    <figcaption><b>למה זה חשוב:</b> ההודעות לא משתנות. מה שנוסף הוא אות שלא צריך לראות, ולכן המסך עצמו לא משתנה.</figcaption>
+  </figure>
+  <p><b>אין טקסטים חדשים.</b> ההודעות של הסריקה (FR-44.7, FR-44.14, FR-43.19, FR-43.20) נשארות כמו שהן.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>צלילים, רטט ומצב שקט</h2></div>
+  <h3>מקור הצלילים (Q-FB-2, הוחלט: ב)</h3>
+  <table>
+    <thead><tr><th style="width:22%">חלופה</th><th>יתרונות</th><th>חסרונות</th></tr></thead>
+    <tbody>
+      <tr><td><b>א · <code>SystemSound</code> המובנה</b></td><td>בלי חבילה ובלי קבצים.</td><td>באנדרואיד יש רק <code>click</code> (<code>alert</code> עובד רק ב-iOS), ולכן אי אפשר להבחין בין הצלחה לדחייה. גם ה-click מושמע רק כש"צלילי מגע" פועלים בהגדרות, ובסמסונג הם כבויים כברירת מחדל.</td></tr>
+      <tr><td><b>ב · קבצים בנכסים + <code>audioplayers</code> (נבחר)</b></td><td>שלושה צלילים שונים; <code>audioplayers</code> (MIT, blue-fire.xyz, נפוצה מאוד) תומכת במצב <code>lowLatency</code> (SoundPool באנדרואיד) ובהגדרת זרם השמע והערבוב עם מוזיקה (FR-52.6). בלי FFI ובלי build hooks, ולכן לא נפגעת מהרווח בנתיב ה-SDK.</td><td>חבילה נוספת ועוד כ-3 קבצים קטנים. הבדיקה של מצבי הטלפון ועוצמה רק בטלפון.</td></tr>
+      <tr><td><b>ג · <code>flutter_soloud</code> או <code>just_audio</code></b></td><td><code>flutter_soloud</code>: השהיה נמוכה מאוד. <code>just_audio</code>: נגן מלא.</td><td><code>flutter_soloud</code> בנויה על FFI עם build hooks, שנכשלים אצלנו בגלל הרווח בנתיב (CLAUDE.md, "סביבה"). <code>just_audio</code> כבדה מדי לשלושה צפצופים.</td></tr>
+    </tbody>
+  </table>
+  <p><b>הרישיון של הצלילים:</b> לא מורידים צלילים מהרשת. הסקריפט <code>tool/gen_scan_sounds.dart</code> (כמו <code>tool/gen_mock_map.dart</code>) מייצר את שלושת קבצי ה-WAV מגלי סינוס עם עליה ודעיכה קצרות, ולכן הם שלנו בלי שאלת רישיון, ואפשר לשנות אותם בשינוי של מספר. הצעה: הצלחה = 880Hz ואחריו 1320Hz (70ms ו-90ms); שים לב = 660Hz פעמיים (70ms, הפסקה 60ms); דחייה = 220Hz עם הרמוניות (גל מרובע מעוגל), 350ms. 22050Hz, 16 ביט, מונו. בדיקה (<code>scan_sounds_test</code>) מוודאת שהקבצים בנכסים זהים לפלט של הסקריפט.</p>
+  <h3>רטט (Q-FB-3, הוחלט: ב)</h3>
+  <table>
+    <thead><tr><th style="width:22%">חלופה</th><th>יתרונות</th><th>חסרונות</th></tr></thead>
+    <tbody>
+      <tr><td><b>א · <code>HapticFeedback</code> המובנה</b></td><td>בלי חבילה ובלי הרשאה. כבר בשימוש.</td><td>באנדרואיד הוא "משוב מגע" של המערכת: כשבסמסונג "רטט במגע" כבוי, אין רטט בכלל. אין שליטה על אורך, ולכן קשה ליצור "רטט ארוך" לדחייה.</td></tr>
+      <tr><td><b>ב · <code>vibration</code> (נבחר)</b></td><td>(BSD, 160/160 נקודות ב-pub.dev.) דפוס מדויק (אורכים והפסקות), לא תלוי בהגדרת "רטט במגע", ובודקת אם יש רטט בטלפון (<code>hasVibrator</code>).</td><td>הרשאת <code>VIBRATE</code> באנדרואיד (הרשאה רגילה: ניתנת בהתקנה, בלי חלון). ב-iOS הדפוס נבנה ב-Core Haptics ואין לנו iPhone לבדוק.</td></tr>
+    </tbody>
+  </table>
+  <h3>מצבי הטלפון (Q-FB-4, הוחלט: הצליל תמיד)</h3>
+  <table>
+    <thead><tr><th style="width:24%">מצב הטלפון</th><th>צליל</th><th>רטט</th></tr></thead>
+    <tbody>
+      <tr><td>צלצול</td><td>כן, בעוצמת המדיה</td><td>כן</td></tr>
+      <tr><td>רטט</td><td>כן, בעוצמת המדיה</td><td>כן</td></tr>
+      <tr><td>שקט (Mute)</td><td>כן, בעוצמת המדיה</td><td>לא: בסמסונג מצב שקט חוסם רטט (כמאל בדק)</td></tr>
+      <tr><td>"נא לא להפריע"</td><td>כן (צליל מדיה של אפליקציה פתוחה)</td><td>ייבדק ב-F4</td></tr>
+      <tr><td>מוזיקה מתנגנת</td><td>מתערבב, והמוזיקה ממשיכה</td><td>כן</td></tr>
+    </tbody>
+  </table>
+  <p>טכנית: באנדרואיד הצליל מושמע בזרם המדיה (<code>AudioContext</code> עם <code>usageType: media</code>, <code>audioFocus: none</code>), שהמערכת לא משתיקה במצב רטט ושקט, ובלי לבקש audio focus, כך שמוזיקה לא נעצרת. ב-iOS קטגוריה <code>playback</code> עם <code>mixWithOthers</code>, שמתעלמת ממתג השקט ומתערבבת עם מוזיקה. הצליל מושמע רק כשמסך הסריקה פתוח.</p>
+  <div class="callout"><div class="t">למה הצליל תמיד (כמאל, 22.12)</div>המשוב הוא חלק מהתיעוד של הסיור, והשומר לא צריך לזכור באיזה מצב הטלפון. בסמסונג מצב שקט חוסם את הרטט, ולכן אם הצליל היה מכבד את מצב השקט, בטלפון שקט לא היה שום משוב. החיסרון: בלילה הצליל נשמע גם כשהשומר העביר את הטלפון לשקט. מי שרוצה פחות רעש מנמיך את עוצמת המדיה (R-FB-2).</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>ארכיטקטורה והרשאות</h2></div>
+  <p><b>המשוב במקום אחד (FR-52.13).</b> היום <code>openScanner</code> מקבל <code>onCode</code> שמחזיר <code>T?</code> (<code>null</code> = להישאר במצלמה). <code>onCode</code> יחזיר במקום זה <code>ScanVerdict&lt;T&gt;</code>: הקבוצה (<code>FeedbackKind</code>) ואת התוצאה לסגירה, אם יש. מסך הסריקה מפעיל את המשוב, ורק אז סוגר. כך כל מקור (<code>CheckpointReader</code>: היום QR, בעתיד NFC) וכל משתמש במסך (סיור, התחלה, רישום) עוברים באותה נקודה.</p>
+  <table>
+    <thead><tr><th style="width:30%">קובץ</th><th>מה בו</th></tr></thead>
+    <tbody>
+      <tr><td><code>scan_feedback.dart</code> (חדש)</td><td>לוגיקה טהורה: <code>FeedbackKind</code> (<code>ok</code>, <code>notice</code>, <code>reject</code>), <code>ScanVerdict</code>, ומיפוי ממצה: <code>feedbackForScan(ScanOutcome)</code>, <code>feedbackForStart(String? problem)</code>, <code>feedbackForRegister(RegisterOutcome)</code>. הדפוסים (FR-52.4) ושמות הקבצים כקבועים. הממשק <code>ScanFeedback</code> והספק <code>scanFeedbackProvider</code>.</td></tr>
+      <tr><td><code>device_scan_feedback.dart</code> (חדש)</td><td>המימוש בטלפון: <code>audioplayers</code> ו-<code>vibration</code>, טעינה מראש, בליעת שגיאות.</td></tr>
+      <tr><td><code>patrol_scanner.dart</code></td><td><code>onCode</code> מחזיר <code>ScanVerdict</code>; המסך מפעיל את המשוב.</td></tr>
+      <tr><td><code>patrol_view.dart</code>, <code>code_screen.dart</code></td><td>מחזירים את הקבוצה לפי המיפוי. <code>HapticFeedback</code> מוסר (FR-52.9).</td></tr>
+      <tr><td><code>tool/gen_scan_sounds.dart</code>, <code>assets/sounds/*.wav</code></td><td>הצלילים (סעיף 8).</td></tr>
+    </tbody>
+  </table>
+  <h3>הרשאות</h3>
+  <ul class="tight">
+    <li><b>אנדרואיד:</b> <code>&lt;uses-permission android:name="android.permission.VIBRATE"/&gt;</code> במניפסט. הרשאה רגילה (normal): ניתנת בהתקנה, בלי חלון ובלי שינוי בהגדרות. לצליל אין צורך בהרשאה.</li>
+    <li><b>iOS:</b> אין הרשאה לרטט ולצליל קצר, ואין מפתח חדש ב-<code>Info.plist</code>. לא מוסיפים <code>UIBackgroundModes: audio</code>: הצליל מושמע רק כשהאפליקציה פתוחה.</li>
+    <li><b>בלי שינוי</b> ב-<code>firestore.rules</code>, בשרת המדומה ובמבנה הנתונים.</li>
+  </ul>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>מימוש</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>תוכנית מימוש ובדיקות</h2></div>
+  <p>commit קטן לכל שלב, ובסוף כל שלב <code>flutter test</code> עובר ו-<code>flutter analyze</code> נקי.</p>
+  <table>
+    <thead><tr><th class="id">#</th><th style="width:20%">שלב</th><th>מה עושים</th><th style="width:24%">בדיקות</th><th style="width:10%">מצב</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F1</td><td>לוגיקה וממשק</td><td><code>scan_feedback.dart</code>: הקבוצות, <code>ScanVerdict</code>, המיפוי לכל תוצאה בטבלה של FR-52.2, הממשק והספק.</td><td><code>scan_feedback_test</code>: כל שורה בטבלה</td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">F2</td><td>צלילים ומימוש בטלפון</td><td>הסקריפט והקבצים, <code>audioplayers</code> ו-<code>vibration</code> ב-<code>pubspec.yaml</code>, <code>VIBRATE</code> במניפסט, <code>DeviceScanFeedback</code>.</td><td><code>scan_sounds_test</code> (הקבצים = הסקריפט, גודל ואורך); <code>project_config_test</code> (ההרשאה)</td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">F3</td><td>חיבור למסכים</td><td>מסך הסריקה מפעיל את המשוב; הסיור, ההתחלה והרישום מחזירים קבוצה; הסרת <code>HapticFeedback</code>. <code>test/app_harness.dart</code> מחליף את המשוב במשוב מדומה.</td><td><code>patrol_view_test</code>, <code>checkpoint_reader_test</code> (גם מקור עם <code>method: nfc</code> מקבל משוב), <code>records_view_test</code>: הקבוצה לכל כפתור <code>fake-scan-*</code></td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">F4</td><td>בדיקה בטלפון</td><td>US-FB-1 – US-FB-4 בסמסונג: כמאל מרגיש ושומע ומאשר כל קבוצה; צליל בצלצול, ברטט, בשקט וב"נא לא להפריע"; מוזיקה ברקע; בדיקה עיוורת (M-FB-1); תחושת השהיה (M-FB-2).</td><td>רשימת הבדיקה של היכולת</td><td><span class="pill done">הושלם</span></td></tr>
+    </tbody>
+  </table>
+  <h3>מה נבדק איפה</h3>
+  <table>
+    <thead><tr><th style="width:30%">בבדיקות אוטומטיות</th><th>רק בטלפון</th></tr></thead>
+    <tbody>
+      <tr><td>שכל תוצאה מקבלת את הקבוצה הנכונה, פעם אחת, מהמקום הנכון; שהמשוב המדומה מקבל גם קריאות NFC; שהקבצים תואמים לסקריפט; שההרשאה במניפסט.</td><td>שהרטט מורגש והצליל נשמע, ושהדפוסים מובחנים; שהצליל נשמע בכל מצב של הטלפון; עוצמת המדיה; שהמוזיקה לא נעצרת; ההשהיה. ב-iOS לא נבדק (אין iPhone).</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>כמאל אישר בטלפון את שלוש הקבוצות ואת הצליל במצבי רטט ושקט, הבדיקות האוטומטיות עוברות, אין שינוי בכללים ובשרת המדומה, ו-<code>CLAUDE.md</code>, PRD-field-tracking (FR-44.6 מפנה ל-FR-52) והמסמך הראשי (FR-52) מעודכנים.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:38%">החלטה / התמודדות</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Q-FB-1</td><td><b>שתי קבוצות או שלוש?</b> ומה מקבלים סריקה חוזרת וסיום מוקדם?</td><td><b>הוחלט: שלוש</b> (כמאל, 22.12). סריקה חוזרת מקבלת <b>הצלחה</b>: השומר שכח שסרק, והנקודה רשומה. סיום מוקדם, ברקוד התחלה באמצע סיור ונקודה לפני ההתחלה מקבלים "שים לב".</td></tr>
+      <tr><td class="id">Q-FB-2</td><td><b>מאיפה הצלילים?</b> <code>SystemSound</code>, או קבצים בנכסים עם חבילה (סעיף 8).</td><td><b>הוחלט: קבצים שאנחנו מייצרים</b> בסקריפט, עם <code>audioplayers</code> (לפי ההמלצה, 22.12). בלי צלילים מהרשת, ולכן בלי רישיון.</td></tr>
+      <tr><td class="id">Q-FB-3</td><td><b>רטט:</b> <code>HapticFeedback</code> המובנה או החבילה <code>vibration</code>?</td><td><b>הוחלט: <code>vibration</code></b>, עם הרשאת <code>VIBRATE</code> (לפי ההמלצה, 22.12).</td></tr>
+      <tr><td class="id">Q-FB-4</td><td><b>מצב שקט:</b> מכבדים את מצב הטלפון, או משמיעים תמיד?</td><td><b>הוחלט: תמיד</b> (כמאל, 22.12): הצליל נשמע גם במצב רטט ושקט, כי בסמסונג מצב שקט חוסם את הרטט.</td></tr>
+      <tr><td class="id">Q-FB-5</td><td><b>הגדרה באפליקציה</b> לכבות צליל או רטט?</td><td><b>הוחלט: אין</b> (כמאל, 22.12). המשתמש לא יכול לכבות את הצליל.</td></tr>
+      <tr><td class="id">R-FB-1</td><td>במצב שקט בסמסונג אין רטט.</td><td>כמאל בדק. הצליל פועל בכל מצב, ולכן תמיד יש משוב.</td></tr>
+      <tr><td class="id">R-FB-2</td><td>עוצמת המדיה 0, ואין צליל. בלילה הצליל נשמע גם בטלפון שקט.</td><td>האפליקציה לא משנה את העוצמה; ההודעה על המסך והרטט נשארים. שומר שרוצה שקט מנמיך את עוצמת המדיה.</td></tr>
+      <tr><td class="id">R-FB-3</td><td>קוד זר שנשאר מול המצלמה מצפצף ומרטיט כל שתי שניות.</td><td>זה גם המצב היום עם ההודעות (FR-52.8). אם יפריע ב-F4, אפשר להאריך את הסינון לקוד שנדחה.</td></tr>
+      <tr><td class="id">R-FB-4</td><td>חבילות חדשות עם build hooks נכשלות בגלל הרווח בנתיב ה-SDK.</td><td>לשתיהן אין build hooks. אם בכל זאת ייכשל, מעבירים את ה-SDK ל-<code>C:\dev\flutter</code> (CLAUDE.md).</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

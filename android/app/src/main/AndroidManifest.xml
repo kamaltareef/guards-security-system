@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- רטט במשוב לסריקה (FR-52.4). הרשאה רגילה: ניתנת בהתקנה, בלי חלון. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <application
         android:label="NightGuard"
         android:allowBackup="false"

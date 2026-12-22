@@ -24,6 +24,16 @@ void main() {
     }
   });
 
+  test('Android may vibrate on a scan (FR-52.4); iOS needs nothing', () {
+    final manifest = _read('android/app/src/main/AndroidManifest.xml');
+    expect(manifest, contains('android.permission.VIBRATE'));
+    // הצליל מושמע רק כשהאפליקציה פתוחה (FR-52.6).
+    expect(
+      _read('ios/Runner/Info.plist'),
+      isNot(contains('UIBackgroundModes')),
+    );
+  });
+
   test('iOS explains why it needs the camera and the gallery', () {
     final plist = _read('ios/Runner/Info.plist');
     expect(plist, contains('NSCameraUsageDescription'));

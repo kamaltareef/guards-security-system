@@ -11,13 +11,27 @@ import 'package:guards_security_system/features/patrol/models.dart';
 import 'package:guards_security_system/features/patrol/patrol_controller.dart';
 import 'package:guards_security_system/features/patrol/patrol_scanner.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
+import 'package:guards_security_system/features/patrol/scan_feedback.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
 import 'package:guards_security_system/main.dart';
 
+/// משוב מדומה בסריקה (FR-52.14): רושם את הקבוצות, בלי רטט וצליל.
+class RecordingScanFeedback implements ScanFeedback {
+  final played = <FeedbackKind>[];
+  int prepared = 0;
+
+  @override
+  Future<void> prepare() async => prepared++;
+
+  @override
+  Future<void> play(FeedbackKind kind) async => played.add(kind);
+}
+
 /// מריץ את כל האפליקציה מול שרת מדומה בלי השהיה. עם [idNumber] גם נכנס.
 /// הרשת היא [MockNetwork] (`backend.network`), והתור והסיור הפעיל בזיכרון.
-/// [clock] הוא השעה של השרת המדומה (ברירת המחדל: השעה האמיתית).
+/// [clock] הוא השעה של השרת המדומה (ברירת המחדל: השעה האמיתית). [feedback]
+/// מקבל את המשוב בסריקה (ברירת המחדל: משוב מדומה שאיש לא בודק).
 Future<MockBackend> pumpApp(
   WidgetTester tester, {
   String? idNumber,
@@ -26,6 +40,7 @@ Future<MockBackend> pumpApp(
   DateTime Function()? clock,
   Set<MarkerKind> registeredMarkers = const {MarkerKind.start, MarkerKind.end},
   Widget Function(ValueChanged<String>)? cameraView,
+  ScanFeedback? feedback,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
@@ -50,6 +65,10 @@ Future<MockBackend> pumpApp(
         // אין מצלמה בבדיקות: סורקים בסריקה המדומה של גרסת הפיתוח.
         cameraViewProvider.overrideWithValue(
           cameraView ?? (_) => const SizedBox.expand(),
+        ),
+        // בלי רטט וצליל בבדיקות. [feedback] רושם את הקבוצות.
+        scanFeedbackProvider.overrideWithValue(
+          feedback ?? RecordingScanFeedback(),
         ),
         ...overrides,
       ],

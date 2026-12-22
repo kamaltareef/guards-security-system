@@ -14,7 +14,6 @@ import 'package:guards_security_system/features/checklist/checklist_data.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
 import 'package:guards_security_system/features/checklist/shift.dart';
 import 'package:guards_security_system/features/checklist/template_editor.dart';
-import 'package:guards_security_system/features/patrol/patrol_data.dart';
 import 'package:guards_security_system/features/reports/report_data.dart';
 
 import 'app_harness.dart';
@@ -202,7 +201,7 @@ void main() {
     expect(backend.checksOnServer, isEmpty);
   });
 
-  testWidgets('outside shift hours a patrol does not start', (tester) async {
+  testWidgets('a patrol starts at any hour, also at 14:00', (tester) async {
     final now = DateTime.now();
     await _open(
       tester,
@@ -210,8 +209,8 @@ void main() {
       at: DateTime(now.year, now.month, now.day, 14),
     );
     await _tap(tester, find.byKey(const Key('act-patrol')));
-    expect(find.byKey(const Key('patrol-page')), findsNothing);
-    expect(find.text(notInShiftHours), findsOneWidget);
+    // ההתחלה פותחת את המצלמה לברקוד ההתחלה (FR-43.2).
+    expect(find.byKey(const Key('scanner')), findsOneWidget);
   });
 
   testWidgets('a plain task, and offline it is pending (gap 28)', (

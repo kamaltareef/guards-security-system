@@ -1,23 +1,29 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
 import 'checkpoint_reader.dart';
+import 'scan_feedback.dart';
 
 export 'checkpoint_reader.dart' show CodeRead;
 export 'qr_reader.dart' show cameraViewProvider, noCamera, noCameraPermission;
+export 'scan_feedback.dart' show FeedbackKind, ScanVerdict;
 
 // מסך הסריקה (S-21, FR-44.5): מסגרת והסבר מעל מה שהמקור מציג (היום המצלמה).
 // הקוד מזוהה לבד, בלי לחיצה. אותו מסך סורק את ברקוד ההתחלה, הנקודות וברקוד
 // הסיום, ומדבקה קיימת ב-S-23. הקריאות מגיעות רק דרך [CheckpointReader]
-// (FR-44.16), כך ש-NFC יהיה מקור נוסף בלי שינוי כאן.
+// (FR-44.16), כך ש-NFC יהיה מקור נוסף בלי שינוי כאן. גם המשוב (רטט וצליל,
+// FR-52.13) מופעל רק כאן, ולכן כל מקור וכל מי שפותח את המסך מקבלים אותו.
 
-/// פותח את מסך הסריקה. [onCode] מחליט מה לעשות בקוד: `null` משאיר את המסך
-/// פתוח (למשל אחרי הודעת שגיאה), וכל ערך אחר סוגר אותו ומוחזר מכאן.
+/// פותח את מסך הסריקה. [onCode] מחליט מה לעשות בקוד, ומחזיר את המשוב ואת
+/// התוצאה: בלי תוצאה המסך נשאר פתוח (למשל אחרי הודעת שגיאה), ותוצאה סוגרת
+/// אותו ומוחזרת מכאן.
 Future<T?> openScanner<T extends Object>(
   BuildContext context, {
   required String hint,
-  required Future<T?> Function(CodeRead read) onCode,
+  required Future<ScanVerdict<T>> Function(CodeRead read) onCode,
 }) => Navigator.of(context).push<T>(
   MaterialPageRoute(
     builder: (_) => PatrolScanner<T>(hint: hint, onCode: onCode),
@@ -28,7 +34,7 @@ class PatrolScanner<T extends Object> extends ConsumerStatefulWidget {
   const PatrolScanner({super.key, required this.hint, required this.onCode});
 
   final String hint;
-  final Future<T?> Function(CodeRead read) onCode;
+  final Future<ScanVerdict<T>> Function(CodeRead read) onCode;
 
   @override
   ConsumerState<PatrolScanner<T>> createState() => _PatrolScannerState<T>();
@@ -37,6 +43,14 @@ class PatrolScanner<T extends Object> extends ConsumerStatefulWidget {
 class _PatrolScannerState<T extends Object>
     extends ConsumerState<PatrolScanner<T>> {
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // הצלילים נטענים כשהמסך נפתח, ולא בסריקה (FR-52.7).
+    unawaited(ref.read(scanFeedbackProvider).prepare());
+  }
+
   String? _last;
   DateTime? _lastAt;
 
@@ -55,7 +69,10 @@ class _PatrolScannerState<T extends Object>
     _lastAt = now;
     _busy = true;
     try {
-      final result = await widget.onCode(read);
+      final verdict = await widget.onCode(read);
+      // בלי לחכות: המשוב לא מעכב את ההודעה ואת הסגירה (FR-52.7).
+      unawaited(ref.read(scanFeedbackProvider).play(verdict.kind));
+      final result = verdict.result;
       if (result != null && mounted) Navigator.of(context).pop(result);
     } finally {
       _busy = false;

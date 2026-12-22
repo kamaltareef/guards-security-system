@@ -2,7 +2,6 @@ import 'dart:math';
 
 import '../../data/profile.dart';
 import '../checklist/models.dart';
-import '../checklist/shift.dart';
 import '../reports/models.dart';
 import 'checkpoint_register.dart';
 import 'models.dart';
@@ -10,15 +9,12 @@ import 'models.dart';
 // הלוגיקה של הסיור (FR-43, FR-44), בלי תצוגה: מתי אפשר להתחיל, מתי הסיור
 // נגמר לבד, מה סריקה מחזירה, ואיזו משימה מסתמנת.
 
-const notInShiftHours = 'אפשר להתחיל סיור רק בשעות המשמרת.';
 const noActiveCheckpoints =
     'אין נקודות ביקורת פעילות באתר. אי אפשר להתחיל סיור.';
 const hasActivePatrol = 'יש לך סיור פעיל';
 
-/// שעות המשמרת לסיור: 21:00–05:00 (FR-43.2).
-bool inShiftHours(DateTime t) => t.hour >= 21 || t.hour < 5;
-
-/// למה אי אפשר להתחיל סיור עכשיו, או `null` אם אפשר (FR-43.2).
+/// למה אי אפשר להתחיל סיור עכשיו, או `null` אם אפשר (FR-43.2). אפשר
+/// להתחיל בכל שעה (כמאל, 22.12.2026).
 String? startProblem(
   DateTime now,
   List<Checkpoint> checkpoints, {
@@ -26,7 +22,6 @@ String? startProblem(
   List<PatrolMarker>? markers,
 }) {
   if (hasActive) return hasActivePatrol;
-  if (!inShiftHours(now)) return notInShiftHours;
   // בלי ברקוד התחלה רשום אי אפשר להתחיל (FR-44.15). `null`: לא נבדק.
   if (markers != null &&
       !markers.any(
@@ -44,16 +39,10 @@ List<Checkpoint> expectedAtStart(List<Checkpoint> all) => [
     if (c.active) c,
 ];
 
-/// סיור מסתיים לבד אחרי 3 שעות או ב-05:30, המוקדם ביניהם (FR-43.10).
+/// סיור מסתיים לבד 3 שעות אחרי ההתחלה, בכל שעה (FR-43.10).
 const maxPatrolLength = Duration(hours: 3);
 
-DateTime patrolDeadline(DateTime start) {
-  final night = shiftKey(start);
-  final p = addNights(night, 1).split('-').map(int.parse).toList();
-  final morning = DateTime(p[0], p[1], p[2], 5, 30);
-  final limit = start.add(maxPatrolLength);
-  return limit.isBefore(morning) ? limit : morning;
-}
+DateTime patrolDeadline(DateTime start) => start.add(maxPatrolLength);
 
 /// `00:23:41`.
 String fmtElapsed(Duration d) {
@@ -157,8 +146,12 @@ ScanOutcome checkScan(
 
 /// "חסרות: …" בסיכום (FR-43.18). [missing] הם שמות הנקודות.
 String missingText(List<String> missing) =>
+    '$missingPrefix${missing.join(', ')}.';
+
+/// תחילת [missingText], כדי לזהות אותה (למשל במשוב בסריקה).
+const missingPrefix =
     'סיור נרשם רק אחרי שכל נקודות הביקורת נסרקו. '
-    'חסרות: ${missing.join(', ')}.';
+    'חסרות: ';
 
 // ---- משימות הסיור בצ'ק ליסט (FR-43.1, FR-43.17) ----
 

@@ -15,6 +15,7 @@ import 'package:guards_security_system/features/patrol/patrol_controller.dart'
     show autoEndCancelled;
 import 'package:guards_security_system/features/patrol/patrol_data.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
+import 'package:guards_security_system/features/patrol/scan_feedback.dart';
 
 import 'app_harness.dart';
 
@@ -40,11 +41,13 @@ Future<MockBackend> _open(
   Set<MarkerKind> markers = const {MarkerKind.start, MarkerKind.end},
   List<Override> extra = const [],
   Widget Function(ValueChanged<String>)? camera,
+  ScanFeedback? feedback,
 }) async {
   _clock = at ?? _night();
   final backend = await pumpApp(
     tester,
     idNumber: id,
+    feedback: feedback,
     registeredMarkers: markers,
     cameraView: camera,
     patrolStore: store,
@@ -121,7 +124,8 @@ void main() {
   testWidgets('from the checklist: scan everything, save, the task is marked', (
     tester,
   ) async {
-    final backend = await _open(tester);
+    final feedback = RecordingScanFeedback();
+    final backend = await _open(tester, feedback: feedback);
     await _tap(tester, find.text("צ'ק ליסט"));
     // לפני ברקוד ההתחלה: נקודה או ברקוד הסיום לא מתחילים סיור.
     await _tap(tester, find.byKey(const Key('act-patrol')));
@@ -161,6 +165,15 @@ void main() {
     expect(_inTask('patrol', find.text('בוצע')), findsOneWidget);
     expect(_inTask('patrol', find.text('סיור מתועד · 6/6')), findsOneWidget);
 
+    // המשוב לכל סריקה (FR-52.2): לפני ההתחלה "שים לב", ההתחלה והנקודות
+    // הצלחה, סריקה חוזרת הצלחה (Q-FB-1), ברקוד התחלה באמצע וסיום מוקדם
+    // "שים לב", והסיום ששמר הצלחה.
+    const ok = FeedbackKind.ok, notice = FeedbackKind.notice;
+    expect(feedback.played, [
+      notice, notice, ok, ok, ok, notice, notice, //
+      ok, ok, ok, ok, ok, ok,
+    ]);
+
     final patrol = backend.patrolsOnServer.values.single;
     final report = backend.reportsOnServer.entries.single;
     expect(patrol['status'], 'done');
@@ -174,14 +187,16 @@ void main() {
   testWidgets('from the report tab: a missing point blocks saving; cancel', (
     tester,
   ) async {
-    final backend = await _open(tester);
+    final feedback = RecordingScanFeedback();
+    final backend = await _open(tester, feedback: feedback);
     await _tap(tester, find.text('דיווח'));
     await _tap(tester, find.byKey(const Key('type-patrol')));
     await _start(tester, 'panel-start');
     await _scan(tester, 'שער ראשי');
     await _scan(tester, 'שער 1');
-    // קוד שלא של האתר (FR-44.7).
+    // קוד שלא של האתר (FR-44.7): דחייה (FR-52.2).
     await _scanRejected(tester, 'unknown', scanUnknown);
+    expect(feedback.played.last, FeedbackKind.reject);
 
     // חזרה למעטפת: הפס הפעיל בכל לשונית, ו"להמשך" בטופס.
     await _tap(tester, find.byKey(const Key('patrol-back')));
@@ -257,14 +272,15 @@ void main() {
     expect(backend.patrolsOnServer, isEmpty);
   });
 
-  testWidgets('outside shift hours the panel says why', (tester) async {
+  testWidgets('from the report tab a patrol starts at any hour', (
+    tester,
+  ) async {
     final now = DateTime.now();
     await _open(tester, at: DateTime(now.year, now.month, now.day, 14));
     await _tap(tester, find.text('דיווח'));
     await _tap(tester, find.byKey(const Key('type-patrol')));
-    await _tap(tester, find.byKey(const Key('panel-start')));
-    expect(find.text(notInShiftHours), findsOneWidget);
-    expect(find.byKey(const Key('scanner')), findsNothing);
+    await _start(tester, 'panel-start');
+    expect(find.byKey(const Key('patrol-page')), findsOneWidget);
   });
 
   group('a patrol left open on the phone (FR-43.9)', () {
@@ -388,6 +404,7 @@ void main() {
       Set<MarkerKind> markers = const {MarkerKind.start, MarkerKind.end},
       List<String> codes = const [],
       List<Override> extra = const [],
+      ScanFeedback? feedback,
     }) async {
       final backend = await _open(
         tester,
@@ -395,6 +412,7 @@ void main() {
         markers: markers,
         camera: camera(codes),
         extra: extra,
+        feedback: feedback,
       );
       await _tap(tester, find.text("צ'ק ליסט"));
       return backend;
@@ -496,8 +514,10 @@ void main() {
       tester,
     ) async {
       const fresh = 'NG1:SiteStickerNew000001';
+      final feedback = RecordingScanFeedback();
       final backend = await openCard(
         tester,
+        feedback: feedback,
         codes: [
           mockCheckpointCodes['שער 2']!,
           mockMarkerCodes[MarkerKind.start]!,
@@ -522,6 +542,12 @@ void main() {
       );
       await _tap(tester, find.byKey(Key('cam-$fresh')));
       expect(backend.markerCodesOnServer[MarkerKind.end], fresh);
+      // כפילות: דחייה; מדבקה חדשה: הצלחה (FR-52.2).
+      expect(feedback.played, [
+        FeedbackKind.reject,
+        FeedbackKind.reject,
+        FeedbackKind.ok,
+      ]);
     });
 
     testWidgets('a missing barcode is registered in one tap, and the card says so', (

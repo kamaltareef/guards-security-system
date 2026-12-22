@@ -41,27 +41,14 @@ Check _done(String itemId) => Check(
 void main() {
   group('startProblem (FR-43.2)', () {
     final cps = [_cp('a')];
-    test('only in shift hours, 21:00–05:00', () {
-      expect(
-        startProblem(DateTime(2026, 12, 8, 21), cps, hasActive: false),
-        isNull,
-      );
-      expect(
-        startProblem(DateTime(2026, 12, 9, 4, 59), cps, hasActive: false),
-        isNull,
-      );
-      expect(
-        startProblem(DateTime(2026, 12, 8, 14), cps, hasActive: false),
-        notInShiftHours,
-      );
-      expect(
-        startProblem(DateTime(2026, 12, 9, 5), cps, hasActive: false),
-        notInShiftHours,
-      );
-      expect(
-        startProblem(DateTime(2026, 12, 8, 20, 59), cps, hasActive: false),
-        notInShiftHours,
-      );
+    test('at any hour, day or night', () {
+      for (final h in [0, 4, 5, 8, 14, 20, 21, 23]) {
+        expect(
+          startProblem(DateTime(2026, 12, 8, h), cps, hasActive: false),
+          isNull,
+          reason: '$h:00',
+        );
+      }
     });
 
     test('needs an active checkpoint, and no active patrol', () {
@@ -91,10 +78,14 @@ void main() {
       );
     });
 
-    test('05:30 at the latest, also after midnight', () {
+    test('no cap at 05:30: a morning or daytime patrol gets its 3 hours', () {
       expect(
         patrolDeadline(DateTime(2026, 12, 9, 3)),
-        DateTime(2026, 12, 9, 5, 30),
+        DateTime(2026, 12, 9, 6),
+      );
+      expect(
+        patrolDeadline(DateTime(2026, 12, 9, 8)),
+        DateTime(2026, 12, 9, 11),
       );
       expect(
         patrolDeadline(DateTime(2026, 12, 8, 23)),

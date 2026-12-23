@@ -95,19 +95,24 @@ class _Pressable extends StatelessWidget {
 class GhostButton extends StatelessWidget {
   const GhostButton({super.key, required this.onPressed, required this.child})
     : padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      label = null;
+      label = null,
+      active = false;
 
   const GhostButton.icon({
     super.key,
     required this.onPressed,
     required this.child,
     required String this.label,
+    this.active = false,
   }) : padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 5);
 
   final VoidCallback? onPressed;
   final Widget child;
   final EdgeInsets padding;
   final String? label;
+
+  /// מודגש ברקע `signal`: הפנס דולק. לא במקור.
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +125,8 @@ class GhostButton extends StatelessWidget {
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
-          border: Border.all(color: t.line),
+          color: active ? AppTokens.signal : null,
+          border: Border.all(color: active ? AppTokens.signal : t.line),
           borderRadius: BorderRadius.circular(8),
         ),
         child: DefaultTextStyle.merge(

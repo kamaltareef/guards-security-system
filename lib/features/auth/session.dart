@@ -6,6 +6,7 @@ import '../../data/profile.dart';
 import '../../data/providers.dart';
 import '../patrol/patrol_controller.dart';
 import '../reports/report_data.dart';
+import '../torch/torch.dart';
 
 // `session.ts` (סעיף 5.4 במפרט): המשתמש המחובר, בזמן אמת. משתמש שהושבת מנותק מיד.
 
@@ -47,6 +48,8 @@ final noticeProvider = NotifierProvider<NoticeNotifier, String>(
 /// נכשלה, כדי שדיווחים ותמונות של המשתמש לא יישארו בטלפון.
 Future<void> signOutAndClear(Ref ref, [String? notice]) async {
   if (notice != null) ref.read(noticeProvider.notifier).set(notice);
+  // לפני ההמתנה לשרת, ובלי לעכב את היציאה (FR-53.13).
+  unawaited(ref.read(torchControllerProvider.notifier).off());
   final outbox = ref.read(outboxProvider);
   // סיור פעיל מסתיים לפני היציאה, כל עוד יש בשם מי לכתוב (FR-43.10).
   await ref.read(patrolControllerProvider.notifier).endForSignOut();

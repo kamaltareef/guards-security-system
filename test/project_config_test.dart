@@ -34,6 +34,13 @@ void main() {
     );
   });
 
+  test('the torch needs no permission of its own (FR-53)', () {
+    final manifest = _read('android/app/src/main/AndroidManifest.xml');
+    expect(manifest, isNot(contains('android.permission.CAMERA')));
+    expect(manifest, isNot(contains('FLASHLIGHT')));
+    expect(manifest, isNot(contains('WAKE_LOCK')));
+  });
+
   test('iOS explains why it needs the camera and the gallery', () {
     final plist = _read('ios/Runner/Info.plist');
     expect(plist, contains('NSCameraUsageDescription'));

@@ -27,6 +27,8 @@ import '../features/reports/models.dart';
 import '../features/reports/outbox.dart';
 import '../features/reports/report_data.dart';
 import '../features/reports/report_view.dart';
+import '../features/torch/torch.dart';
+import '../features/torch/torch_button.dart';
 
 class _Tab {
   const _Tab(this.label, this.icon, this.body);
@@ -92,7 +94,11 @@ class _ShellState extends ConsumerState<Shell> {
     _online = ref.read(networkProvider).onlineChanges().skip(1).listen((on) {
       if (on) flush();
     });
-    _lifecycle = AppLifecycleListener(onResume: flush);
+    // ברקע (גם בנעילת המסך) הפנס נכבה, ולא נדלק לבד בחזרה (FR-53.11).
+    _lifecycle = AppLifecycleListener(
+      onResume: flush,
+      onHide: ref.read(torchControllerProvider.notifier).off,
+    );
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => flush());
     // תיקון שלא נשמר (FR-48, חלק 9): הודעה, איפה שהשומר נמצא.
     _notices = outbox.notices.listen((n) => toast(correctionNoticeText(n)));
@@ -192,7 +198,9 @@ class _Header extends ConsumerWidget {
         border: Border(bottom: BorderSide(color: t.line)),
       ),
       child: Row(
-        spacing: 12,
+        // 8 ולא 12 כמו במקור: עם כפתור שלישי, במסך צר ובגופן גדול, שם האתר
+        // היה מתכווץ עד שלא קוראים אותו (FR-53.16).
+        spacing: 8,
         children: [
           Expanded(
             child: Row(
@@ -219,20 +227,16 @@ class _Header extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        '${profile.name}, ${profile.role.label}'
-                        '${online ? '' : ' · אין קליטה'}',
-                        key: const Key('header-user'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, color: t.muted),
-                      ),
+                      _UserLine(profile: profile, online: online),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+          // רחוק מ"יציאה", כדי שלחיצה בחושך לא תוציא מהחשבון (FR-53.1).
+          if (ref.watch(torchControllerProvider) != TorchStatus.unavailable)
+            const TorchButton(key: Key('torch-toggle')),
           GhostButton.icon(
             key: const Key('theme-toggle'),
             label: dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה',
@@ -270,6 +274,49 @@ class _Header extends ConsumerWidget {
       if (!ok) return;
     }
     await ref.read(signOutProvider)();
+  }
+}
+
+/// השם והתפקיד, ו"אין קליטה". כשאין מקום השם מתקצר, ו"אין קליטה" נשאר
+/// (FR-53.17). במסך צר ובגופן גדול הוא מתכווץ לרוחב השורה.
+class _UserLine extends StatelessWidget {
+  const _UserLine({required this.profile, required this.online});
+
+  final Profile profile;
+  final bool online;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: 13, color: context.tokens.muted);
+    return LayoutBuilder(
+      builder: (context, c) => Row(
+        children: [
+          Flexible(
+            child: Text(
+              '${profile.name}, ${profile.role.label}',
+              key: const Key('header-user'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+          if (!online)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: c.maxWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  ' · אין קליטה',
+                  key: const Key('header-offline'),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: style,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

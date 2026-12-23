@@ -49,6 +49,8 @@ dependencies:
   share_plus: ^13.3.1
   audioplayers: ^6.8.1
   vibration: ^3.3.0
+  torch_light: ^2.0.0
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

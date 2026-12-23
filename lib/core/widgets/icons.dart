@@ -80,6 +80,10 @@ abstract final class ShellIcons {
   static const lock =
       '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 
+  /// הפנס בכותרת ובדף הסיור (S-31). לא במקור.
+  static const torch =
+      '<path d="M7 3h10v4l-3 4v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-9L7 7z"/><path d="M7 7h10M12 13v2"/>';
+
   /// סימן QR בכפתור "סריקת נקודה" (S-20). לא במקור.
   static const qr =
       '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'

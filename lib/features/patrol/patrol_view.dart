@@ -11,6 +11,8 @@ import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../checklist/checklist_data.dart';
 import '../reports/report_form_parts.dart';
+import '../torch/torch.dart';
+import '../torch/torch_button.dart';
 import 'patrol_controller.dart';
 import 'patrol_data.dart';
 import 'patrol_scanner.dart';
@@ -34,21 +36,25 @@ Future<void> startPatrol(
     toast(problem);
     return;
   }
-  final started = await openScanner<bool>(
-    context,
-    hint: scanStartHint,
-    onCode: (read) async {
-      final problem = await controller.start(
-        profile,
-        code: read.code,
-        itemId: itemId,
-      );
-      final kind = feedbackForStart(problem);
-      if (problem == null) return ScanVerdict(kind, true);
-      toast(problem);
-      return ScanVerdict.stay(kind);
-    },
-  );
+  final torch = ref.read(torchControllerProvider.notifier);
+  final started = await torch.duringScan<bool>(() async {
+    if (!context.mounted) return null;
+    return openScanner<bool>(
+      context,
+      hint: scanStartHint,
+      onCode: (read) async {
+        final problem = await controller.start(
+          profile,
+          code: read.code,
+          itemId: itemId,
+        );
+        final kind = feedbackForStart(problem);
+        if (problem == null) return ScanVerdict(kind, true);
+        toast(problem);
+        return ScanVerdict.stay(kind);
+      },
+    );
+  });
   if (started == true && context.mounted) await openPatrol(context);
 }
 
@@ -56,11 +62,15 @@ Future<void> startPatrol(
 /// וחזרה לדף הסיור. ברקוד הסיום שמר: חזרה ללשונית. הרטט והצליל במסך הסריקה,
 /// לפי [feedbackForScan] (FR-52).
 Future<void> scanInPatrol(BuildContext context, WidgetRef ref) async {
-  final result = await openScanner<ScanOutcome>(
-    context,
-    hint: scanPointHint,
-    onCode: (read) => _onPatrolCode(ref, read),
-  );
+  final torch = ref.read(torchControllerProvider.notifier);
+  final result = await torch.duringScan<ScanOutcome>(() async {
+    if (!context.mounted) return null;
+    return openScanner<ScanOutcome>(
+      context,
+      hint: scanPointHint,
+      onCode: (read) => _onPatrolCode(ref, read),
+    );
+  });
   if (result is ScanSaved && context.mounted) {
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
@@ -210,6 +220,11 @@ class _PatrolPageState extends ConsumerState<PatrolPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _TopBar(
+              // הדף מכסה את הכותרת, ודווקא כאן הולכים בחושך (Q-FL-4).
+              action:
+                  ref.watch(torchControllerProvider) == TorchStatus.unavailable
+                  ? null
+                  : const TorchButton(key: Key('patrol-torch')),
               title: _Elapsed(
                 start: p.start,
                 builder: (e) => Text(
@@ -302,9 +317,10 @@ class _ScanButton extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
+  const _TopBar({required this.title, this.action});
 
   final Widget title;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -314,6 +330,7 @@ class _TopBar extends StatelessWidget {
         spacing: 8,
         children: [
           Expanded(child: title),
+          ?action,
           GhostButton(
             key: const Key('patrol-back'),
             onPressed: () => Navigator.of(context).maybePop(),

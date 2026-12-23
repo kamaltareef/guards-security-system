@@ -8,6 +8,7 @@ import '../../core/widgets/toast.dart';
 import '../../data/profile.dart';
 import '../../data/providers.dart';
 import '../admin/records_data.dart';
+import '../torch/torch.dart';
 import 'checkpoint_register.dart';
 import 'code_image.dart';
 import 'models.dart';
@@ -130,7 +131,22 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
       return;
     }
     setState(() => _confirm = _Confirm.none);
-    final code = await openScanner<String>(
+    final code = await ref
+        .read(torchControllerProvider.notifier)
+        .duringScan(_scanSticker);
+    if (code == null || !mounted) return;
+    await _write(
+      code,
+      done: switch (_target) {
+        PointTarget(:final name) => registeredMessage(name),
+        MarkerTarget(:final kind) => registeredMarkerMessage(kind),
+      },
+    );
+  }
+
+  Future<String?> _scanSticker() async {
+    if (!mounted) return null;
+    return openScanner<String>(
       context,
       hint: registerHint,
       onCode: (read) async {
@@ -147,14 +163,6 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
             toast(message);
             return ScanVerdict.stay(kind);
         }
-      },
-    );
-    if (code == null || !mounted) return;
-    await _write(
-      code,
-      done: switch (_target) {
-        PointTarget(:final name) => registeredMessage(name),
-        MarkerTarget(:final kind) => registeredMarkerMessage(kind),
       },
     );
   }

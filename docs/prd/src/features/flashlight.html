@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: פנס מכל מסך</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: פנס מכל מסך · גרסה 1.2"; } @bottom-left { content: "23.12.2026"; } }
+figure svg.fig.wf { width: 78%; margin: 0 auto; }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">פנס מכל מסך</div>
+      <div class="cover-sub">להאיר את הדרך בלי לצאת מהאפליקציה</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Flashlight</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">בנוי · נבדק בטלפון</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill should">Should</span> · לפני Firebase</div></div>
+    <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-53 (חדשה)</div></div>
+    <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-31</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">אחראי/ת אפיון ופיתוח</div><div class="v">מריה מטר</div></div>
+  <div class="meta cover-team"><div class="k">צוות</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>23.12.2026</td><td>האפיון הראשון, כולל החלטות כמאל על מיקום הכפתור ועל מסך הסריקה. ממתין להחלטות בסעיף 11.</td></tr>
+      <tr><td class="id">1.1</td><td>23.12.2026</td><td><b>מריה אישרה את כל ההמלצות</b> (סעיף 11). הכפתור בדף הסיור מרחיב את החלטת המיקום של כמאל, והוא עוד צריך לאשר. <b>P1–P3 מומשו</b>, עם בדיקות.</td></tr>
+      <tr><td class="id">1.2</td><td>23.12.2026</td><td><b>P4: נבדק על הטלפון</b> (Samsung SM-S908E), לפי מצב הנורה ש-Android מדווח: כל הלשוניות, סיור ו-S-23 (האור חזר 10 מתוך 10, אחרי כ-1.85 שניות), רקע, יציאה, סגירה, מסך דולק וגופן ×2. זמני FR-53.9 כוילו. לא נבדקו: נעילה בכפתור ההפעלה, חזרה מצילום לדיווח, ו-iOS.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה יעבוד</h4>
+      <div class="toc-row"><span class="n">07</span>מסך וטקסטים <span class="p">תרשים 1</span></div>
+      <div class="toc-row"><span class="n">08</span>החבילה והפנס בטלפון</div>
+      <div class="toc-row"><span class="n">09</span>ארכיטקטורה והרשאות</div></div>
+    <div class="toc-group grp-d"><h4>ד · מימוש</h4>
+      <div class="toc-row"><span class="n">10</span>תוכנית מימוש ובדיקות</div>
+      <div class="toc-row"><span class="n">11</span>סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard). הוא נוגע בסריקה של PRD-field-tracking (FR-44.5, FR-44.14, FR-43.19) רק מבחוץ: מסך הסריקה עצמו לא משתנה. מזהים חדשים: FR-53.n (פירוט הדרישה), US-FL-n (סיפורים), S-31 (מסך). טקסטים במירכאות הם הטקסטים המוצעים לאפליקציה.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר</h2></div>
+  <p class="lead">השומר עובד בלילה, לרוב לבד, והטלפון כבר ביד שלו. היום יש באפליקציה פנס רק במסך הסריקה (S-21). כדי להאיר את הדרך בין השערים הוא צריך לצאת לפנס של הטלפון ולחזור.</p>
+  <p>היכולת מוסיפה <b>כפתור פנס בכותרת העליונה</b>, ליד כפתור המצב הכהה, בכל הלשוניות, לשומר ולקב"ט. לחיצה אחת מדליקה ולחיצה שנייה מכבה. כשפותחים את מסך הסריקה, המצלמה צריכה את אותה נורה, ולכן הפנס נכבה לפני כן ונדלק שוב כשהמסך נסגר.</p>
+  <table>
+    <thead><tr><th style="width:30%">מצב</th><th>מה קורה לפנס</th></tr></thead>
+    <tbody>
+      <tr><td><b>לחיצה בכותרת</b></td><td>נדלק או נכבה. דולק: הכפתור צהוב.</td></tr>
+      <tr><td><b>מעבר לשונית, דף או חלונית</b></td><td>נשאר כמו שהוא.</td></tr>
+      <tr><td><b>פתיחת מסך הסריקה</b></td><td>נכבה, והאפליקציה זוכרת שהיה דולק.</td></tr>
+      <tr><td><b>סגירת מסך הסריקה</b></td><td>נדלק שוב, אם היה דולק לפני הכניסה.</td></tr>
+      <tr><td><b>רקע, יציאה מהחשבון, סגירה</b></td><td>נכבה, ולא נדלק לבד.</td></tr>
+      <tr><td><b>טלפון בלי פנס</b></td><td>הכפתור לא מוצג.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">ההחלטות של כמאל</div><b>מיקום:</b> כפתור אייקון בכותרת, ליד כפתור המצב הכהה, בכל הלשוניות ולשני התפקידים. <b>סריקה:</b> מסך הסריקה (<code>qr_reader.dart</code>, <code>patrol_scanner.dart</code>) לא משתנה בכלל; הכיבוי וההדלקה נעשים במקום שפותח אותו, והדלקה חוזרת שנכשלה משאירה את הכפתור על "כבוי" בלי הודעה.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>יציאה לפנס של הטלפון היא כמה פעולות ביד אחת ובחושך, והיא מוציאה את השומר מהסיור או מהדיווח שהוא באמצע. אם הוא הדליק את הפנס של הטלפון ואז פתח את מסך הסריקה, המצלמה מכבה אותו, והוא נשאר בחושך כשהמסך נסגר.</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:20%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">M-FL-1</td><td>פנס בלי לצאת מהאפליקציה</td><td>מספר הלחיצות מכל לשונית עד שהפנס דולק</td><td>1</td></tr>
+      <tr><td class="id">M-FL-2</td><td>תגובה מיידית</td><td>הזמן מהלחיצה עד שהפנס נדלק, בטלפון הבדיקה</td><td>≤ 300ms</td></tr>
+      <tr><td class="id">M-FL-3</td><td>האור חוזר אחרי סריקה</td><td>10 סריקות עם פנס דולק: כמה פעמים הוא נדלק שוב לבד, ותוך כמה זמן</td><td>10 מתוך 10, תוך 2 שניות</td></tr>
+      <tr><td class="id">M-FL-4</td><td>הפנס לא נשאר דולק בטעות</td><td>פנס דולק אחרי מעבר לרקע, יציאה או סגירה</td><td>0 מקרים</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <p>הכפתור זהה ל<b>שומר</b> ול<b>קב"ט</b>, ומופיע רק אחרי כניסה (במסך הכניסה אין כותרת). הפנס הוא מצב של הטלפון בלבד: הוא לא נשמר בקובץ או בשרת, לא נרשם ביומן ולא בסיור, ואף אחד אחר לא רואה אותו. אין חלון הרשאה חדש באנדרואיד (סעיף 9).</p>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>כפתור פנס בכותרת ובדף הסיור, עם מצב דולק וכבוי.</li>
+      <li>כיבוי לפני מסך הסריקה והדלקה אחריו, בשלושת המקומות שפותחים אותו: התחלת סיור, סריקת נקודה, ורישום מדבקה (S-23).</li>
+      <li>כיבוי ברקע, ביציאה מהחשבון ובסגירה.</li>
+      <li>התאמת הכותרת, כדי שלא תישבר עם כפתור שלישי.</li>
+      <li>ממשק פנס שאפשר להחליף בבדיקות.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>כל שינוי במסך הסריקה, כולל כפתור "פנס" שלו.</li>
+      <li>עוצמת אור, הבהוב או SOS, וכיבוי אוטומטי אחרי זמן.</li>
+      <li>פנס במסך הכניסה, בווידג'ט או כשהאפליקציה סגורה.</li>
+      <li>סנכרון עם הפנס של הטלפון, אם הדליקו או כיבו אותו מחוץ לאפליקציה (R-FL-2).</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">הכפתור</td></tr>
+      <tr><td class="id">FR-53.1</td><td>בכותרת העליונה (<code>_Header</code>), בכל הלשוניות ולשני התפקידים, יש כפתור אייקון של פנס. הסדר מימין לשמאל: הלוגו והשם, <b>פנס</b>, מצב כהה, "יציאה". כך הפנס רחוק מ"יציאה", ולחיצה בחושך לא מוציאה מהחשבון. הכפתור הוא <code>GhostButton.icon</code> (<code>Tappable</code>), באותו גודל של כפתור המצב הכהה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.2</td><td>כבוי: אייקון בצבע <code>ink</code> בלי רקע, והתווית "הדלקת פנס". דולק: רקע <code>signal</code> ואייקון <code>signalInk</code>, והתווית "כיבוי פנס". התווית היא לקורא מסך ולא מוצגת, כמו בכפתור המצב הכהה. המראה הדולק זהה במצב בהיר ובמצב כהה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.3</td><td>הכפתור מראה את התוצאה: הוא מתחלף רק אחרי שהטלפון אישר. לחיצות מהירות מטופלות לפי הסדר, והמצב האחרון שהתבקש הוא הקובע.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.4</td><td>הפנס נשאר דולק במעבר בין לשוניות, בפתיחת דף (סיור, מסך הקוד, תמונה) ובחלונית. <b>בדף הסיור (S-20)</b>, שמכסה את הכותרת, יש אותו כפתור ליד "חזרה" (Q-FL-4). בשאר הדפים שמכסים אותה אין כפתור, וכדי לכבות חוזרים ללשונית.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.5</td><td><b>טלפון בלי פנס:</b> הכפתור לא מוצג, כמו במסך הסריקה (<code>TorchState.unavailable</code>). הבדיקה נעשית פעם אחת בעליית האפליקציה. עד שיש תשובה, או אם הבדיקה נכשלה, הכפתור לא מוצג.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">מסך הסריקה</td></tr>
+      <tr><td class="id">FR-53.6</td><td>לפני פתיחת מסך הסריקה, אם הפנס דולק: מכבים אותו, מחכים שהכיבוי יסתיים, וזוכרים שהיה דולק. חל על שלושת המקומות: ברקוד ההתחלה (<code>startPatrol</code>), "סריקת נקודה" (<code>scanInPatrol</code>) ו"רישום מדבקה קיימת" (<code>_register</code> ב-<code>code_screen.dart</code>). כיבוי שנכשל לא חוסם את הסריקה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.7</td><td>כשהפנס כבוי, הפתיחה זהה להיום: בלי השהיה ובלי קריאה לפנס. קובצי מסך הסריקה לא משתנים, והכפתור "פנס" שבתוכו שולט רק במצלמה. אם הדליקו אותו שם, הוא נכבה עם המצלמה ולא עובר לכותרת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.8</td><td>כשמסך הסריקה נסגר, בכל דרך (סריקה, "סגירה", "חזרה"), ואם הפנס היה דולק לפני הכניסה, מדליקים אותו שוב. ההדלקה לא מעכבת את מה שבא אחרי הסריקה (דף הסיור, שמירת הקוד, הודעות).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.9</td><td><b>ניסיונות חוזרים:</b> המצלמה משתחררת רק אחרי אנימציית הסגירה, ועד אז אנדרואיד דוחה את ההדלקה (<code>CAMERA_IN_USE</code>). לכן מנסים עד תשע פעמים, בין 0.5 ל-4 שניות אחרי הסגירה, ועוצרים בהצלחה הראשונה. הניסיונות צפופים סביב 1.8 שניות, כי בטלפון הבדיקה המצלמה משתחררת אחרי כ-1.75 (CameraX משאירה אותה פתוחה עוד כשנייה). אם כולם נכשלו, הכפתור מראה "כבוי", בלי הודעה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.10</td><td>ההדלקה החוזרת מתבטלת אם בינתיים השומר לחץ על כפתור הפנס (הלחיצה קובעת), האפליקציה עברה לרקע, או שיצאו מהחשבון. אם נפתחה סריקה נוספת, הזיכרון שהפנס היה דולק עובר אליה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">רקע, יציאה וסגירה</td></tr>
+      <tr><td class="id">FR-53.11</td><td><b>רקע:</b> כשהאפליקציה מוסתרת (<code>onHide</code>: מסך הבית, אפליקציה אחרת, נעילת המסך, מצלמה או גלריה בדיווח, חיוג לשומר), הפנס נכבה, וגם הזיכרון מ-FR-53.6 נמחק. הוא לא נדלק לבד בחזרה (Q-FL-3). פתיחת לוח ההתראות או חלון הרשאה לא נחשבת רקע.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.12</td><td><b>המסך לא נכבה לבד כשהפנס מהכותרת דולק.</b> בלי זה הטלפון ננעל אחרי זמן קצר בלי מגע, האפליקציה עוברת לרקע והפנס נכבה באמצע ההליכה. כשהפנס נכבה, המסך חוזר להתנהגות הרגילה. לחיצה על כפתור ההפעלה עדיין נועלת ומכבה (Q-FL-2).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-53.13</td><td><b>יציאה מהחשבון:</b> הפנס נכבה מיד בתחילת היציאה, לפני ההמתנה לשרת, גם ביציאה יזומה של המערכת (משתמש שהושבת) וגם אם היציאה נכשלה. ביטול בחלון האישור לא מכבה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.14</td><td><b>סגירה:</b> סגירה מרשימת האפליקציות עוברת קודם ברקע, ולכן הפנס נכבה. אם האפליקציה נפלה, אנדרואיד מכבה את הפנס של אפליקציה שנסגרה. בפתיחה הבאה הפנס תמיד כבוי.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">שגיאות וכותרת</td></tr>
+      <tr><td class="id">FR-53.15</td><td>הדלקה מהכותרת שנכשלה (למשל אפליקציה אחרת מחזיקה את המצלמה): "לא הצלחנו להדליק את הפנס. נסו שוב.", והכפתור נשאר כבוי. כיבוי מהכותרת שנכשל: "לא הצלחנו לכבות את הפנס. נסו שוב.", והכפתור נשאר דולק. ברקע, ביציאה ובהדלקה החוזרת שגיאות נבלעות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.16</td><td><b>הכותרת לא נשברת</b> ברוחב 320 עד 720 ובגופן עד ×2: אין גלישה, שלושת הכפתורים בגודל מלא, ושם האתר בשורה אחת ולא קטן מ-11 פיקסלים. לשם כך הרווח בין הכפתורים יורד מ-12 ל-8 (המדידות בסעיף 7).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-53.17</td><td>"· אין קליטה" בכותרת לא נחתך. כשאין מקום, השם והתפקיד מתקצרים ב-"…" (Q-FL-5).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-53.18</td><td>בלי שינוי ב-<code>firestore.rules</code>, בשרת המדומה ובמבנה הנתונים.</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <div class="us"><div class="us-h"><span class="id">US-FL-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה להדליק פנס מהמסך שאני נמצא בו, כדי להאיר את הדרך בלי לצאת מהאפליקציה.</span><span class="fr">FR-53.1 – FR-53.5, FR-53.15</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שאני בלשונית כלשהי והפנס כבוי · <b>כאשר</b> אני לוחץ על הפנס · <b>אז</b> הוא נדלק, הכפתור צהוב והתווית "כיבוי פנס".</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס דולק · <b>כאשר</b> אני עובר לשונית ולוחץ שוב · <b>אז</b> הוא נשאר דולק במעבר, ונכבה בלחיצה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שאפליקציה אחרת מחזיקה את המצלמה · <b>כאשר</b> אני לוחץ · <b>אז</b> "לא הצלחנו להדליק את הפנס. נסו שוב.", והכפתור נשאר כבוי.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> טלפון בלי פנס · <b>אז</b> אין כפתור, ושאר הכותרת כרגיל.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FL-2</span><span class="txt">בתור <b>שומר בסיור</b>, אני רוצה שהאור יחזור אחרי כל סריקה, כדי להמשיך ללכת לנקודה הבאה.</span><span class="fr">FR-53.6 – FR-53.10</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס דולק · <b>כאשר</b> אני פותח סריקה וסורק נקודה · <b>אז</b> הפנס נכבה לפני שהמצלמה נפתחת, ונדלק שוב תוך 2 שניות מהסגירה.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס היה כבוי · <b>כאשר</b> אני מדליק "פנס" בתוך הסריקה וסוגר · <b>אז</b> הפנס כבוי, וגם הכפתור בכותרת.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהפנס היה דולק · <b>כאשר</b> סגרתי את הסריקה ופתחתי מיד סריקה נוספת · <b>אז</b> המצלמה נפתחת כרגיל, והפנס נדלק אחרי הסגירה השנייה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שההדלקה החוזרת נכשלה · <b>אז</b> הכפתור מראה "כבוי", בלי הודעה, ולחיצה מדליקה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FL-3</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה שהפנס יחזור גם אחרי רישום מדבקה, כשאני עובר בין הנקודות בלילה.</span><span class="fr">FR-53.6, FR-53.8</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס דולק ואני במסך הקוד (S-23) · <b>כאשר</b> אני רושם מדבקה קיימת · <b>אז</b> הקוד נשמר כרגיל, והפנס נדלק שוב.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-FL-4</span><span class="txt">בתור <b>שומר</b>, אני רוצה שהפנס לא יישאר דולק בכיס, כדי שהסוללה תספיק לכל המשמרת.</span><span class="fr">FR-53.11 – FR-53.14</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס דולק · <b>כאשר</b> אני נועל את הטלפון או עובר לאפליקציה אחרת · <b>אז</b> הוא נכבה, ונשאר כבוי כשאני חוזר.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהפנס דולק · <b>כאשר</b> אני יוצא מהחשבון, או שהמשתמש שלי הושבת · <b>אז</b> הוא נכבה מיד.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהפנס דולק ואני הולך בלי לגעת במסך · <b>אז</b> המסך והפנס נשארים דולקים.</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה יעבוד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>מסך וטקסטים</h2></div>
+  <figure>
+    <div class="fig-t"><span class="fid">תרשים 1 ·</span> Wireframes: כפתור הפנס בכותרת (S-31)</div>
+    <!--WF:S-31,S-31b-->
+    <!--LEGEND
+S-31|1|דולק: רקע צהוב. התווית לקורא מסך: "כיבוי פנס".|FR-53.2
+S-31|2|ההודעה כשהדלקה מהכותרת נכשלת. הכפתור נשאר כבוי.|FR-53.15
+S-31|3|כבוי: כמו כפתור המצב הכהה. התווית: "הדלקת פנס".|FR-53.2
+S-31|4|בלי קליטה: השם מתקצר, ו"אין קליטה" נשאר.|FR-53.17
+S-31|5|מסך צר וגופן ×2: שם האתר מתכווץ, והכפתורים בגודל מלא.|FR-53.16
+S-31|6|טלפון בלי פנס: אין כפתור, והכותרת כמו היום.|FR-53.5
+-->
+    <figcaption><b>למה זה חשוב:</b> הכותרת היא המקום היחיד שמופיע בכל הלשוניות, ולכן הפנס תמיד במרחק לחיצה אחת מהן.</figcaption>
+  </figure>
+  <h3>טקסטים</h3>
+  <table>
+    <thead><tr><th>טקסט</th><th style="width:50%">מתי</th></tr></thead>
+    <tbody>
+      <tr><td>"הדלקת פנס" / "כיבוי פנס"</td><td>תווית הכפתור לקורא מסך, כבוי / דולק</td></tr>
+      <tr><td>"לא הצלחנו להדליק את הפנס. נסו שוב."</td><td>הדלקה מהכותרת נכשלה (<code>toast</code>)</td></tr>
+      <tr><td>"לא הצלחנו לכבות את הפנס. נסו שוב."</td><td>כיבוי מהכותרת נכשל (<code>toast</code>)</td></tr>
+    </tbody>
+  </table>
+  <h3>הכותרת במסך צר ובגופן גדול</h3>
+  <p>הכותרת של היום נמדדה בבדיקת ווידג'ט זמנית עם הגופן האמיתי (Rubik), ומהמידות חושב מה יישאר לשם האתר עם כפתור נוסף (38 פיקסלים). המספרים הם גודל הגופן של "בית האריזה" אחרי ההתכווצות (17 בגופן רגיל):</p>
+  <table>
+    <thead><tr><th>רוחב המסך</th><th>גופן</th><th>היום</th><th>עם הפנס, רווח 12</th><th>עם הפנס, רווח 8 (נבחר)</th></tr></thead>
+    <tbody>
+      <tr><td>375</td><td>×1 / ×1.5 / ×2</td><td>17 / 25.5 / 29.5</td><td>17 / 22.5 / 19.5</td><td><b>17 / 24.9 / 22</b></td></tr>
+      <tr><td>360</td><td>×1 / ×1.5 / ×2</td><td>17 / 25.5 / 26.5</td><td>17 / 19.5 / 16.6</td><td><b>17 / 21.9 / 19</b></td></tr>
+      <tr><td>320</td><td>×1 / ×1.5 / ×2</td><td>17 / 21.5 / 18.5</td><td>14.5 / 11.6 / 8.6</td><td><b>17 / 13.9 / 11</b></td></tr>
+    </tbody>
+  </table>
+  <p>הכותרת לא גולשת באף מצב, כי שם האתר מתכווץ. ברווח 12, במסך של 320 הוא יורד עד 8.6 ולא נקרא, ולכן הרווח בין הכפתורים יורד ל-8. מה שכן נפגע הוא השורה השנייה: במסך של 375 ובגופן רגיל נשארים לה 141 פיקסלים במקום 179, ו"ישראל ישראלי, שומר · אין קליטה" צריך 168. היא נחתכת מהסוף, בדיוק היכן שכתוב "אין קליטה" (FR-53.17).</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>החבילה והפנס בטלפון</h2></div>
+  <h3>הדלקת הפנס בלי לפתוח מצלמה (Q-FL-1, הוחלט: א)</h3>
+  <table>
+    <thead><tr><th style="width:22%">חלופה</th><th>יתרונות</th><th>חסרונות</th></tr></thead>
+    <tbody>
+      <tr><td><b>א · <code>torch_light</code> 2.0.0 (נבחר)</b></td><td>רישיון Apache-2.0, ‏160/160 ב-pub.dev, עודכנה במאי 2026, כ-47 אלף הורדות בחודש. קטנה: שלוש פעולות (יש פנס, הדלקה, כיבוי) מעל <code>CameraManager.setTorchMode</code> ו-<code>AVCaptureDevice</code>. <code>compileSdk 36</code>, ‏<code>minSdk 23</code>, ומותאמת ל-Kotlin המובנה של AGP 9. בלי תלויות נוספות, בלי FFI ובלי build hooks.</td><td>לא מודיעה כשהפנס השתנה מבחוץ (R-FL-2). באנדרואיד משתמשת תמיד במצלמה הראשונה ברשימה.</td></tr>
+      <tr><td><b>ב · קוד שלנו (Kotlin ו-Swift)</b></td><td>בלי חבילה. אפשר להאזין ל-<code>TorchCallback</code> ולהסתנכרן עם הפנס של הטלפון.</td><td>קוד native לתחזוקה בשתי פלטפורמות, ואין iPhone לבדוק עליו. היום אין בפרויקט קוד native שלנו.</td></tr>
+      <tr><td><b>ג · <code>torch_controller</code>, <code>torch_flashlight</code>, <code>flashlight</code></b></td><td>פעולות דומות.</td><td><code>torch_controller</code> לא עודכנה מ-2022. ל-<code>torch_flashlight</code> כ-90 הורדות בחודש. <code>flashlight</code> מ-2019 ולא תומכת ב-Dart 3.</td></tr>
+      <tr><td><b>ד · <code>mobile_scanner</code> הקיימת</b></td><td>כבר בפרויקט.</td><td>הפנס שלה עובד רק כשהמצלמה פתוחה: סוללה, הרשאת מצלמה, וסימון המצלמה של אנדרואיד דולק כל הזמן.</td></tr>
+    </tbody>
+  </table>
+  <h3>מסך דולק כל עוד הפנס דולק (Q-FL-2, הוחלט: כן)</h3>
+  <p>החבילה היא <code>wakelock_plus</code> 1.8.2 (BSD-3-Clause, ‏160/160, ‏Flutter Community). היא משתמשת בדגל של החלון (<code>FLAG_KEEP_SCREEN_ON</code>) ולא דורשת הרשאה. היא מוסיפה גם את <code>package_info_plus</code>.</p>
+  <h3>מה נבדק לפני האפיון</h3>
+  <p>בנינו עותק זמני של האפליקציה (מחוץ לפרויקט) עם <code>torch_light</code> ו-<code>wakelock_plus</code>, במחשב של מריה (Flutter 3.47.9, ‏<code>targetSdk 36</code>):</p>
+  <ul class="tight">
+    <li><b>הבנייה עוברת</b> (<code>flutter build apk --debug</code>), עם Gradle וה-AGP של הפרויקט.</li>
+    <li><b>אין build hooks:</b> נסרקו 119 החבילות של העותק, ולאף אחת אין תיקיית <code>hook</code>. הרווח בנתיב ה-SDK של כמאל לא אמור להפריע (R-FL-4).</li>
+    <li><b>אין הרשאה חדשה</b> במניפסט הסופי. <code>CAMERA</code> כבר מגיעה היום מ-<code>mobile_scanner</code>.</li>
+    <li>הפנס עצמו נבדק אחר כך בטלפון (P4, גרסה 1.2).</li>
+  </ul>
+  <h3>הפנס והמצלמה</h3>
+  <p>לפי התיעוד של אנדרואיד, הדלקה נכשלת כשהמצלמה בשימוש, הפנס נכבה כשמצלמה נפתחת, והוא נכבה כשהאפליקציה שהדליקה אותו נסגרת. מכאן הסדר: קודם מכבים ואז פותחים את הסריקה, ובסגירה ממתינים לשחרור המצלמה. מסך הסריקה מחזיר תשובה <b>לפני</b> שאנימציית הסגירה נגמרת והמצלמה משתחררת, ואי אפשר לשנות אותו, ולכן צריך את הניסיונות החוזרים (FR-53.9).</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>ארכיטקטורה והרשאות</h2></div>
+  <p>מקום אחד מחזיק את מצב הפנס: <code>TorchController</code> (Riverpod). הכותרת, הסריקה, הרקע והיציאה פונים רק אליו, והוא פונה לטלפון רק דרך הממשק <code>Torch</code>.</p>
+  <table>
+    <thead><tr><th style="width:32%">קובץ</th><th>מה בו</th></tr></thead>
+    <tbody>
+      <tr><td><code>lib/features/torch/torch.dart</code> (חדש)</td><td>הממשק <code>Torch</code> (<code>isAvailable</code>, <code>turnOn</code>, <code>turnOff</code>), הספק <code>torchProvider</code>, המצב (<code>unavailable</code>, <code>off</code>, <code>on</code>) ו-<code>TorchController</code>: ‏<code>toggle</code>, ‏<code>off</code>, ו-<code>duringScan(open)</code> שמכבה, פותח ומחזיר. החבילות עצמן רק ב-<code>device_torch.dart</code>.</td></tr>
+      <tr><td><code>lib/features/torch/device_torch.dart</code> (חדש)</td><td>המימוש בטלפון: <code>torch_light</code> ו-<code>wakelock_plus</code>.</td></tr>
+      <tr><td><code>lib/features/torch/torch_button.dart</code> (חדש)</td><td><code>TorchButton</code>: הכפתור, המשותף לכותרת ולדף הסיור, וההודעות.</td></tr>
+      <tr><td><code>lib/app/shell.dart</code></td><td>הכפתור ב-<code>_Header</code>, הרווחים ו"אין קליטה"; כיבוי ב-<code>onHide</code> ב-<code>AppLifecycleListener</code> הקיים.</td></tr>
+      <tr><td><code>patrol_view.dart</code>, <code>code_screen.dart</code></td><td>שלוש הקריאות ל-<code>openScanner</code> נעטפות ב-<code>duringScan</code>; הכפתור בדף הסיור.</td></tr>
+      <tr><td><code>lib/features/auth/session.dart</code></td><td>כיבוי בתחילת <code>signOutAndClear</code>, שדרכה עוברת כל יציאה.</td></tr>
+      <tr><td><code>lib/core/widgets/icons.dart</code></td><td>אייקון <code>ShellIcons.torch</code>, לפי <code>ICON_PROPS</code> (קו 1.8). לא במקור.</td></tr>
+      <tr><td><code>qr_reader.dart</code>, <code>patrol_scanner.dart</code>, <code>checkpoint_reader.dart</code></td><td><b>לא משתנים.</b></td></tr>
+    </tbody>
+  </table>
+  <h3>הרשאות</h3>
+  <ul class="tight">
+    <li><b>אנדרואיד:</b> אין הרשאה חדשה. המניפסט של <code>torch_light</code> ריק, וההדלקה לא פותחת את המצלמה. נבדק בטלפון: הפנס נדלק גם לפני שאושרה הרשאת מצלמה.</li>
+    <li><b>iOS:</b> אין מפתח חדש; <code>NSCameraUsageDescription</code> כבר קיים ב-<code>Info.plist</code>. לא נבדק: אין לנו iPhone, ולא ידוע אם ההדלקה הראשונה תציג את חלון הרשאת המצלמה.</li>
+    <li><b>בלי שינוי</b> ב-<code>firestore.rules</code>, בשרת המדומה ובמבנה הנתונים.</li>
+  </ul>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>מימוש</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>תוכנית מימוש ובדיקות</h2></div>
+  <p>בסוף כל שלב <code>flutter test</code> עובר כולו ו-<code>flutter analyze</code> נקי. commit רק כשמריה מבקשת.</p>
+  <table>
+    <thead><tr><th class="id">#</th><th style="width:18%">שלב</th><th>מה עושים</th><th style="width:30%">בדיקות</th><th style="width:10%">מצב</th></tr></thead>
+    <tbody>
+      <tr><td class="id">P1</td><td>ממשק ולוגיקה</td><td><code>torch.dart</code>: הממשק, המצב, <code>toggle</code>, ‏<code>off</code>, ‏<code>duringScan</code>, הניסיונות החוזרים והביטולים. <code>RecordingTorch</code> ב-<code>app_harness.dart</code>.</td><td><code>torch_test</code> (בלי ווידג'טים): כל שורה ב-FR-53.3 ו-FR-53.5 – FR-53.10, עם שעון מדומה</td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">P2</td><td>טלפון</td><td>החבילות ב-<code>pubspec.yaml</code>, <code>device_torch.dart</code>, בנייה לאנדרואיד.</td><td><code>project_config_test</code>: אין הרשאת מצלמה חדשה במניפסט שלנו</td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">P3</td><td>מסכים</td><td>האייקון, הכפתור, הכותרת, שלוש הקריאות לסריקה, רקע ויציאה.</td><td><code>shell_test</code>, ‏<code>torch_view_test</code> (סיור, S-23, רקע), ‏<code>session_test</code></td><td><span class="pill done">הושלם</span></td></tr>
+      <tr><td class="id">P4</td><td>בדיקה בטלפון</td><td>הרשימה שלמטה, כיול הזמנים של FR-53.9, עדכון <code>CLAUDE.md</code>, המסמך הזה והמסמך הראשי.</td><td>US-FL-1 – US-FL-4</td><td><span class="pill done">הושלם</span></td></tr>
+    </tbody>
+  </table>
+  <h3>הממשק המדומה</h3>
+  <p><code>RecordingTorch</code>, כמו <code>RecordingScanFeedback</code> של FR-52: רושם כל הדלקה וכיבוי לפי הסדר, ואפשר לקבוע לו "אין פנס", "ההדלקה נכשלת" או "נכשלת N פעמים ואז מצליחה" (מצלמה שעוד לא השתחררה). <code>pumpApp</code> מחליף בו את <code>torchProvider</code>. <b>הבדיקות הקיימות של הסיור ושל הרישום עוברות בלי שינוי בהן</b>; רק <code>app_harness.dart</code> מקבל את ההחלפה.</p>
+  <h3>מה נבדק איפה</h3>
+  <table>
+    <thead><tr><th style="width:50%">בבדיקות אוטומטיות</th><th>רק בטלפון</th></tr></thead>
+    <tbody>
+      <tr><td><ul class="tight">
+        <li>הכפתור בכל לשונית, לשומר ולקב"ט; התוויות והצבע; טלפון בלי פנס.</li>
+        <li>הסדר: כיבוי לפני שמסך הסריקה נפתח, הדלקה אחרי שנסגר, בשלושת המקומות.</li>
+        <li>פנס כבוי: אף קריאה לממשק בזמן סריקה.</li>
+        <li>ניסיונות חוזרים, ויתור בלי הודעה, וביטול בלחיצה, ברקע, ביציאה ובסריקה נוספת.</li>
+        <li>רקע מכבה, לוח ההתראות לא; יציאה רגילה, יזומה ונכשלת.</li>
+        <li>הודעות ההדלקה והכיבוי.</li>
+        <li>הכותרת ברוחב 320, 360 ו-375 ובגופן ×1, ×1.5 ו-×2, עם הגופן האמיתי ובלי קליטה.</li></ul></td>
+      <td><ul class="tight">
+        <li>שהנורה נדלקת ונכבית, מכל לשונית, וכמה זמן זה לוקח (M-FL-2).</li>
+        <li>שהמצלמה נפתחת כרגיל אחרי הכיבוי, ושהאור חוזר אחרי הסגירה: 10 פעמים, בסיור וב-S-23 (M-FL-3).</li>
+        <li>הכפתור "פנס" בתוך הסריקה.</li>
+        <li>רקע, נעילה, סגירה מרשימת האפליקציות, מצלמה בדיווח, יציאה.</li>
+        <li>שהמסך נשאר דולק עם הפנס, ונכבה כרגיל בלעדיו.</li>
+        <li>הדלקה לפני אישור הרשאת מצלמה.</li>
+        <li>גופן ותצוגה בגודל הכי גדול של סמסונג.</li></ul></td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>כל הבדיקות עוברות, הרשימה בטלפון הושלמה, קובצי מסך הסריקה והבדיקות הקיימות של הסיור והרישום לא השתנו, ו-<code>CLAUDE.md</code>, השער של המסמך הזה ("בנוי · נבדק בטלפון") והמסמך הראשי (FR-53) מעודכנים.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון או שאלה</th><th style="width:44%">המלצה / התמודדות</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Q-FL-1</td><td><b>איזו חבילה מדליקה את הפנס?</b> (סעיף 8)</td><td><b>הוחלט: <code>torch_light</code></b> (מריה, 23.12). קטנה, מתוחזקת, בלי build hooks ובלי הרשאה חדשה.</td></tr>
+      <tr><td class="id">Q-FL-2</td><td><b>המסך נכבה לבד באמצע הליכה.</b> אם הפנס נכבה ברקע, הוא ייכבה גם כשהטלפון ננעל לבד אחרי זמן קצר בלי מגע. מה עושים?</td><td><b>הוחלט: המסך נשאר דולק כל עוד הפנס דולק</b> (מריה, 23.12; <code>wakelock_plus</code>, FR-53.12). המחיר: סוללה וחבילה נוספת.</td></tr>
+      <tr><td class="id">Q-FL-3</td><td><b>חזרה מהרקע:</b> האם הפנס נדלק שוב? זה כולל חזרה מצילום תמונה לדיווח.</td><td><b>הוחלט: לא</b> (מריה, 23.12). כלל אחד פשוט, והפנס לא נדלק בהפתעה. לחיצה אחת מדליקה אותו.</td></tr>
+      <tr><td class="id">Q-FL-4</td><td><b>דף הסיור (S-20)</b> מכסה את הכותרת, ודווקא בו השומר נמצא כשהוא הולך בחושך. להוסיף שם את אותו כפתור?</td><td><b>הוחלט: כן</b> (מריה, 23.12), אותו כפתור בשורת הכותרת של דף הסיור בלבד. זו הרחבה של החלטת המיקום של כמאל, והוא מאשר אותה ב-PR. אם לא, מסירים שורה אחת ב-<code>patrol_view.dart</code>.</td></tr>
+      <tr><td class="id">Q-FL-5</td><td><b>השורה השנייה בכותרת:</b> עם כפתור נוסף, "אין קליטה" נחתך כבר ברוחב 375 ובגופן רגיל. מה מתקצר?</td><td><b>הוחלט: השם והתפקיד</b> (מריה, 23.12; FR-53.17). השומר יודע מי הוא, ו"אין קליטה" הוא מידע שהוא צריך.</td></tr>
+      <tr><td class="id">R-FL-1</td><td>המצלמה משתחררת לאט, והפנס לא נדלק אחרי הסריקה.</td><td>תשעה ניסיונות עד 4 שניות (FR-53.9), אחרי כיול בטלפון. במקרה הגרוע לחיצה אחת.</td></tr>
+      <tr><td class="id">R-FL-2</td><td>הפנס השתנה מחוץ לאפליקציה (לוח ההתראות, סוללה חלשה, חום), והכפתור לא יודע.</td><td>הלחיצה הבאה מיישרת את המצב, לפעמים אחרי לחיצה נוספת. מקבלים בגרסה הזו. אם יפריע, חלופה ב בסעיף 8.</td></tr>
+      <tr><td class="id">R-FL-3</td><td>פנס ומסך דולקים צורכים סוללה, והפנס יכול להישכח.</td><td>הכפתור צהוב ובולט, ונעילת הטלפון, רקע ויציאה מכבים. אין כיבוי אוטומטי לפי זמן, כדי לא להחשיך באמצע הליכה.</td></tr>
+      <tr><td class="id">R-FL-4</td><td>build hooks נכשלים אצל כמאל, כי נתיב ה-SDK כולל רווח.</td><td>אין hooks באף חבילה (סעיף 8). הבנייה נבדקה רק במחשב של מריה, שבו הנתיב בלי רווח, ולכן כמאל בונה פעם אחת לפני המיזוג.</td></tr>
+      <tr><td class="id">R-FL-5</td><td>גם שעון המשמרת (FR-51) עשוי לרצות מקום בכותרת.</td><td>אחרי הפנס אין בה מקום לכפתור רביעי במסך צר. לקחת בחשבון באפיון של FR-51.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

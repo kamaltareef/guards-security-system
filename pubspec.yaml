@@ -51,6 +51,7 @@ dependencies:
   vibration: ^3.3.0
   torch_light: ^2.0.0
   wakelock_plus: ^1.8.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

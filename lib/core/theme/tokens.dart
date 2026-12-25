@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// טוקני הצבע מחלק 7 במפרט. צבעי `color-mix` מחושבים מראש.
 @immutable

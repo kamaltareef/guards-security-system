@@ -348,4 +348,31 @@ void main() {
       expect(feedback.played, [FeedbackKind.ok]);
     });
   });
+
+  testWidgets('the scanner torch button is an icon, with a spoken label', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var on = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: StatefulBuilder(
+            builder: (context, setState) => ScannerTorchButton(
+              on: on,
+              onTap: () => setState(() => on = !on),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(Text), findsNothing);
+    expect(find.bySemanticsLabel('הדלקת פנס'), findsOneWidget);
+
+    await tester.tap(find.byType(ScannerTorchButton));
+    await tester.pumpAndSettle();
+    expect(on, isTrue);
+    expect(find.bySemanticsLabel('כיבוי פנס'), findsOneWidget);
+    semantics.dispose();
+  });
 }

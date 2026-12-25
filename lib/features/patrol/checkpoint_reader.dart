@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/tokens.dart';
 import '../../core/widgets/controls.dart';
+import '../../core/widgets/icons.dart';
 import 'models.dart';
 import 'qr_reader.dart';
 
@@ -49,7 +51,7 @@ final checkpointReaderProvider = Provider<CheckpointReader>(
   (ref) => QrCheckpointReader(camera: ref.watch(cameraViewProvider)),
 );
 
-/// כפתור כהה מעל התמונה במסך הסריקה (סגירה, פנס, סריקה מדומה).
+/// כפתור כהה מעל התמונה במסך הסריקה (סגירה, סריקה מדומה).
 class ScannerButton extends StatelessWidget {
   const ScannerButton({super.key, required this.text, required this.onTap});
 
@@ -70,6 +72,40 @@ class ScannerButton extends StatelessWidget {
               text,
               style: const TextStyle(color: Colors.white, fontSize: 16),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// כפתור הפנס במסך הסריקה: עיגול עם סימן פנס, בלי טקסט גלוי (בקשת המשתמש).
+/// צהוב כשהפנס דולק, כמו הכפתור בכותרת. התווית לקורא מסך.
+class ScannerTorchButton extends StatelessWidget {
+  const ScannerTorchButton({super.key, required this.on, required this.onTap});
+
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: on ? 'כיבוי פנס' : 'הדלקת פנס',
+      child: Tappable.circle(
+        onTap: onTap,
+        child: Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on ? AppTokens.signal : const Color(0x99000000),
+          ),
+          child: LineIcon(
+            ShellIcons.torch,
+            size: 24,
+            color: on ? AppTokens.signalInk : Colors.white,
           ),
         ),
       ),

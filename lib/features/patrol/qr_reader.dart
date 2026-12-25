@@ -115,10 +115,9 @@ class _LiveCameraState extends State<_LiveCamera> {
                   if (state.torchState == TorchState.unavailable) {
                     return const SizedBox.shrink();
                   }
-                  final on = state.torchState == TorchState.on;
-                  return ScannerButton(
+                  return ScannerTorchButton(
                     key: const Key('scanner-torch'),
-                    text: on ? 'כיבוי פנס' : 'פנס',
+                    on: state.torchState == TorchState.on,
                     onTap: _controller.toggleTorch,
                   );
                 },

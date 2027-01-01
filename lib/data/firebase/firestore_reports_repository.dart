@@ -10,6 +10,12 @@ import 'firestore_checklist_repository.dart';
 
 typedef _Doc = DocumentSnapshot<Map<String, dynamic>>;
 
+/// דיווח חדש בתוך [b], עם `createdAt` של השרת. לבד, או יחד עם סיור.
+void addReport(WriteBatch b, FirebaseFirestore db, ReportWrite report) => b.set(
+  db.doc('reports/${report.id}'),
+  {...docTo(report.toDoc()), 'createdAt': FieldValue.serverTimestamp()},
+);
+
 /// `reports`, `versions` ו-`reportPhotos` ב-Firestore.
 class FirestoreReportsRepository implements ReportsRepository {
   FirestoreReportsRepository({FirebaseFirestore? db})
@@ -101,11 +107,8 @@ class FirestoreReportsRepository implements ReportsRepository {
   @override
   Future<void> commitReport(ReportWrite report, {CheckWrite? check}) =>
       translated(() {
-        final b = _db.batch()
-          ..set(_report(report.id), {
-            ...docTo(report.toDoc()),
-            'createdAt': FieldValue.serverTimestamp(),
-          });
+        final b = _db.batch();
+        addReport(b, _db, report);
         if (check != null) addCheck(b, _db, check);
         return b.commit();
       });

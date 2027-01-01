@@ -41,25 +41,50 @@ final noticeProvider = NotifierProvider<NoticeNotifier, String>(
   NoticeNotifier.new,
 );
 
-/// `signOutAndClear(notice?)`: יציאה, כולל מחיקת תור הדיווחים מהטלפון. המטמון
-/// של Firestore יימחק כאן כשיהיה Firebase.
+/// יציאה שכבר רצה. מחיקת המטמון סוגרת את כל המאזינים, ובלי זה שגיאה מאחד מהם
+/// הייתה מתחילה יציאה שנייה, עם הודעה לא נכונה.
+class _SignOut {
+  Future<void>? running;
+}
+
+final _signOutStateProvider = Provider<_SignOut>((_) => _SignOut());
+
+/// `signOutAndClear(notice?)`: יציאה, כולל מחיקה מהטלפון של תור הדיווחים,
+/// הסיור הפעיל והמטמון (FR-54.15).
 ///
 /// סיור פעיל מסתיים קודם (FR-43.10). התור והסיור נמחקים גם אם היציאה עצמה
-/// נכשלה, כדי שדיווחים ותמונות של המשתמש לא יישארו בטלפון.
-Future<void> signOutAndClear(Ref ref, [String? notice]) async {
+/// נכשלה, כדי שדיווחים ותמונות של המשתמש לא יישארו בטלפון. המטמון נמחק לפני
+/// היציאה, וכך המשתמש הבא לא יכול להיכנס באמצע המחיקה.
+Future<void> signOutAndClear(Ref ref, [String? notice]) {
+  final state = ref.read(_signOutStateProvider);
+  return state.running ??= _signOutAndClear(
+    ref,
+    notice,
+  ).whenComplete(() => state.running = null);
+}
+
+Future<void> _signOutAndClear(Ref ref, String? notice) async {
   if (notice != null) ref.read(noticeProvider.notifier).set(notice);
   // לפני ההמתנה לשרת, ובלי לעכב את היציאה (FR-53.13).
   unawaited(ref.read(torchControllerProvider.notifier).off());
   final outbox = ref.read(outboxProvider);
+  final patrolStore = ref.read(patrolStoreProvider);
+  final cache = ref.read(localCacheProvider);
+  final epoch = ref.read(cacheEpochProvider.notifier);
   // סיור פעיל מסתיים לפני היציאה, כל עוד יש בשם מי לכתוב (FR-43.10).
   await ref.read(patrolControllerProvider.notifier).endForSignOut();
-  try {
-    await ref.read(authRepositoryProvider).signOut();
-  } finally {
-    await outbox.clear();
+  final auth = ref.read(authRepositoryProvider);
+  for (final clear in [outbox.clear, patrolStore.clear, cache.clear]) {
     try {
-      await ref.read(patrolStoreProvider).clear();
-    } catch (_) {}
+      await clear().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // מה שלא נמחק לא עוצר את היציאה.
+    }
+  }
+  try {
+    await auth.signOut();
+  } finally {
+    epoch.next();
   }
 }
 

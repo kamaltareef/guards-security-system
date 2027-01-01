@@ -6,9 +6,11 @@ import '../features/patrol/models.dart';
 import 'device_network.dart';
 import 'backend.dart';
 import 'firebase/firebase_auth_repository.dart';
+import 'firebase/firestore_cache.dart';
 import 'firebase/firestore_checklist_repository.dart';
 import 'firebase/firestore_checkpoint_repository.dart';
 import 'firebase/firestore_map_repository.dart';
+import 'firebase/firestore_patrol_repository.dart';
 import 'firebase/firestore_reports_repository.dart';
 import 'firebase/firestore_users_repository.dart';
 import 'mock/mock_backend.dart';
@@ -58,26 +60,6 @@ final usersRepositoryProvider = Provider<UsersRepository>(
   },
 );
 
-/// זמני, עד D5: ממשק שעוד אין לו מימוש של Firebase. מול האמולטור ממשיכים עם
-/// השרת המדומה, בשם מי שמחובר ב-Firebase. בפרויקט האמיתי עוצרים, כדי שנתונים
-/// מדומים לא ייראו כמו אמיתיים.
-final _notOnFirebaseYet = Provider<MockBackend>((ref) {
-  final mock = ref.watch(mockBackendProvider);
-  switch (ref.watch(backendProvider)) {
-    case Backend.mock:
-      break;
-    case Backend.emulator:
-      final sub = ref
-          .watch(authRepositoryProvider)
-          .uidChanges()
-          .listen(mock.actAs);
-      ref.onDispose(sub.cancel);
-    case Backend.firebase:
-      throw StateError('החלק הזה עוד לא מחובר ל-Firebase.');
-  }
-  return mock;
-});
-
 final mapRepositoryProvider = Provider<MapRepository>(
   (ref) => switch (ref.watch(backendProvider)) {
     Backend.mock => ref.watch(mockBackendProvider),
@@ -107,7 +89,17 @@ final checkpointRepositoryProvider = Provider<CheckpointRepository>(
 );
 
 final patrolRepositoryProvider = Provider<PatrolRepository>(
-  (ref) => ref.watch(_notOnFirebaseYet),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestorePatrolRepository(),
+  },
+);
+
+final localCacheProvider = Provider<LocalCache>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestoreCache(),
+  },
 );
 
 /// המשתמש המחובר. מאזין שנשאר פתוח אחרי היציאה נדחה בשרת ולא חוזר, ולכן
@@ -116,9 +108,23 @@ final uidProvider = StreamProvider<String?>(
   (ref) => ref.watch(authRepositoryProvider).uidChanges(),
 );
 
+/// מתקדם אחרי כל יציאה: המטמון נמחק, והמאזינים שהיו פתוחים כבר לא מקבלים
+/// כלום. בלי זה, כניסה חוזרת של אותו משתמש הייתה נשארת עם מאזינים כאלה.
+class CacheEpoch extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void next() => state++;
+}
+
+final cacheEpochProvider = NotifierProvider<CacheEpoch, int>(CacheEpoch.new);
+
 extension PerUser on Ref {
-  /// טוען את ה-provider מחדש כשמשתמש אחר נכנס.
-  void reloadPerUser() => watch(uidProvider.select((uid) => uid.value));
+  /// טוען את ה-provider מחדש אחרי יציאה, וכשמשתמש אחר נכנס.
+  void reloadPerUser() {
+    watch(cacheEpochProvider);
+    watch(uidProvider.select((uid) => uid.value));
+  }
 }
 
 final mapDataProvider = StreamProvider<MapData>((ref) {

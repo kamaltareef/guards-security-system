@@ -36,6 +36,7 @@ void main() {
         c.read(checklistRepositoryProvider),
         c.read(checkpointRepositoryProvider),
         c.read(patrolRepositoryProvider),
+        c.read(localCacheProvider),
       ]) {
         expect(r, isA<MockBackend>());
       }
@@ -79,12 +80,22 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
-      expect(
-        () => c.read(patrolRepositoryProvider),
-        throwsA(
-          predicate((Object e) => '$e'.contains('עוד לא מחובר ל-Firebase')),
-        ),
-      );
+      // בלי אתחול של Firebase כל ממשק עוצר, ואף אחד לא חוזר לשרת המדומה.
+      for (final p in [
+        authRepositoryProvider,
+        usersRepositoryProvider,
+        mapRepositoryProvider,
+        reportsRepositoryProvider,
+        checklistRepositoryProvider,
+        checkpointRepositoryProvider,
+        patrolRepositoryProvider,
+        localCacheProvider,
+      ]) {
+        expect(
+          () => c.read<Object>(p),
+          throwsA(predicate((Object e) => '$e'.contains('core/no-app'))),
+        );
+      }
     });
   });
 

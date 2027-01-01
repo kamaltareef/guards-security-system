@@ -103,7 +103,8 @@ class MockBackend
         ReportsRepository,
         ChecklistRepository,
         CheckpointRepository,
-        PatrolRepository {
+        PatrolRepository,
+        LocalCache {
   MockBackend({
     List<MockUser> users = mockUsers,
     this.latency = const Duration(milliseconds: 400),
@@ -169,9 +170,6 @@ class MockBackend
   Future<void> signOut() async {
     _uid.value = null;
   }
-
-  /// המחובר נקבע ב-Firebase, והשרת המדומה כותב בשמו. זמני, עד D5.
-  void actAs(String? uid) => _uid.value = uid;
 
   var _nextUid = 0;
 
@@ -832,6 +830,32 @@ class MockBackend
     return write.done.future;
   }
 
+  @override
+  Future<bool> settle(Duration wait) async {
+    if (_queue.isEmpty) return true;
+    try {
+      await _queue.last.done.future.timeout(wait);
+      return true;
+    } on TimeoutException {
+      return false;
+    } on DataFailure {
+      return true; // נדחתה, אבל כבר לא ממתינה.
+    }
+  }
+
+  /// כתיבות שלא נשלחו נמחקות, ומי שחיכה להן לא מקבל תשובה, כמו ב-Firestore.
+  @override
+  Future<void> clear() async {
+    _queue.clear();
+    _pendingPoints.clear();
+    _pendingReports.clear();
+    _pendingChecks.clear();
+    _pendingVersions.clear();
+    _pendingCheckpoints.clear();
+    _pendingMarkers.clear();
+    _pendingPatrols.clear();
+  }
+
   /// השרת זמין: יש רשת, ו-[serverReachable].
   bool get _up => network.online && _reachable.value;
 
@@ -856,6 +880,7 @@ class MockBackend
     try {
       while (_queue.isNotEmpty) {
         await _reachServer();
+        if (_queue.isEmpty) break; // המטמון נמחק בזמן ההמתנה.
         final write = _queue.removeAt(0);
         if (write.commit(_now())) {
           write.done.complete();

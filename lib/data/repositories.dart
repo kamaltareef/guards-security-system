@@ -207,6 +207,16 @@ abstract interface class CheckpointRepository {
   Future<String?> loadMarkerCode(MarkerKind kind);
 }
 
+/// מה ששמור בטלפון: נתונים שנקראו, וכתיבות שעוד לא הגיעו לשרת.
+abstract interface class LocalCache {
+  /// מחכה עד [wait] שהשרת יענה על כל הכתיבות שממתינות. `false`: נשארו כאלה.
+  Future<bool> settle(Duration wait);
+
+  /// מוחק הכול, גם כתיבות שלא נשלחו (FR-54.15). מאזינים פתוחים מפסיקים לקבל
+  /// נתונים, ולכן אחר כך טוענים מחדש (`cacheEpochProvider`).
+  Future<void> clear();
+}
+
 /// `patrols` (FR-43). כתיבה נראית מיד אצל המאזינים (`pending`), ובלי קליטה
 /// ממתינה. דחייה של השרת מבטלת את הכתיבה המקומית ונכשלת עם [DataFailure].
 abstract interface class PatrolRepository {

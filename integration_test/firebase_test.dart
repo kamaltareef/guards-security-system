@@ -7,12 +7,14 @@ import 'package:guards_security_system/data/firebase/firebase_start.dart';
 import 'package:guards_security_system/data/firebase/firestore_checklist_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_checkpoint_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_map_repository.dart';
+import 'package:guards_security_system/data/firebase/firestore_patrol_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_reports_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_users_repository.dart';
 import 'package:guards_security_system/data/repositories.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/contract/accounts_contract.dart';
+import '../test/contract/patrols_contract.dart';
 import '../test/contract/reports_contract.dart';
 import '../test/contract/site_contract.dart';
 
@@ -39,6 +41,18 @@ void main() {
       checklist: FirestoreChecklistRepository(),
     ),
   );
+
+  // בקבוצה: ה-setUp שלה מכניס שומר, ולא צריך לרוץ לפני בדיקות אחרות.
+  group('patrols', () {
+    patrolsContract(
+      () => (
+        auth: FirebaseAuthRepository(),
+        patrols: FirestorePatrolRepository(),
+        reports: FirestoreReportsRepository(),
+        checklist: FirestoreChecklistRepository(),
+      ),
+    );
+  });
 
   test('the map image arrives whole, and an unknown one fails', () async {
     final auth = FirebaseAuthRepository();

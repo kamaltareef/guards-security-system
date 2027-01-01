@@ -1,18 +1,31 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/data/backend.dart';
 import 'package:guards_security_system/data/firebase/firebase_auth_repository.dart';
 import 'package:guards_security_system/data/firebase/firebase_start.dart';
+import 'package:guards_security_system/data/firebase/firestore_cache.dart';
 import 'package:guards_security_system/data/firebase/firestore_checklist_repository.dart';
+import 'package:guards_security_system/data/firebase/firestore_patrol_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_reports_repository.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
+import 'package:guards_security_system/data/providers.dart';
+import 'package:guards_security_system/features/admin/users_view.dart';
+import 'package:guards_security_system/features/auth/session.dart';
 import 'package:guards_security_system/features/checklist/models.dart';
+import 'package:guards_security_system/features/patrol/models.dart';
+import 'package:guards_security_system/features/patrol/patrol_controller.dart';
+import 'package:guards_security_system/features/patrol/patrol_store.dart';
 import 'package:guards_security_system/features/reports/correction_data.dart';
 import 'package:guards_security_system/features/reports/models.dart';
 import 'package:guards_security_system/features/reports/outbox.dart';
 import 'package:guards_security_system/features/reports/outbox_store.dart';
+import 'package:guards_security_system/features/reports/report_data.dart';
+import 'package:guards_security_system/features/torch/torch.dart';
 import 'package:integration_test/integration_test.dart';
 
+import '../test/app_harness.dart' show RecordingTorch;
+import '../test/contract/patrols_contract.dart';
 import '../test/contract/reports_contract.dart';
 
 // התור מול המטמון של Firestore (FR-54.13, FR-54.14), באמולטור המקומי: מה
@@ -39,6 +52,10 @@ class _DropsOnCommit extends FirestoreReportsRepository {
     return super.correctReport(c);
   }
 }
+
+/// התוסף באנדרואיד מריץ כל פעולה ב-thread משלה, ולכן פעולות מאותו רגע יכולות
+/// להתחלף. באפליקציה יש ביניהן תמיד פעולה של המשתמש.
+Future<void> _gap() => Future<void>.delayed(const Duration(milliseconds: 100));
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -171,5 +188,116 @@ void main() {
     await db.enableNetwork();
     await Future.wait([first, other]);
     expect(await reports.loadPhoto('reportPhotos/$id-1'), testPhoto(2).bytes);
+  });
+
+  test('a whole patrol without reception arrives once, together', () async {
+    final reports = FirestoreReportsRepository();
+    final patrols = FirestorePatrolRepository();
+    final id = patrols.newPatrolId();
+    await db.disableNetwork();
+    final scans = scansOf(patrolPoints);
+    final writes = [patrols.startPatrol(startOf(id, night))];
+    await _gap();
+    for (var i = 1; i <= scans.length; i++) {
+      writes.add(patrols.recordScans(id, scans.sublist(0, i)));
+      await _gap();
+    }
+    writes.add(finishOf(patrols, id, night, scans));
+    await _gap();
+    final local = await patrols.watchPatrol(id).firstWhere((p) => p != null);
+    expect((local!.status, local.pending), (PatrolStatus.done, true));
+
+    await db.enableNetwork();
+    // כולן התקבלו, לפי הסדר: אף סריקה לא נדחתה.
+    await Future.wait(writes).timeout(const Duration(seconds: 20));
+    final p = await patrols
+        .watchPatrol(id)
+        .firstWhere((p) => p != null && !p.pending);
+    expect(p!.scans, hasLength(patrolPoints.length));
+    expect((await reports.fetchReport(id))!.patrolId, id);
+    final checks = await checklist
+        .watchChecks(night)
+        .firstWhere((l) => l.length == 1 && !l.single.pending);
+    expect(checks.single.reportId, id);
+  });
+
+  group('leaving the phone to another user (FR-54.15, R-DB-3)', () {
+    test('the cache and unsent writes are gone, without a restart', () async {
+      final reports = FirestoreReportsRepository();
+      final cache = FirestoreCache();
+      const cached = GetOptions(source: Source.cache);
+      final sent = problem(reports, night);
+      await reports.commitReport(sent);
+      expect(await cache.settle(const Duration(seconds: 5)), isTrue);
+      expect((await db.doc('reports/${sent.id}').get(cached)).exists, isTrue);
+
+      await db.disableNetwork();
+      final lost = problem(reports, night, note: 'לא נשלח');
+      reports.commitReport(lost).ignore();
+      await _gap();
+      expect(await cache.settle(const Duration(milliseconds: 500)), isFalse);
+
+      await cache.clear();
+      await signInAs(auth, guard2Id);
+      await expectLater(
+        db.doc('reports/${sent.id}').get(cached),
+        throwsA(isA<FirebaseException>()),
+      );
+      // Firestore נפתח מחדש, עם קליטה, וממשיך לעבוד.
+      final list = await logWhere(reports, night, (l) => l.isNotEmpty);
+      expect(list.single.id, sent.id);
+      expect(await reports.reportExistsOnServer(lost.id), isFalse);
+    });
+
+    test('the app: out and in again, and the lists are live', () async {
+      final c = ProviderContainer(
+        overrides: [
+          backendProvider.overrideWithValue(Backend.emulator),
+          networkProvider.overrideWithValue(MockNetwork()),
+          outboxStoreProvider.overrideWithValue(MemoryOutboxStore()),
+          patrolStoreProvider.overrideWithValue(MemoryPatrolStore()),
+          torchProvider.overrideWithValue(RecordingTorch()),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(outboxProvider).ready;
+      final sessions = c.listen(sessionProvider, (_, _) {});
+      final users = c.listen(usersProvider, (_, _) {});
+      final checks = c.listen(checksProvider(night), (_, _) {});
+      final map = c.listen(mapDataProvider, (_, _) {});
+
+      Future<void> until(bool Function() ok) async {
+        final end = DateTime.now().add(const Duration(seconds: 10));
+        while (!ok()) {
+          expect(DateTime.now().isBefore(end), isTrue, reason: 'timed out');
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      }
+
+      // פעמיים אותו קב"ט: גם אז המאזינים נפתחים מחדש.
+      for (var round = 1; round <= 2; round++) {
+        await signInAs(auth, officerId);
+        await until(
+          () =>
+              sessions.read().value is SessionReady &&
+              users.read().value != null &&
+              !users.read().isLoading &&
+              !map.read().isLoading,
+        );
+        await checklist.commitCheck(
+          CheckWrite(
+            shift: night,
+            item: defaultTemplate.items.first,
+            guardUid: officerProfile.uid,
+            guardName: officerProfile.name,
+            clientTime: DateTime.now(),
+          ),
+        );
+        await until(() => checks.read().value?.length == round);
+        await c.read(signOutProvider)();
+        await until(() => sessions.read().value is SignedOut);
+        expect(c.read(noticeProvider), '');
+      }
+    });
   });
 }

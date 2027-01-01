@@ -15,6 +15,8 @@ import 'package:guards_security_system/features/patrol/patrol_controller.dart'
     show autoEndCancelled;
 import 'package:guards_security_system/features/patrol/patrol_data.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
+import 'package:guards_security_system/features/patrol/patrol_view.dart'
+    show patrolQueued;
 import 'package:guards_security_system/features/patrol/scan_feedback.dart';
 
 import 'app_harness.dart';
@@ -187,6 +189,25 @@ void main() {
     expect(report.value['note'], '');
     expect(report.value['patrolId'], backend.patrolsOnServer.keys.single);
     expect(backend.checksOnServer.values.single['itemId'], 'patrol');
+  });
+
+  testWidgets('the server does not answer: queued after 10 seconds', (
+    tester,
+  ) async {
+    final backend = await _open(tester);
+    await _tap(tester, find.text("צ'ק ליסט"));
+    await _start(tester, 'act-patrol');
+    await _scanAll(tester);
+    backend.serverReachable = false;
+    await _scan(tester, 'end');
+    await tester.pump(const Duration(seconds: 11));
+    expect(find.text(patrolQueued), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('patrol-bar')), findsNothing);
+    expect(backend.reportsOnServer, isEmpty);
+    backend.serverReachable = true;
+    await tester.pumpAndSettle();
+    expect(backend.reportsOnServer, hasLength(1));
   });
 
   testWidgets('from the report tab: a missing point blocks saving; cancel', (

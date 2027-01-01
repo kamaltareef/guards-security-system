@@ -9,6 +9,7 @@ import 'package:guards_security_system/data/profile.dart';
 import 'package:guards_security_system/data/providers.dart';
 import 'package:guards_security_system/data/repositories.dart';
 import 'package:guards_security_system/features/auth/session.dart';
+import 'package:guards_security_system/features/checklist/models.dart';
 import 'package:guards_security_system/features/patrol/patrol_controller.dart';
 import 'package:guards_security_system/features/patrol/patrol_store.dart';
 import 'package:guards_security_system/features/reports/models.dart';
@@ -108,6 +109,41 @@ void main() {
       throwsA(isA<AuthFailure>()),
     );
     expect(env.store.entries, isEmpty);
+  });
+
+  test('signing out deletes writes that were not sent (FR-54.15)', () async {
+    final env = await _env();
+    await _signIn(env.backend, '000000026');
+    env.backend.serverReachable = false;
+    env.backend
+        .commitCheck(
+          CheckWrite(
+            shift: '2026-11-04',
+            item: defaultTemplate.items.first,
+            guardUid: 'u-guard',
+            guardName: 'שומר לדוגמה',
+            clientTime: DateTime(2026, 11, 4, 23),
+          ),
+        )
+        .ignore();
+    const now = Duration(milliseconds: 1);
+    expect(await env.backend.settle(now), isFalse);
+    await env.container.read(signOutProvider)();
+    expect(await env.backend.settle(now), isTrue);
+    env.backend.serverReachable = true;
+    await _settle();
+    expect(env.backend.checksOnServer, isEmpty);
+  });
+
+  test('a second sign-out during the first one changes nothing', () async {
+    final env = await _env();
+    await _signIn(env.backend, '000000026');
+    final signOut = env.container.read(signOutProvider);
+    await Future.wait([signOut(), signOut(noPermissionNotice)]);
+    expect(env.container.read(noticeProvider), '');
+    // ואחרי שהסתיימה, יציאה חדשה עובדת.
+    await signOut('שוב');
+    expect(env.container.read(noticeProvider), 'שוב');
   });
 
   test('a deactivated user is signed out with the notice', () async {

@@ -55,6 +55,8 @@ ios/Runner/GoogleService-Info.plist
 ios/firebase_app_id_file.json
 .env*
 .emulator-data/
+firebase.local.json
+firebase/node_modules/
 *-debug.log
 
 # Real aerial photo of the site: reference only, never committed.

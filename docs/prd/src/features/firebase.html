@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>NightGuard – PRD: חיבור Firebase</title>
+<!--CSS-->
+<style>
+@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.1"; } @bottom-left { content: "1.1.2027"; } }
+</style>
+</head>
+<body>
+<!--DEFS-->
+
+<div class="fcover">
+  <div class="cover-band">
+    <div class="cover-kicker">NightGuard · מסמך דרישות ליכולת אחת · מתוך המסמך הראשי PRD-NightGuard</div>
+    <div class="cover-logo"><!--FIG:logo--><div>
+      <div class="cover-title">חיבור Firebase</div>
+      <div class="cover-sub">אותם מסכים, שרת אמיתי, ונתונים שנשמרים</div>
+    </div></div>
+    <div class="cover-en">Feature PRD · Firebase</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D1 הושלם)</span></div></div>
+    <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · אבן דרך M7</div></div>
+    <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-54 (חדשה)</div></div>
+    <div class="meta"><div class="k">מסכים חדשים</div><div class="v">אין</div></div>
+  </div>
+  <div class="meta cover-team"><div class="k">אחראי אפיון ופיתוח</div><div class="v">כמאל טריף</div></div>
+  <div class="meta cover-team"><div class="k">צוות</div><div class="v">כמאל טריף · מריה מטר</div></div>
+
+  <h3 style="--g:var(--ink)">היסטוריית גרסאות</h3>
+  <table>
+    <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>1.1.2027</td><td>האפיון הראשון. הכללים הקיימים הורצו באמולטור מקומי, ונמצאו בהם שני באגים (סעיף 9). ממתין להחלטות בסעיף 12. אין עדיין קוד, ולא נגענו בפרויקט Firebase.</td></tr>
+    <tr><td class="id">1.1</td><td>1.1.2027</td><td>כמאל אישר את האפיון ואת שש ההמלצות (סעיף 12). <b>D1 הושלם:</b> שלושת התיקונים ב-<code>firestore.rules</code>, ו-50 בדיקות כללים באמולטור. הכללים עוד לא נפרסו.</td></tr></tbody>
+  </table>
+
+  <h3 style="--g:var(--ink)">תוכן</h3>
+  <div class="toc-grid">
+    <div class="toc-group grp-a"><h4>א · היכולת</h4>
+      <div class="toc-row"><span class="n">01</span>תקציר</div>
+      <div class="toc-row"><span class="n">02</span>הבעיה, המטרות והמדדים</div>
+      <div class="toc-row"><span class="n">03</span>משתמשים והרשאות</div></div>
+    <div class="toc-group grp-b"><h4>ב · מה בונים</h4>
+      <div class="toc-row"><span class="n">04</span>היקף</div>
+      <div class="toc-row"><span class="n">05</span>דרישות מפורטות</div>
+      <div class="toc-row"><span class="n">06</span>סיפורי משתמש וקריטריוני קבלה</div></div>
+    <div class="toc-group grp-c"><h4>ג · איך זה יעבוד</h4>
+      <div class="toc-row"><span class="n">07</span>ארכיטקטורה ומימוש הממשקים</div>
+      <div class="toc-row"><span class="n">08</span>עבודה בלי קליטה</div>
+      <div class="toc-row"><span class="n">09</span>כללי האבטחה</div>
+      <div class="toc-row"><span class="n">10</span>תוכנית Spark, הקמה ונתוני התחלה</div></div>
+    <div class="toc-group grp-d"><h4>ד · מימוש</h4>
+      <div class="toc-row"><span class="n">11</span>תוכנית מימוש ובדיקות</div>
+      <div class="toc-row"><span class="n">12</span>סיכונים ושאלות פתוחות</div></div>
+  </div>
+  <div class="cover-note">המסמך מפרט יכולת אחת מתוך המסמך הראשי (PRD-NightGuard, חלקים 11 ו-13). מזהים חדשים: FR-54.n (פירוט הדרישה), US-DB-n (סיפורים), M-DB-n (מדדים), Q-DB-n ו-R-DB-n (שאלות וסיכונים). FR-51 ו-S-29 נשארים שמורים לשעון המשמרת. מקורות: Firebase Documentation – Usage and limits, Access data offline, API keys, Authentication limits, Security Rules reference; ‏pub.dev. נקראו ב-1.1.2027.</div>
+</div>
+
+<div class="grp-a">
+<div class="group-h"><span class="tag">א</span><h2>היכולת</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">1</span><h2>תקציר</h2></div>
+  <p class="lead">כל המסכים בנויים, אבל הם עובדים מול שרת מדומה בזיכרון: הנתונים נעלמים כשסוגרים את האפליקציה, ושני טלפונים לא רואים זה את זה. היכולת מחליפה אותו ב-Firebase, בלי לשנות את המסכים.</p>
+  <p>נכתב מימוש של שבעת ממשקי הנתונים מעל <b>Firebase Authentication</b> ו-<b>Cloud Firestore</b>, והבחירה ביניהם נעשית ב-<code>providers.dart</code>. השרת המדומה נשאר לבדיקות ולפיתוח. הנתונים מומצאים, והתוכנית היא Spark החינמית.</p>
+  <table>
+    <thead><tr><th style="width:34%">מה</th><th>היום (שרת מדומה)</th><th>אחרי החיבור</th></tr></thead>
+    <tbody>
+      <tr><td><b>נתונים אחרי סגירה</b></td><td>מתאפסים</td><td>נשמרים</td></tr>
+      <tr><td><b>חיבור אחרי סגירה</b></td><td>צריך להיכנס שוב</td><td>נשארים מחוברים</td></tr>
+      <tr><td><b>שני טלפונים</b></td><td>כל אחד לבד</td><td>רואים את אותו יומן בזמן אמת</td></tr>
+      <tr><td><b>תור ששרד סגירה</b></td><td>תיקון נדחה, כי השרת התאפס</td><td>נשלח כשיש קליטה</td></tr>
+      <tr><td><b>הרשאות</b></td><td>נאכפות בקוד Dart</td><td>נאכפות בשרת, ב-<code>firestore.rules</code></td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><div class="t">הממצא החשוב מהבדיקה המקדימה</div>הרצנו את <code>firestore.rules</code> באמולטור מקומי, והכללים שלפני D1 <b>דחו כל סריקה ראשונה בסיור ואת שמירת הסיור</b>, וגם <b>כל תיקון של דיווח בלי תמונות</b>. השרת המדומה לא גילה את זה, כי הוא בודק את אותם תנאים ב-Dart. התיקון הוא שתי שורות, אושר (Q-DB-1) ונכנס ב-D1.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">2</span><h2>הבעיה, המטרות והמדדים</h2></div>
+  <p>בלי שרת אמיתי אי אפשר להשתמש באפליקציה, להדגים עבודה של שומר מול קב"ט, או לערוך את בדיקות השימושיות (M8).</p>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>מטרה</th><th>מדד</th><th style="width:22%">יעד</th></tr></thead>
+    <tbody>
+      <tr><td class="id">M-DB-1</td><td>עדכון בזמן אמת</td><td>הזמן מכתיבה בטלפון אחד עד הצגה בשני (NFR-03)</td><td>≤ 3 שניות</td></tr>
+      <tr><td class="id">M-DB-2</td><td>דיווח לא אובד ולא מוכפל</td><td>10 דיווחים במצב טיסה, עם סגירת האפליקציה באמצע: כמה הגיעו, וכמה פעמים</td><td>10 מתוך 10, פעם אחת כל אחד</td></tr>
+      <tr><td class="id">M-DB-3</td><td>הכללים נבדקו לפני פריסה</td><td>בדיקות אמולטור לכל אוסף: מותר ואסור</td><td>כל <code>match</code>, והכול עובר</td></tr>
+      <tr><td class="id">M-DB-4</td><td>השבתה חוסמת מהר</td><td>הזמן מהשבתה עד ניתוק, כשיש קליטה (NFR-08)</td><td>≤ 5 שניות</td></tr>
+      <tr><td class="id">M-DB-5</td><td>נשארים בתוכנית החינמית</td><td>קריאות ביום של בדיקות, במסך השימוש של Firebase</td><td>פחות מ-20% מהמכסה</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">3</span><h2>משתמשים והרשאות</h2></div>
+  <p>אין שינוי בתפקידים ובמה שכל אחד רואה. <b>הכניסה נשארת כמו היום</b>: תעודת זהות בלבד, והאפליקציה גוזרת ממנה את האימייל ואת הסיסמה (<code>idToEmail</code>, <code>idToPassword</code>). חשבון ב-Auth לא מספיק: הגישה נקבעת לפי <code>users/{uid}.active</code> ו-<code>role</code>, שהכללים בודקים בכל בקשה.</p>
+</section>
+</div>
+
+<div class="grp-b">
+<div class="group-h"><span class="tag">ב</span><h2>מה בונים</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">4</span><h2>היקף</h2></div>
+  <div class="cols">
+    <div class="card"><h4>בתוך היכולת</h4><ul class="tight">
+      <li>מימוש Firebase לכל הממשקים ב-<code>repositories.dart</code>, ובחירה ביניהם.</li>
+      <li>תמונת המפה מ-<code>mapImages</code>, במקום קובץ בתוך האפליקציה.</li>
+      <li>מטמון, תור וסיור שעובדים יחד בלי כפילויות.</li>
+      <li>בדיקות לכללי האבטחה באמולטור, ותיקון הבאגים שנמצאו.</li>
+      <li>הקמת הפרויקט, קב"ט ראשון ונתוני התחלה מומצאים.</li>
+      <li>הוראות הפעלה למריה, ובדיקה בשני מכשירים.</li></ul></div>
+    <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
+      <li>שינוי באופן הכניסה או בסיסמה.</li>
+      <li>Cloud Functions, ‏Storage, ‏Hosting, ‏Analytics, ‏App Check ותוכנית בתשלום.</li>
+      <li>התראות (FR-37, FR-38), שליחה ברקע כשהאפליקציה סגורה, NFC ומסלול GPS.</li>
+      <li>נתוני אתר אמיתיים, והפרויקט של גרסת ה-Web.</li>
+      <li>בדיקה על iPhone (אין מכשיר), וחתימת release לחנות.</li></ul></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">5</span><h2>דרישות מפורטות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>דרישה</th><th class="c" style="width:9%">עדיפות</th></tr></thead>
+    <tbody>
+      <tr class="sub-row"><td colspan="3">בחירת השרת</td></tr>
+      <tr><td class="id">FR-54.1</td><td>שלושה מצבים, שנקבעים בבנייה ב-<code>NG_BACKEND</code>: ‏<code>mock</code> (ברירת המחדל), <code>emulator</code> ו-<code>firebase</code>. הבחירה רק ב-<code>providers.dart</code>; אף מסך לא יודע מה נבחר.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.2</td><td>עותק נקי מ-GitHub נבנה, וכל הבדיקות עוברות בו, <b>בלי הגדרות Firebase</b>. מצב <code>firebase</code> בלי הגדרות נעצר בהפעלה עם הודעה ברורה ביומן הפיתוח, ולא עובר בשקט לשרת המדומה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.3</td><td>השרת המדומה נשאר, ו-<code>pumpApp</code> ממשיך להשתמש בו. הבדיקות הקיימות עוברות בלי להיחלש.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">כניסה ומשתמשים</td></tr>
+      <tr><td class="id">FR-54.4</td><td>כניסה, יציאה וזיהוי המחובר דרך Firebase Auth. החיבור <b>נשמר אחרי סגירה</b>, וגם פתיחה בלי קליטה מכניסה ישר לאפליקציה מהמטמון.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.5</td><td>אם <code>users/{uid}</code> חסר במטמון, מחכים לתשובת השרת לפני שמחליטים שהמשתמש לא קיים (כמו במקור). אחרת כניסה ראשונה הייתה מנתקת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.6</td><td>רישום שומר יוצר חשבון במופע Firebase נפרד, כך שהקב"ט נשאר מחובר. המופע נסגר בסוף, גם אחרי שגיאה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.7</td><td>השבתת משתמש מנתקת אותו עם "המשתמש לא פעיל. לפרטים פנו לקב"ט.", וכל בקשה שלו נדחית בשרת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">נתונים</td></tr>
+      <tr><td class="id">FR-54.8</td><td>שמות האוספים, השדות והערכים זהים למה שהשרת המדומה כותב. השעות <code>createdAt</code>, <code>at</code>, <code>updatedAt</code>, <code>editedAt</code>, <code>startedAt</code> ו-<code>endedAt</code> הן תמיד שעת השרת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.9</td><td>כתיבות שתלויות זו בזו נשלחות ב-batch אחד: דיווח וסימון; תיקון וגרסה; סיור, דיווח וסימון; משתמש, פרטים ו-<code>audit</code>; נקודת ביקורת וקוד.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.10</td><td>שגיאות של Firebase מתורגמות ל-<code>AuthFailure</code> ול-<code>DataFailure</code> עם אותם קודים, כך שההודעות בעברית לא משתנות.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.11</td><td><b>תמונות:</b> כל תמונה היא מסמך ב-<code>reportPhotos</code>, בשדה <code>data</code> (bytes), מתחת ל-1,000,000 בתים. היא נטענת רק כשפותחים כרטיס, קודם מהמטמון. תמונה שנשמרה לא משתנה, ולכן אין צורך ברענון.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.12</td><td><b>תמונת המפה</b> נקראת מ-<code>mapImages/site</code>: קודם מהמטמון, ובמקביל רענון מהשרת שיוצג בפתיחה הבאה. אם אין אף אחד מהם: "לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב."</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row" style="break-before:page"><td colspan="3">בלי קליטה</td></tr>
+      <tr><td class="id">FR-54.13</td><td>המטמון של Firestore פעיל. בלי קליטה קוראים ממנו, וכתיבה נראית מיד עם "ממתין לשליחה" (<code>hasPendingWrites</code>).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.14</td><td>דיווח, תיקון או סיור שנשלחו שוב אחרי ניתוק או סגירה נשמרים <b>פעם אחת</b> (סעיף 8).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.15</td><td>יציאה מהחשבון מוחקת את המטמון של Firestore, בנוסף לתור ולסיור, ואז המשתמש הבא מתחיל נקי בלי להפעיל מחדש את האפליקציה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.16</td><td>לפני יציאה מחכים עד 10 שניות לכתיבות שממתינות במטמון. אם נשארו, מוצג חלון האישור הקיים, שהיום סופר רק את התור (Q-DB-4).</td><td class="c"><span class="pill should">Should</span></td></tr>
+      <tr class="sub-row"><td colspan="3">אבטחה והקמה</td></tr>
+      <tr><td class="id">FR-54.17</td><td>כל כלל נבדק באמולטור, כולל מקרים שחייבים להידחות, לפני כל פריסה. לא פורסים כשבדיקה נכשלת.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.18</td><td>מפתחות שירות, סיסמאות, הגדרות הפרויקט ות.ז של הקב"ט בפרויקט האמיתי לא נכנסים ל-Git (המאגר ציבורי).</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.19</td><td>סקריפט טוען את נתוני ההתחלה. הרצה חוזרת לא יוצרת כפילויות, ולא דורסת נקודות, קודים או משתמשים שכבר קיימים.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.20</td><td>הסקריפט עובד כברירת מחדל על האמולטור. לפרויקט האמיתי צריך לכתוב את מזהה הפרויקט במפורש, והוא מציג מה ייכתב לפני שהוא כותב.</td><td class="c"><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">6</span><h2>סיפורי משתמש וקריטריוני קבלה</h2></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-1</span><span class="txt">בתור <b>שומר</b>, אני רוצה להישאר מחובר, כדי לא להקליד ת.ז בכל פתיחה.</span><span class="fr">FR-54.4 – FR-54.7</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שנכנסתי וסגרתי את האפליקציה · <b>כאשר</b> אני פותח אותה, גם במצב טיסה · <b>אז</b> אני מחובר, והמפה והיומן מוצגים.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהקב"ט השבית אותי · <b>כאשר</b> יש קליטה · <b>אז</b> אני מנותק תוך 5 שניות, עם ההודעה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-2</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לראות מיד מה השומרים מדווחים.</span><span class="fr">FR-54.8 – FR-54.11</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהיומן פתוח אצלי · <b>כאשר</b> שומר שולח דיווח עם תמונות מטלפון אחר · <b>אז</b> הוא מופיע תוך 3 שניות מהשליחה, והתמונות נפתחות.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> ששנינו פתחנו את אותו דיווח לתיקון · <b>כאשר</b> הוא שומר ואז אני · <b>אז</b> אני מקבל "הדיווח עודכן בינתיים. פתחו אותו שוב ובדקו.", והתיקון שלו נשאר.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-3</span><span class="txt">בתור <b>שומר בלי קליטה</b>, אני רוצה שהדיווח יישלח לבד, פעם אחת.</span><span class="fr">FR-54.13 – FR-54.16</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> דיווח עם תמונות שנשמר במצב טיסה · <b>כאשר</b> סגרתי, פתחתי והקליטה חזרה · <b>אז</b> הוא ביומן פעם אחת, והמשימה מסומנת.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהתחלתי סיור בלי קליטה, סרקתי הכול וסרקתי את ברקוד הסיום · <b>כאשר</b> הקליטה חוזרת · <b>אז</b> הסיור, הדיווח והסימון נשמרים יחד.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהקליטה נפלה אחרי שהשרת שמר ולפני שהתשובה הגיעה · <b>כאשר</b> התור מנסה שוב · <b>אז</b> אין כפילות ואין הודעת שגיאה.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-4</span><span class="txt">בתור <b>קב"ט</b>, אני רוצה לרשום שומר ולנהל את האתר, כדי שלא יצטרכו מפתח.</span><span class="fr">FR-54.6, FR-54.9</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שרשמתי שומר · <b>כאשר</b> הוא נכנס מטלפון אחר · <b>אז</b> הוא מחובר, ואני עדיין מחובר אצלי.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שהרישום נקטע אחרי יצירת החשבון · <b>כאשר</b> אני רושם שוב · <b>אז</b> הרישום מושלם עם אותו חשבון.</td></tr>
+  </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-5</span><span class="txt">בתור <b>מפתחת בצוות</b>, אני רוצה להריץ את הפרויקט גם בלי הגדרות Firebase.</span><span class="fr">FR-54.1 – FR-54.3</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> עותק נקי · <b>כאשר</b> אני מריצה <code>flutter test</code> ו-<code>flutter run</code> · <b>אז</b> הכול עובד מול השרת המדומה.</td></tr>
+  </tbody></table></div>
+</section>
+</div>
+
+<div class="grp-c">
+<div class="group-h"><span class="tag">ג</span><h2>איך זה יעבוד</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">7</span><h2>ארכיטקטורה ומימוש הממשקים</h2></div>
+  <p>חבילות: <code>firebase_core</code> 5.3.0, ‏<code>firebase_auth</code> 7.2.0 ו-<code>cloud_firestore</code> 7.3.0 (BSD-3-Clause, של Firebase; הגרסאות ב-pub.dev ב-1.1.2027). הבנייה מול Flutter 3.50.2 ו-AGP 9 עוד לא נבדקה, והיא הצעד הראשון ב-D2.</p>
+  <h3>בחירת השרת וההגדרות (Q-DB-2)</h3>
+  <p><code>lib/firebase_options.dart</code> חסום ב-<code>.gitignore</code>, ולכן קוד שמייבא אותו לא יתקמפל בעותק נקי. ההצעה: ארבעת ערכי החיבור (<code>apiKey</code>, <code>appId</code>, <code>messagingSenderId</code>, <code>projectId</code>) יושבים בקובץ JSON מקומי, והאפליקציה מקבלת אותם בבנייה. כך לא צריך <code>flutterfire</code>, ‏<code>google-services.json</code> או שינוי ב-Gradle.</p>
+  <table>
+    <thead><tr><th style="width:17%">מצב</th><th style="width:47%">הפעלה</th><th>למה</th></tr></thead>
+    <tbody>
+      <tr><td><code>mock</code></td><td><code>flutter run</code></td><td>פיתוח מסכים וכל הבדיקות</td></tr>
+      <tr><td><code>emulator</code></td><td><code>flutter run --dart-define=NG_BACKEND=emulator</code></td><td>Firebase מקומי במחשב; הטלפון מתחבר ב-USB (<code>adb reverse</code>)</td></tr>
+      <tr><td><code>firebase</code></td><td><code>flutter run --dart-define-from-file=firebase.local.json</code></td><td>הפרויקט האמיתי</td></tr>
+    </tbody>
+  </table>
+  <h3>הממשקים</h3>
+  <table>
+    <thead><tr><th style="width:27%">ממשק</th><th>נקודות שצריך לשים לב אליהן</th></tr></thead>
+    <tbody>
+      <tr><td><code>AuthRepository</code></td><td>לקודים של החבילה חסרה הקידומת <code>auth/</code>, והמימוש מוסיף אותה. מופע נפרד ל-<code>createAccount</code> ול-<code>accountUid</code>.</td></tr>
+      <tr><td><code>UsersRepository</code></td><td>המתנה לשרת כשהפרופיל חסר במטמון. בדיקת כפילות ברישום נקראת מהשרת ולא מהמטמון.</td></tr>
+      <tr><td><code>MapRepository</code></td><td>ארבעה מאזינים (<code>maps</code>, <code>areas</code>, <code>layers</code>, <code>points</code>) שמתאחדים ל-<code>MapData</code> אחד. נוספת קריאה אחת לממשק: תמונת המפה.</td></tr>
+      <tr><td><code>ReportsRepository</code></td><td><code>fetchReport</code> ו-<code>reportExistsOnServer</code> קוראים רק מהשרת. ביומן: טווח ומיון לפי <code>shift</code>.</td></tr>
+      <tr><td><code>ChecklistRepository</code></td><td>סינון לפי <code>shift</code>, והמיון לפי שעה בטלפון. ברירת המחדל מוצגת כל עוד אין <code>checklist/main</code>.</td></tr>
+      <tr><td><code>CheckpointRepository</code></td><td>הקודים עצמם נקראים רק במסך הקוד, ורק לקב"ט.</td></tr>
+      <tr><td><code>PatrolRepository</code></td><td>התחלה, סריקות וסיום נשלחים לפי הסדר מהמטמון. האזנה לסיור שעוד לא הגיע לשרת: סעיף 9.</td></tr>
+    </tbody>
+  </table>
+  <p>שכבת המרה אחת מחליפה בין <code>Timestamp</code> ל-<code>DateTime</code> ובין <code>Blob</code> לבתים, כך שהמודלים (<code>fromDoc</code>, <code>toDoc</code>) לא משתנים. שעת שרת שעוד לא הגיעה מטופלת כמו בשרת המדומה.</p>
+  <h3>קבצים</h3>
+  <table>
+    <thead><tr><th style="width:38%">קובץ</th><th>מה בו</th></tr></thead>
+    <tbody>
+      <tr><td><code>lib/data/firebase/</code> (חדש)</td><td>אתחול והגדרות, שכבת ההמרה, ומימוש לכל ממשק</td></tr>
+      <tr><td><code>lib/data/providers.dart</code>, <code>lib/main.dart</code></td><td>בחירת המצב ואתחול לפני <code>runApp</code></td></tr>
+      <tr><td><code>map_view.dart</code>, <code>place_on_map.dart</code></td><td>התמונה מגיעה מספק במקום מ-<code>AssetImage</code>. <b>זה השינוי היחיד במסכים</b>, בלי שינוי במראה.</td></tr>
+      <tr><td><code>session.dart</code>, <code>outbox.dart</code></td><td>מחיקת המטמון ביציאה, והמקרה של תיקון שנשמר פעמיים (סעיף 8)</td></tr>
+      <tr><td><code>firebase.json</code>, <code>firebase/</code> (חדש)</td><td>פורטים של האמולטור, בדיקות הכללים וסקריפט הנתונים (Node, נפרד מ-Flutter)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">8</span><h2>עבודה בלי קליטה</h2></div>
+  <p>יש שלושה מקומות בטלפון שמחזיקים נתונים. לכל סוג כתיבה יש <b>אחראי אחד</b>, וכך אין כפילויות:</p>
+  <table>
+    <thead><tr><th style="width:26%">מה</th><th style="width:26%">מי מחזיק עד השליחה</th><th>מה מונע כפילות</th></tr></thead>
+    <tbody>
+      <tr><td>דיווח או תיקון <b>בלי</b> תמונות, סימון, נקודה</td><td>המטמון של Firestore</td><td>Firestore שולח כל כתיבה פעם אחת, לפי הסדר</td></tr>
+      <tr><td>דיווח או תיקון <b>עם</b> תמונות</td><td>התור בקבצים</td><td>מזהה קבוע מרגע השמירה, ובדיקה מול השרת לפני כתיבה</td></tr>
+      <tr><td>סיור פעיל</td><td><code>active.json</code>, והמטמון מחזיק את הכתיבות</td><td>מזהה קבוע. הקובץ נמחק כשהסיור נמסר, והשמירה מכילה את כל הסריקות</td></tr>
+    </tbody>
+  </table>
+  <h3>מקרים שצריך לטפל בהם</h3>
+  <table>
+    <thead><tr><th style="width:42%">מקרה</th><th>מה קורה</th></tr></thead>
+    <tbody>
+      <tr><td><b>התור ויתר אחרי דקה</b>, אבל הכתיבה נשארה במטמון של Firestore ותישלח אחר כך</td><td>הניסיון הבא כותב לאותו מזהה. אם הראשונה הגיעה, השנייה נדחית כולה, כולל הסימון, והתור רואה שהדיווח קיים ומוחק את הרשומה. <b>נבדק באמולטור:</b> כתיבה חוזרת של אותו דיווח נדחית.</td></tr>
+      <tr><td>אותו מקרה <b>בתיקון עם תמונות</b></td><td>היום הקוד עלול להציג "הדיווח עודכן בינתיים…" על תיקון שלנו שכן נשמר. מתקנים: אחרי דחייה בודקים קודם אם הגרסה בשרת היא שלנו.</td></tr>
+      <tr><td><b>האפליקציה נסגרה</b> כשתיקון בלי תמונות ממתין במטמון, והשרת דחה אותו אחר כך</td><td>הדיווח חוזר לגרסה שבשרת, אבל אין הודעה, כי מי שחיכה לתשובה נסגר. מקבלים בגרסה הזו (R-DB-5).</td></tr>
+      <tr><td><b>יציאה מהחשבון</b> בלי קליטה כשיש כתיבות במטמון</td><td>מחיקת המטמון מוחקת גם אותן. היום החלון מזהיר רק על התור (Q-DB-4).</td></tr>
+      <tr><td><b>Wi-Fi בלי אינטרנט</b></td><td>כמו היום: ויתור אחרי דקה, והדיווח נשאר בתור.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">9</span><h2>כללי האבטחה</h2></div>
+  <h3>מה בדקנו לפני האפיון</h3>
+  <p>הרצנו את <code>firestore.rules</code> כמו שהוא באמולטור של Firestore, עם פרויקט דמה, מחוץ למאגר. נבדקו כ-45 פעולות של קב"ט, שומר, שומר אחר ומשתמש מושבת, ואותן פעולות מול עותק מתוקן. Auth, האפליקציה והפרויקט האמיתי לא נבדקו.</p>
+  <table>
+    <thead><tr><th style="width:36%">ממצא</th><th>הסיבה</th><th style="width:30%">התיקון המוצע</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · סיור לא נשמר.</b> הסריקה הראשונה נדחית, וגם הסיום</td><td><code>validScans</code> חותך <code>scans[0:0]</code> כשאין עדיין סריקות, וחיתוך ריק הוא שגיאה בכללים (<code>Index out of bound</code>)</td><td>להשוות את ההתחלה רק אם כבר יש סריקות</td></tr>
+      <tr><td><b>2 · תיקון של דיווח בלי תמונות נדחה</b> (אירוע, תקלה, סיור)</td><td>אותו חיתוך, על <code>photos</code></td><td>להשוות רק אם כבר יש תמונות</td></tr>
+      <tr><td><b>3 · שומר מקבל שגיאה על סיור שלו שעוד לא הגיע לשרת</b></td><td>הכלל קורא <code>resource.data</code> של מסמך שלא קיים. ההאזנה עלולה להיכשל כשהקליטה חוזרת</td><td>להתיר <code>get</code> גם כשהמסמך לא קיים. רשימת סיורים נשארת לקב"ט בלבד</td></tr>
+    </tbody>
+  </table>
+  <p>בעותק המתוקן הסיור, התיקון וההאזנה עברו, ומה שחייב להידחות עדיין נדחה: סיום עם 5 מתוך 6 נקודות, מחיקת סריקה, סיור של שומר אחר ודיווח סיור בלי סיור. שאר הפעולות התנהגו כמצופה בשתי הגרסאות. התיעוד של Firebase לא מגדיר מה קורה בחיתוך ריק, ולכן התיקון נמנע ממנו.</p>
+  <h3>בדיקות קבועות</h3>
+  <ul class="tight">
+    <li>חבילת Node עם <code>@firebase/rules-unit-testing</code>, שרצה באמולטור בלי חיבור לפרויקט. הרצה: <code>npm ci</code> ואז <code>npm run test:rules</code> בתיקייה <code>firebase</code>.</li>
+    <li>כל אוסף: מותר, אסור, משתמש מושבת ולא מחובר. כולל <code>versions</code>, <code>checkpoints</code>, <code>checkpointCodes</code>, <code>patrolMarkers</code>, <code>patrolMarkerCodes</code> ו-<code>patrols</code>.</li>
+    <li>החריגות שב-<code>CLAUDE.md</code>: קוד קיים עד 200 תווים, תיקון עד 16 שעות, ו-<code>patrolId</code> חובה בסיור.</li>
+    <li>סיום סיור עם 13 נקודות (כמו באתר) ועם 100: מגבלות הכללים הן 1,000 ביטויים לבקשה ו-20 קריאות למסמכים ב-batch.</li>
+  </ul>
+  <h3>אינדקסים</h3>
+  <p>לא צריך אינדקס מותאם: כל שאילתה מסננת וממיינת לפי שדה אחד (<code>shift</code>, <code>name</code> או <code>at</code>). <code>firestore.indexes.json</code> נשאר ריק. האמולטור לא מתריע על אינדקס חסר, ולכן מאמתים גם בפרויקט האמיתי (D6).</p>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">10</span><h2>תוכנית Spark, הקמה ונתוני התחלה</h2></div>
+  <h3>מכסות</h3>
+  <table>
+    <thead><tr><th style="width:26%">מכסה חינמית</th><th style="width:20%">גבול</th><th>המשמעות אצלנו</th></tr></thead>
+    <tbody>
+      <tr><td>אחסון</td><td>1GiB</td><td>כ-3MB תמונות ללילה, כלומר בערך שנה (R-03)</td></tr>
+      <tr><td>קריאות</td><td>50,000 ביום</td><td>היומן טוען שבוע אחד, ותמונות רק בפתיחת כרטיס. גם קריאות של הכללים למסמכים נספרות</td></tr>
+      <tr><td>כתיבות / מחיקות</td><td>20,000 / 20,000 ביום</td><td>רחוק מהשימוש הצפוי</td></tr>
+      <tr><td>תעבורה יוצאת</td><td>10GiB בחודש</td><td>תמונות שנפתחו נשמרות במטמון</td></tr>
+      <tr><td>גודל מסמך</td><td>1MiB</td><td>תמונת דיווח מתחת ל-1,000,000 בתים; תמונת המפה המדומה 877,998 בתים</td></tr>
+      <tr><td>חשבונות חדשים</td><td>100 בשעה לכתובת IP</td><td>רחוק מהשימוש הצפוי</td></tr>
+    </tbody>
+  </table>
+  <p>כשמכסה יומית נגמרת, השרת דוחה בקשות עד האיפוס (סביב חצות לפי שעון האוקיינוס השקט). לא נוצר חיוב, כי אין אמצעי תשלום.</p>
+  <h3>מי עושה מה בהקמה</h3>
+  <table>
+    <thead><tr><th class="id">#</th><th>צעד</th><th style="width:26%">מי</th></tr></thead>
+    <tbody>
+      <tr><td class="id">1</td><td>כניסה לחשבון Google ב-<code>firebase login</code>, ואימות מזהה הפרויקט</td><td>כמאל</td></tr>
+      <tr><td class="id">2</td><td>הפעלת Authentication עם Email/Password בלבד</td><td>כמאל, בקונסול</td></tr>
+      <tr><td class="id">3</td><td>יצירת מסד Firestore: ‏Standard, מסד ברירת המחדל, אזור <code>me-west1</code> (תל אביב), מצב נעול. <b>אי אפשר לשנות אזור אחר כך</b> (Q-DB-5)</td><td>כמאל, בקונסול</td></tr>
+      <tr><td class="id">4</td><td>רישום אפליקציית Android ‏<code>com.kamaltareef.guards_security_system</code>, והעתקת ערכי החיבור לקובץ המקומי</td><td>כמאל, או Claude באישור</td></tr>
+      <tr><td class="id">5</td><td>פריסת הכללים, אחרי שכל בדיקות האמולטור עברו</td><td>Claude, באישור נפרד</td></tr>
+      <tr><td class="id">6</td><td>יצירת הקב"ט הראשון ונתוני ההתחלה</td><td>Claude, באישור נפרד לכל סוג</td></tr>
+    </tbody>
+  </table>
+  <h3>הקב"ט הראשון ונתוני ההתחלה</h3>
+  <p>הכללים מתירים רק לקב"ט לרשום משתמשים, ואת <code>maps</code>, <code>areas</code> ו-<code>layers</code> אף אחד לא כותב מהאפליקציה. לכן ההקמה היא בסקריפט עם הרשאת ניהול, שעוקפת את הכללים. מפתח השירות נשמר <b>מחוץ לתיקיית הפרויקט</b>, וכמאל מבטל אותו בקונסול בסיום.</p>
+  <table>
+    <thead><tr><th style="width:32%">נתונים</th><th>מקור</th></tr></thead>
+    <tbody>
+      <tr><td><code>maps</code>, <code>mapImages</code>, <code>areas</code>, <code>layers</code>, <code>points</code></td><td><code>mock_map_data.dart</code> ו-<code>site-mock.jpg</code>, בייצוא אוטומטי, כדי שלא יהיו שני מקורות</td></tr>
+      <tr><td><code>checkpoints</code>, <code>patrolMarkers</code> והקודים</td><td>קודים <b>אקראיים חדשים</b>. הקודים שב-<code>mock_checkpoints.dart</code> פורסמו במאגר הציבורי, ומי שמכיר אותם יכול "לסרוק" בלי להיות בנקודה</td></tr>
+      <tr><td>משתמשים</td><td>קב"ט אחד בסקריפט. את השומרים רושם הקב"ט באפליקציה, וזו גם בדיקה של הרישום</td></tr>
+      <tr><td><code>checklist/main</code></td><td>לא נטען: האפליקציה מציגה את ברירת המחדל עד שהקב"ט שומר</td></tr>
+    </tbody>
+  </table>
+  <h3>מה ציבורי ומה סודי (Q-DB-3)</h3>
+  <p>לפי Firebase, מפתח ה-API מזהה את הפרויקט ואינו סוד; ההגנה היא הכללים. <b>אצלנו יש הבדל:</b> הסיסמה נגזרת מהת.ז, הנוסחה בקוד ציבורי, וגם מספרי הבדיקה (<code>000000018</code> ועוד) מפורסמים. מי שיש לו גם את המפתח יכול להיכנס כקב"ט. לכן ההגדרות נשארות מחוץ ל-Git, כמו שכבר נקבע ב-NFR-09, והקב"ט בפרויקט האמיתי מקבל מספר מומצא <b>אחר</b>, שלא נכתב במאגר. אופן הכניסה לא משתנה.</p>
+  <h3>מה מריה צריכה</h3>
+  <ul class="tight">
+    <li><b>לפיתוח רגיל: כלום.</b> משיכת הענף ו-<code>flutter pub get</code>.</li>
+    <li><b>לפרויקט האמיתי:</b> הקובץ <code>firebase.local.json</code> מכמאל, בערוץ פרטי. לא צריך מפתח שירות או חשבון ב-Firebase.</li>
+    <li><b>לאמולטור:</b> Node, ‏Java 21 ו-<code>firebase-tools</code> 15. גרסה 16 תדרוש Java 25.</li>
+  </ul>
+</section>
+</div>
+
+<div class="grp-d">
+<div class="group-h"><span class="tag">ד</span><h2>מימוש</h2></div>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">11</span><h2>תוכנית מימוש ובדיקות</h2></div>
+  <p>עד D5 הכול מקומי, ולא נוגעים בפרויקט האמיתי. בסוף כל שלב <code>flutter test</code> עובר ו-<code>flutter analyze</code> נקי. commit, ‏push ו-PR רק כשכמאל מבקש.</p>
+  <table>
+    <thead><tr><th class="id">#</th><th style="width:17%">שלב</th><th>מה עושים</th><th style="width:33%">איך יודעים שהוא גמור</th></tr></thead>
+    <tbody>
+      <tr><td class="id">D1</td><td>כללים <span class="pill now">הושלם</span></td><td><code>firebase.json</code>, בדיקות לכל אוסף, והתיקונים שאושרו</td><td>הבדיקות נכשלות על הכללים של היום ועוברות על המתוקנים</td></tr>
+      <tr><td class="id">D2</td><td>תשתית וכניסה</td><td>החבילות, בניית אנדרואיד, שלושת המצבים, שכבת ההמרה, Auth ופרופיל</td><td>כניסה בטלפון מול האמולטור, ונשארים מחוברים אחרי סגירה. עותק נקי עובר בדיקות</td></tr>
+      <tr><td class="id">D3</td><td>מפה ונתוני התחלה</td><td>סקריפט הנתונים על האמולטור, המפה והתמונה, נקודות, ברקודים ומשתמשים</td><td>לשוניות המפה, השכבות והשומרים, ומסך הקוד; הרצה שנייה של הסקריפט לא משנה כלום</td></tr>
+      <tr><td class="id">D4</td><td>דיווחים ויומן</td><td>דיווחים, תמונות, תיקונים, צ'ק ליסט, והתור מול המטמון</td><td>US-DB-2 ו-US-DB-3 מול האמולטור</td></tr>
+      <tr><td class="id">D5</td><td>סיורים ויציאה</td><td>סיור מלא, עם ובלי קליטה, ויציאה שמוחקת את המטמון</td><td>סיור עד ברקוד הסיום; משתמש שני באותו טלפון לא רואה שאריות</td></tr>
+      <tr><td class="id">D6</td><td>הפרויקט האמיתי</td><td>צעדי ההקמה בסעיף 10, כל אחד באישור</td><td>כניסה של הקב"ט, וכל השאילתות עובדות בלי אינדקס חסר</td></tr>
+      <tr><td class="id">D7</td><td>בדיקה בשני מכשירים</td><td>הרשימה למטה, ועדכון <code>CLAUDE.md</code>, ‏README, המסמך הזה והמסמך הראשי</td><td><span class="ltr">US-DB-1 – US-DB-5</span>, <span class="ltr">M-DB-1 – M-DB-5</span></td></tr>
+    </tbody>
+  </table>
+  <h3>שלוש שכבות של בדיקות אוטומטיות</h3>
+  <ul class="tight">
+    <li><b>הבדיקות הקיימות</b> מול השרת המדומה, ובדיקות יחידה חדשות לשכבת ההמרה, לקודי השגיאה ולבחירת המצב.</li>
+    <li><b>בדיקות הכללים</b> באמולטור.</li>
+    <li><b>בדיקות חוזה:</b> אותם תרחישים רצים פעם מול השרת המדומה ופעם מול מימוש Firebase, בטלפון מחובר לאמולטור. כך מגלים הבדלים ביניהם, כמו הבאגים שבסעיף 9.</li>
+  </ul>
+  <h3>בדיקה בטלפון</h3>
+  <p>מכשיר א: Samsung SM-S908E. מכשיר ב: הטלפון של מריה או אמולטור אנדרואיד (Q-DB-6).</p>
+  <table>
+    <thead><tr><th style="width:50%">מכשיר אחד</th><th>שני מכשירים, שומר וקב"ט</th></tr></thead>
+    <tbody><tr><td><ul class="tight">
+      <li>סגירה ופתיחה, עם ובלי קליטה: נשארים מחוברים.</li>
+      <li>דיווח עם תמונות במצב טיסה, סגירה, והקליטה חוזרת.</li>
+      <li>תיקון עם תמונות ששרד סגירה (נדחה מ-FR-48).</li>
+      <li>סיור שלם בלי קליטה, וסיור שנפתח מחדש אחרי סגירה.</li>
+      <li>יציאה וכניסה של משתמש אחר: אין נתונים של הקודם.</li>
+      <li>זמן פתיחה עד 3 שניות (NFR-01).</li></ul></td>
+    <td><ul class="tight">
+      <li>דיווח, סימון ונקודה מופיעים במכשיר השני (M-DB-1).</li>
+      <li>שני תיקונים לאותו דיווח: ההתנגשות שנבדקה עד היום רק בבדיקות.</li>
+      <li>רישום שומר וכניסה שלו, והקב"ט נשאר מחובר.</li>
+      <li>השבתה והפעלה מחדש (M-DB-4).</li>
+      <li>סיור: הקב"ט והשומר רואים סריקות, שומר אחר לא.</li>
+      <li>החלפת קוד של נקודה, והסריקה הבאה בקוד החדש.</li></ul></td></tr></tbody>
+  </table>
+  <div class="callout"><div class="t">היכולת מוכנה כש…</div>כל הבדיקות עוברות, הכללים שנפרסו זהים לאלה שבמאגר, הרשימה בטלפון הושלמה, עותק נקי עובד בלי הגדרות, מפתח השירות בוטל, ואין במאגר הגדרות או ת.ז של הפרויקט האמיתי.</div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><span class="num">12</span><h2>סיכונים ושאלות פתוחות</h2></div>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>שאלה לכמאל</th><th style="width:46%">ההחלטה (כמאל, 1.1.2027: לפי ההמלצות)</th></tr></thead>
+    <tbody>
+      <tr><td class="id">Q-DB-1</td><td><b>לתקן את <code>firestore.rules</code>?</b> שלושת הממצאים בסעיף 9</td><td><b>כן, את שלושתם.</b> 1 ו-2 הכרחיים: בלעדיהם סיור ותיקון לא עובדים. 3 מונע שגיאה כשחוזרת קליטה, ולא חושף נתונים של סיור קיים.</td></tr>
+      <tr><td class="id">Q-DB-2</td><td><b>ברירת המחדל של <code>flutter run</code>:</b> השרת המדומה או Firebase?</td><td><b>השרת המדומה.</b> עותק נקי עובד מיד, ואי אפשר לכתוב לפרויקט האמיתי בטעות.</td></tr>
+      <tr><td class="id">Q-DB-3</td><td><b>הגדרות החיבור והקב"ט האמיתי:</b> להשאיר מחוץ ל-Git, עם ת.ז מומצאת חדשה?</td><td><b>כן.</b> אם המרצה צריך להריץ, שולחים APK או את הקובץ בפרטי.</td></tr>
+      <tr><td class="id">Q-DB-4</td><td><b>יציאה עם כתיבות שעוד לא נשלחו:</b> להרחיב את האזהרה הקיימת גם לכתיבות שבמטמון?</td><td><b>כן.</b> אחרת דיווח בלי תמונות שנכתב בלי קליטה נמחק ביציאה בלי אזהרה.</td></tr>
+      <tr><td class="id">Q-DB-5</td><td><b>אזור המסד:</b> <code>me-west1</code> (תל אביב)?</td><td><b>כן.</b> הקרוב ביותר, וכמו באפיון המקורי. ההחלטה סופית.</td></tr>
+      <tr><td class="id">Q-DB-6</td><td><b>המכשיר השני:</b> הטלפון של מריה או אמולטור אנדרואיד?</td><td><b>אמולטור לפיתוח, וטלפון שני בבדיקה הסופית</b>, כדי לבדוק מצלמה וקליטה אמיתיות.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th class="id">מזהה</th><th>סיכון</th><th style="width:46%">התמודדות</th></tr></thead>
+    <tbody>
+      <tr><td class="id">R-DB-1</td><td>עוד הבדלים בין השרת המדומה ל-Firebase (R-01).</td><td>כללים לפני קוד (D1), ובדיקות חוזה.</td></tr>
+      <tr><td class="id">R-DB-2</td><td>החבילות לא נבנות עם AGP 9 או עם הסביבה המקומית.</td><td>בנייה היא הצעד הראשון ב-D2, לפני שכותבים מימוש.</td></tr>
+      <tr><td class="id">R-DB-3</td><td>אחרי מחיקת המטמון ביציאה, מאזינים ישנים נשארים תקועים.</td><td>מופע Firestore חדש לכל כניסה, דרך הספקים; בדיקה ייעודית ב-D5.</td></tr>
+      <tr><td class="id">R-DB-4</td><td>מפתח שירות דולף למאגר הציבורי.</td><td>נשמר מחוץ לפרויקט, חסום גם ב-<code>.gitignore</code>, ומבוטל אחרי ההקמה.</td></tr>
+      <tr><td class="id">R-DB-5</td><td>כתיבה שנדחתה אחרי סגירה נעלמת בלי הודעה, למשל הערה מעל 2,000 תווים (פער 20).</td><td>מקבלים בגרסה הזו. הטופס בודק את רוב התנאים לפני השמירה.</td></tr>
+      <tr><td class="id">R-DB-6</td><td>המכסה היומית נגמרת באמצע בדיקות.</td><td>פיתוח מול האמולטור, שאין בו מכסה; מעקב ב-D7.</td></tr>
+      <tr><td class="id">R-DB-7</td><td>אין גיבוי: מחיקה בטעות בפרויקט היא סופית.</td><td>הנתונים מומצאים, והסקריפט בונה אותם מחדש. לפני נתונים אמיתיים צריך פתרון גיבוי.</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

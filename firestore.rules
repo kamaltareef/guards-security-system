@@ -124,7 +124,9 @@ service cloud.firestore {
         && request.resource.data.version == resource.data.get('version', 1) + 1
         && request.resource.data.version <= 21
         && request.resource.data.photos.size() >= resource.data.photos.size()
-        && request.resource.data.photos[0:resource.data.photos.size()] == resource.data.photos
+        // [0:0] הוא שגיאה בכללים ולא רשימה ריקה, ולכן בודקים קודם שיש תמונות.
+        && (resource.data.photos.size() == 0
+          || request.resource.data.photos[0:resource.data.photos.size()] == resource.data.photos)
         && request.resource.data.editedBy == request.auth.uid
         && request.resource.data.editedByName == me().name
         && request.resource.data.editedAt == request.time
@@ -310,7 +312,11 @@ service cloud.firestore {
     // סיורים: הקב"ט והשומר שסייר קוראים. השומר יוצר בשמו, ומעדכן רק כל עוד active
     // (done ו-cancelled סופיים). אין מחיקה.
     match /patrols/{id} {
-      allow read: if isOfficer() || (canUseApp() && resource.data.guardUid == request.auth.uid);
+      // resource == null: סיור שהתחיל בלי קליטה ועוד לא הגיע לשרת. התשובה היא
+      // "אין מסמך" ולא שגיאה, כדי שההאזנה תמשיך ותקבל אותו כשיגיע.
+      allow get: if isOfficer()
+        || (canUseApp() && (resource == null || resource.data.guardUid == request.auth.uid));
+      allow list: if isOfficer();
       allow create: if canUseApp() && validPatrolStart(request.resource.data);
       allow update: if canUseApp()
         && resource.data.guardUid == request.auth.uid
@@ -365,7 +371,8 @@ service cloud.firestore {
         && after.scannedIds.hasOnly(before.expected)
         && after.scannedIds.hasAll(before.scannedIds)
         && after.scans.size() >= before.scans.size()
-        && after.scans[0:before.scans.size()] == before.scans;
+        // [0:0] הוא שגיאה בכללים ולא רשימה ריקה, ולכן הסריקה הראשונה נבדקת לבד.
+        && (before.scans.size() == 0 || after.scans[0:before.scans.size()] == before.scans);
     }
 
     function validPatrolEnd(p) {

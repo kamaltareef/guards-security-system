@@ -9,8 +9,8 @@
 ## מצב
 
 - כל המסכים בנויים, עם בדיקות, ונבדקו על טלפון אמיתי.
-- המערכת רצה מול שרת מדומה בזיכרון (`MockBackend`), שמתנהג כמו Firestore: מאזינים בזמן אמת, שגיאות עם הקודים של Firebase, ואכיפה של אותם כללים כמו ב-`firestore.rules`.
-- **השלב הבא: חיבור ל-Firebase** (פרויקט נפרד, תוכנית Spark).
+- האפליקציה מחוברת ל-Firebase (Authentication ו-Cloud Firestore, תוכנית Spark), בפרויקט נפרד עם נתונים מומצאים. מסתנכרנת בין מכשירים בזמן אמת, ועובדת גם בלי קליטה.
+- ברירת המחדל של `flutter run` היא שרת מדומה בזיכרון (`MockBackend`), שמתנהג כמו Firestore: מאזינים בזמן אמת, שגיאות עם הקודים של Firebase, ואכיפה של אותם כללים כמו ב-`firestore.rules`. כך עותק חדש של הפרויקט עובד מיד, בלי חשבון ובלי הגדרות.
 
 ## מה יש באפליקציה
 
@@ -40,9 +40,19 @@ flutter pub get
 flutter run
 ```
 
+זה מריץ את השרת המדומה. יש שלושה מצבים:
+
+| מצב | איך מריצים | מה צריך |
+|---|---|---|
+| שרת מדומה (ברירת המחדל) | `flutter run` | כלום |
+| Firebase מקומי (אמולטור) | `flutter run --dart-define=NG_BACKEND=emulator` | ההכנה שב-[firebase/README.md](firebase/README.md) |
+| הפרויקט האמיתי | `flutter run --dart-define-from-file=firebase.local.json` | הקובץ `firebase.local.json`, שלא נכנס ל-Git. מקבלים אותו בפרטי |
+
+**הקב"ט הראשון** באתר חדש נרשם מהאפליקציה: "הקמת האתר" במסך הכניסה, עם קוד חד-פעמי.
+
 ### משתמשי בדיקה
 
-הכניסה היא במספר זהות (מומצא). הנתונים מתאפסים בכל הפעלה.
+הכניסה היא במספר זהות (מומצא). המשתמשים האלה קיימים רק בשרת המדומה ובאמולטור. בשרת המדומה הנתונים מתאפסים בכל הפעלה.
 
 | ת.ז | תפקיד |
 |---|---|
@@ -57,7 +67,7 @@ flutter run
 flutter test
 ```
 
-`test/app_harness.dart` מריץ את כל האפליקציה מול השרת המדומה בלי השהיה.
+`test/app_harness.dart` מריץ את כל האפליקציה מול השרת המדומה בלי השהיה. בדיקות הכללים, ובדיקות החוזה שרצות מול Firebase מקומי: [firebase/README.md](firebase/README.md).
 
 ## מבנה הקוד
 
@@ -65,7 +75,7 @@ flutter test
 lib/
   app/          המעטפת והלשוניות לפי תפקיד
   core/         עיצוב, פורמטים וקומפוננטות משותפות
-  data/         הממשקים (repositories.dart), בחירת המימוש (providers.dart) והשרת המדומה (mock/)
+  data/         הממשקים (repositories.dart), בחירת המימוש (providers.dart), השרת המדומה (mock/) ו-Firebase (firebase/)
   features/
     auth/       כניסה וניתוק
     map/        מסך המפה (flutter_map)
@@ -75,12 +85,13 @@ lib/
     patrol/     סיור מתועד: נקודות ביקורת, סריקה במצלמה, ברקודי התחלה וסיום
     admin/      שכבות ושומרים (קב"ט)
 tool/           סקריפטים: תמונת המפה המדומה ואייקוני האפליקציה
+firebase/       בדיקות הכללים, נתוני ההתחלה והאמולטור
 docs/spec/      המפרט, ההשלמות וצילומי המסכים של המקור
 ```
 
-כל מסך מדבר רק עם הממשקים ב-`lib/data/repositories.dart`. `lib/data/providers.dart` הוא המקום היחיד שקובע איזה מימוש פועל, ושם Firebase יחליף את השרת המדומה.
+כל מסך מדבר רק עם הממשקים ב-`lib/data/repositories.dart`. `lib/data/providers.dart` הוא המקום היחיד שקובע איזה מימוש פועל: השרת המדומה או Firebase.
 
-**טכנולוגיות:** Flutter, Riverpod, `flutter_map`, `image_picker`, `connectivity_plus`, `mobile_scanner`, ובהמשך Firebase (Auth ו-Firestore).
+**טכנולוגיות:** Flutter, Riverpod, `flutter_map`, `image_picker`, `connectivity_plus`, `mobile_scanner`, Firebase (Authentication ו-Cloud Firestore).
 
 ## סקריפטים
 
@@ -104,6 +115,7 @@ flutter test tool/render_app_icon.dart     # אייקוני האפליקציה �
 | חיפוש וסינון ביומן (Sprint 03) | כמאל טריף | [PRD-log-search](docs/prd/features/PRD-log-search.pdf) |
 | רטט וצליל בסריקה (Sprint 03) | כמאל טריף | [PRD-scan-feedback](docs/prd/features/PRD-scan-feedback.pdf) |
 | פנס מכל מסך (Sprint 03) | מריה מטר | [PRD-flashlight](docs/prd/features/PRD-flashlight.pdf) |
+| חיבור Firebase | כמאל טריף | [PRD-firebase](docs/prd/features/PRD-firebase.pdf) |
 
 ה-PRD של המערכת כולה: [docs/prd/PRD-NightGuard.pdf](docs/prd/PRD-NightGuard.pdf).
 

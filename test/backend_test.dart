@@ -80,7 +80,7 @@ void main() {
       );
       addTearDown(c.dispose);
       expect(
-        () => c.read(reportsRepositoryProvider),
+        () => c.read(patrolRepositoryProvider),
         throwsA(
           predicate((Object e) => '$e'.contains('עוד לא מחובר ל-Firebase')),
         ),

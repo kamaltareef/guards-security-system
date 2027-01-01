@@ -30,6 +30,24 @@ String correctionNoticeText(CorrectionNotice n) => switch (n) {
   CorrectionNotice.rejected => 'לא הצלחנו לשמור את התיקון. נסו שוב.',
 };
 
+/// `commitReport`, כשדחייה של דיווח שכבר שמור בשרת היא הצלחה: השרת שמר,
+/// והתשובה לא הגיעה או שהכתיבה נשלחה פעמיים (FR-54.14).
+Future<void> commitOnce(
+  ReportsRepository reports,
+  ReportWrite report, {
+  CheckWrite? check,
+}) async {
+  try {
+    await reports.commitReport(report, check: check);
+  } on DataFailure catch (f) {
+    if (f.code != 'permission-denied') rethrow;
+    final saved = await reports
+        .reportExistsOnServer(report.id)
+        .then((v) => v, onError: (Object _) => false);
+    if (!saved) rethrow;
+  }
+}
+
 class Outbox {
   Outbox({
     required this._store,
@@ -157,39 +175,38 @@ class Outbox {
     final exists = await _reports.reportExistsOnServer(e.id).timeout(timeout);
     if (!exists) {
       final item = e.checkItem;
-      await _reports
-          .commitReport(
-            ReportWrite(
-              id: e.id,
-              type: e.type,
-              guardUid: profile.uid,
-              guardName: profile.name,
-              note: e.note,
-              alarm: e.alarm,
-              alarmMode: e.alarmMode,
-              photos: [
-                for (var i = 0; i < e.photos.length; i++)
-                  ReportPhoto(
-                    path: e.photoPathOf(i),
-                    w: e.photos[i].w,
-                    h: e.photos[i].h,
-                  ),
-              ],
-              shift: e.shift,
-              clientTime: e.clientTime,
-            ),
-            check: item == null
-                ? null
-                : CheckWrite(
-                    shift: e.shift,
-                    item: item,
-                    guardUid: profile.uid,
-                    guardName: profile.name,
-                    clientTime: e.clientTime,
-                    reportId: e.id,
-                  ),
-          )
-          .timeout(timeout);
+      await commitOnce(
+        _reports,
+        ReportWrite(
+          id: e.id,
+          type: e.type,
+          guardUid: profile.uid,
+          guardName: profile.name,
+          note: e.note,
+          alarm: e.alarm,
+          alarmMode: e.alarmMode,
+          photos: [
+            for (var i = 0; i < e.photos.length; i++)
+              ReportPhoto(
+                path: e.photoPathOf(i),
+                w: e.photos[i].w,
+                h: e.photos[i].h,
+              ),
+          ],
+          shift: e.shift,
+          clientTime: e.clientTime,
+        ),
+        check: item == null
+            ? null
+            : CheckWrite(
+                shift: e.shift,
+                item: item,
+                guardUid: profile.uid,
+                guardName: profile.name,
+                clientTime: e.clientTime,
+                reportId: e.id,
+              ),
+      ).timeout(timeout);
     }
     await _store.delete(e.id);
   }
@@ -210,6 +227,25 @@ class Outbox {
       return _drop(e, CorrectionNotice.conflict);
     }
 
+    final write = CorrectionWrite.of(
+      server,
+      ReportContent(
+        note: e.note,
+        alarm: e.alarm,
+        alarmMode: e.alarmMode,
+        photos: [
+          ...server.photos,
+          for (var i = 0; i < e.photos.length; i++)
+            ReportPhoto(
+              path: e.photoPathOf(i),
+              w: e.photos[i].w,
+              h: e.photos[i].h,
+            ),
+        ],
+      ),
+      by: profile,
+      reason: c.reason,
+    );
     try {
       for (var i = 0; i < e.photos.length; i++) {
         if (e.photos[i].uploaded) continue;
@@ -224,34 +260,13 @@ class Outbox {
         e = e.withUploaded(i);
         await _store.put(e);
       }
-      await _reports
-          .correctReport(
-            CorrectionWrite.of(
-              server,
-              ReportContent(
-                note: e.note,
-                alarm: e.alarm,
-                alarmMode: e.alarmMode,
-                photos: [
-                  ...server.photos,
-                  for (var i = 0; i < e.photos.length; i++)
-                    ReportPhoto(
-                      path: e.photoPathOf(i),
-                      w: e.photos[i].w,
-                      h: e.photos[i].h,
-                    ),
-                ],
-              ),
-              by: profile,
-              reason: c.reason,
-            ),
-          )
-          .timeout(timeout);
+      await _reports.correctReport(write).timeout(timeout);
     } on DataFailure catch (f) {
       // דחייה (של תמונה או של התיקון) לא תשתנה בניסיון הבא: לא נשאר בתור.
       if (f.code != 'permission-denied') rethrow;
-      // אולי מישהו תיקן בדיוק עכשיו.
+      // אולי ניסיון קודם שלנו כבר נשמר, ואולי מישהו תיקן בדיוק עכשיו.
       final now = await _reports.fetchReport(c.reportId).timeout(timeout);
+      if (isSaved(write, now)) return _store.delete(e.id);
       return _drop(
         e,
         now != null && now.version != c.baseVersion

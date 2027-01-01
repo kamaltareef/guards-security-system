@@ -6,8 +6,10 @@ import '../features/patrol/models.dart';
 import 'device_network.dart';
 import 'backend.dart';
 import 'firebase/firebase_auth_repository.dart';
+import 'firebase/firestore_checklist_repository.dart';
 import 'firebase/firestore_checkpoint_repository.dart';
 import 'firebase/firestore_map_repository.dart';
+import 'firebase/firestore_reports_repository.dart';
 import 'firebase/firestore_users_repository.dart';
 import 'mock/mock_backend.dart';
 import 'repositories.dart';
@@ -84,11 +86,17 @@ final mapRepositoryProvider = Provider<MapRepository>(
 );
 
 final reportsRepositoryProvider = Provider<ReportsRepository>(
-  (ref) => ref.watch(_notOnFirebaseYet),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestoreReportsRepository(),
+  },
 );
 
 final checklistRepositoryProvider = Provider<ChecklistRepository>(
-  (ref) => ref.watch(_notOnFirebaseYet),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestoreChecklistRepository(),
+  },
 );
 
 final checkpointRepositoryProvider = Provider<CheckpointRepository>(

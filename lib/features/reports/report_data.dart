@@ -62,7 +62,8 @@ Future<SendResult> sendReport({
     return outbox.isQueued(id) ? SendResult.queued : SendResult.sent;
   }
 
-  final write = reports.commitReport(
+  final write = commitOnce(
+    reports,
     ReportWrite(
       id: id,
       type: type,
@@ -148,14 +149,13 @@ Future<CorrectionResult> sendCorrection({
         : CorrectionResult.dropped;
   }
 
-  final write = reports.correctReport(
-    CorrectionWrite.of(
-      server,
-      correctedContent(server, draft),
-      by: profile,
-      reason: reason,
-    ),
+  final correction = CorrectionWrite.of(
+    server,
+    correctedContent(server, draft),
+    by: profile,
+    reason: reason,
   );
+  final write = reports.correctReport(correction);
   if (!network.online) {
     // נשלח כשהקליטה חוזרת. אם נדחה, ההודעה מגיעה דרך המעטפת.
     write.then(
@@ -164,6 +164,7 @@ Future<CorrectionResult> sendCorrection({
         final now = await reports
             .fetchReport(server.id)
             .then<Report?>((r) => r, onError: (Object _) => null);
+        if (isSaved(correction, now)) return;
         outbox.notify(
           now != null && now.version != server.version
               ? CorrectionNotice.conflict
@@ -180,6 +181,7 @@ Future<CorrectionResult> sendCorrection({
       final now = await reports
           .fetchReport(server.id)
           .then<Report?>((r) => r, onError: (Object _) => null);
+      if (isSaved(correction, now)) return CorrectionResult.sent;
       if (now != null && now.version != server.version) {
         throw const CorrectionConflict();
       }
@@ -218,11 +220,13 @@ final outboxEntriesProvider = StreamProvider<List<OutboxEntry>>(
 );
 
 /// `useTemplate()`.
-final templateProvider = StreamProvider<ChecklistTemplate>(
-  (ref) => ref.watch(checklistRepositoryProvider).watchTemplate(),
-);
+final templateProvider = StreamProvider<ChecklistTemplate>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(checklistRepositoryProvider).watchTemplate();
+});
 
 /// `useChecks(shift)`.
-final checksProvider = StreamProvider.family<List<Check>, String>(
-  (ref, shift) => ref.watch(checklistRepositoryProvider).watchChecks(shift),
-);
+final checksProvider = StreamProvider.family<List<Check>, String>((ref, shift) {
+  ref.reloadPerUser();
+  return ref.watch(checklistRepositoryProvider).watchChecks(shift);
+});

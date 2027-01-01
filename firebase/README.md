@@ -22,6 +22,7 @@ flutter run --dart-define=NG_BACKEND=emulator
 
 ```
 flutter test integration_test/firebase_test.dart
+flutter test integration_test/offline_test.dart
 ```
 
 הפרויקט האמיתי: מעתיקים את `firebase.local.example.json` ל-`firebase.local.json` (לא נכנס ל-Git), ממלאים, ומריצים `flutter run --dart-define-from-file=firebase.local.json`.

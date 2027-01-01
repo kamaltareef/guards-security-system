@@ -24,8 +24,9 @@ const _guard = Profile(
 // 02:05 שייך ללילה של אתמול.
 final _time = DateTime(2026, 11, 5, 2, 5);
 
-typedef _Env = ({
-  MockBackend backend,
+typedef _Env = _EnvOf<MockBackend>;
+typedef _EnvOf<B extends ReportsRepository> = ({
+  B backend,
   MockNetwork network,
   MemoryOutboxStore store,
   Outbox outbox,
@@ -56,16 +57,19 @@ Future<_Env> _env({
 DraftPhoto _photo(int n) =>
     DraftPhoto(bytes: Uint8List.fromList([n, n, n]), w: 1280, h: 960);
 
-Future<SendResult> _send(_Env env, Draft draft, {ChecklistItem? item}) =>
-    sendReport(
-      reports: env.backend,
-      outbox: env.outbox,
-      network: env.network,
-      profile: _guard,
-      draft: draft,
-      checkItem: item,
-      now: _time,
-    );
+Future<SendResult> _send(
+  _EnvOf<ReportsRepository> env,
+  Draft draft, {
+  ChecklistItem? item,
+}) => sendReport(
+  reports: env.backend,
+  outbox: env.outbox,
+  network: env.network,
+  profile: _guard,
+  draft: draft,
+  checkItem: item,
+  now: _time,
+);
 
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 5));
 
@@ -216,6 +220,79 @@ void main() {
     await env.outbox.flush(_guard);
     expect(env.outbox.entries, isEmpty);
     expect(env.backend.reportsOnServer, hasLength(1));
+  });
+
+  group('the server saved, and the answer was lost (FR-54.14)', () {
+    Future<_EnvOf<_SendsTwice>> twice() async {
+      final env = await _env();
+      final reports = _SendsTwice(env.backend);
+      final outbox = Outbox(
+        store: env.store,
+        reports: reports,
+        network: env.network,
+      );
+      await outbox.ready;
+      return (
+        backend: reports,
+        network: env.network,
+        store: env.store,
+        outbox: outbox,
+      );
+    }
+
+    test('a report, with and without photos: sent, once', () async {
+      for (final photos in [
+        <DraftPhoto>[],
+        [_photo(1)],
+      ]) {
+        final env = await twice();
+        final result = await _send(
+          env,
+          const Draft()
+              .withType(ReportType.problem)
+              .withNote('בעיה')
+              .withPhotos(photos),
+        );
+        expect(result, SendResult.sent);
+        expect(env.outbox.entries, isEmpty);
+        final real = env.backend.real;
+        expect(real.reportsOnServer, hasLength(1));
+      }
+    });
+
+    test('a correction: sent, without "updated meanwhile"', () async {
+      for (final photos in [
+        <DraftPhoto>[],
+        [_photo(1)],
+      ]) {
+        final env = await twice();
+        final notices = <CorrectionNotice>[];
+        env.outbox.notices.listen(notices.add);
+        await _send(
+          env,
+          const Draft().withType(ReportType.problem).withNote('בעיה'),
+        );
+        final real = env.backend.real;
+        final r = (await real.fetchReport(real.reportsOnServer.keys.single))!;
+        final result = await sendCorrection(
+          reports: env.backend,
+          outbox: env.outbox,
+          network: env.network,
+          profile: _guard,
+          server: r,
+          draft: CorrectionDraft.of(r)
+              .withNote('תוקן')
+              .withReason('טעות')
+              .withPhotos(photos),
+          now: _time,
+        );
+        await _settle();
+        expect(result, CorrectionResult.sent);
+        expect(env.outbox.entries, isEmpty);
+        expect(notices, isEmpty);
+        expect(real.reportsOnServer[r.id]!['version'], 2);
+      }
+    });
   });
 
   test('flush sends only the signed-in user\'s entries', () async {
@@ -690,4 +767,43 @@ class _BrokenStore implements OutboxStore {
 
   @override
   Future<void> clear() => Future.error(const FileSystemException());
+}
+
+/// כל כתיבה נשלחת פעמיים, והתשובה היא של השנייה.
+class _SendsTwice implements ReportsRepository {
+  _SendsTwice(this.real);
+
+  final MockBackend real;
+
+  @override
+  String newReportId() => real.newReportId();
+
+  @override
+  Future<void> commitReport(ReportWrite report, {CheckWrite? check}) async {
+    await real.commitReport(report, check: check);
+    await real.commitReport(report, check: check);
+  }
+
+  @override
+  Future<void> correctReport(CorrectionWrite c) async {
+    await real.correctReport(c);
+    await real.correctReport(c);
+  }
+
+  @override
+  Future<bool> reportExistsOnServer(String id) => real.reportExistsOnServer(id);
+
+  @override
+  Future<Report?> fetchReport(String id) => real.fetchReport(id);
+
+  @override
+  Future<void> setPhoto(
+    String path, {
+    required String reportId,
+    required String guardUid,
+    required Uint8List data,
+  }) => real.setPhoto(path, reportId: reportId, guardUid: guardUid, data: data);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

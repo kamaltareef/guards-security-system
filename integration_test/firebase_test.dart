@@ -4,13 +4,16 @@ import 'package:guards_security_system/core/ids.dart';
 import 'package:guards_security_system/data/backend.dart';
 import 'package:guards_security_system/data/firebase/firebase_auth_repository.dart';
 import 'package:guards_security_system/data/firebase/firebase_start.dart';
+import 'package:guards_security_system/data/firebase/firestore_checklist_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_checkpoint_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_map_repository.dart';
+import 'package:guards_security_system/data/firebase/firestore_reports_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_users_repository.dart';
 import 'package:guards_security_system/data/repositories.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/contract/accounts_contract.dart';
+import '../test/contract/reports_contract.dart';
 import '../test/contract/site_contract.dart';
 
 /// אותן בדיקות חוזה, מול Firebase באמולטור המקומי. תמיד האמולטור, ולא לפי
@@ -26,6 +29,14 @@ void main() {
       auth: FirebaseAuthRepository(),
       map: FirestoreMapRepository(),
       checkpoints: FirestoreCheckpointRepository(),
+    ),
+  );
+
+  reportsContract(
+    () => (
+      auth: FirebaseAuthRepository(),
+      reports: FirestoreReportsRepository(),
+      checklist: FirestoreChecklistRepository(),
     ),
   );
 

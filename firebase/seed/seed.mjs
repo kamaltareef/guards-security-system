@@ -6,11 +6,10 @@
 //   node seed/seed.mjs --project <ID> --write   כותב
 //
 // לפרויקט האמיתי GOOGLE_APPLICATION_CREDENTIALS מצביע על מפתח שירות מחוץ
-// לתיקיית הפרויקט, ופרטי הקב"ט הראשון נשאלים כאן ולא נשמרים בשום קובץ.
+// לתיקיית הפרויקט. את הקב"ט הראשון מקימים קודם באפליקציה (S-32).
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -86,7 +85,7 @@ async function seedSite(by) {
   console.log(`האתר: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
 }
 
-/** באמולטור משתמשי הבדיקה. בפרויקט האמיתי קב"ט אחד, אם עוד אין. מחזיר את ה-uid של הקב"ט. */
+/** באמולטור משתמשי הבדיקה וקוד ההקמה. בפרויקט האמיתי רק מוצא את הקב"ט. מחזיר את ה-uid שלו. */
 async function seedUsers() {
   if (demo) {
     // אותם אנשים ומזהים כמו ב-`mockUsers` (`lib/data/mock/mock_backend.dart`).
@@ -99,30 +98,17 @@ async function seedUsers() {
     let created = 0;
     for (const u of users) if (await addUser(u, 'u-officer')) created++;
     console.log(`משתמשים: ${created} חדשים, ${users.length - created} כבר קיימים.`);
+    // `mockSetupCode`. קוד שכבר נוצל לא מתחדש: מוחקים את המסמך וטוענים שוב.
+    const code = db.doc('setup/officer');
+    if (!(await code.get()).exists) await code.create({ code: 'TEST-TEST-TEST-TEST' });
     return 'u-officer';
   }
-  const found = await db.collection('users').where('role', '==', 'officer').limit(1).get();
+  const found = await db.collection('users').where('role', '==', 'officer').where('active', '==', true).limit(1).get();
   if (!found.empty) {
-    console.log('קב"ט: כבר קיים, בלי שינוי.');
+    console.log('קב"ט: קיים.');
     return found.docs[0].id;
   }
-  if (!write) {
-    console.log('קב"ט: ייווצר אחד (הפרטים יישאלו בכתיבה).');
-    return 'preview';
-  }
-  const ask = createInterface({ input: process.stdin, output: process.stdout });
-  const name = (await ask.question('שם הקב"ט: ')).trim();
-  const id = (await ask.question('מספר ת.ז מומצא, 9 ספרות: ')).trim();
-  const phone = (await ask.question('נייד מומצא, 05XXXXXXXX: ')).trim();
-  ask.close();
-  if (name.length < 2 || name.length > 60) fail('השם צריך להיות 2 עד 60 תווים.');
-  if (!validId(id)) fail('מספר ת.ז לא תקין (ספרת ביקורת).');
-  if (['000000018', '000000026', '000000034', '000000067'].includes(id)) fail('המספר הזה מפורסם במאגר הציבורי. צריך אחר.');
-  if (!/^05\d{8}$/.test(phone)) fail('מספר הנייד לא תקין.');
-  const uid = db.collection('users').doc().id;
-  await addUser({ uid, id, phone, name, role: 'officer', active: true }, uid);
-  console.log('קב"ט: נוצר.');
-  return uid;
+  fail('אין קב"ט פעיל. קודם מקימים אותו באפליקציה: "הקמת האתר" במסך הכניסה.');
 }
 
 /** חשבון כניסה ומסמכי המשתמש. לא משנה משתמש קיים. `true` אם נוצר. */
@@ -138,15 +124,4 @@ async function addUser(u, createdBy) {
   batch.create(db.doc(`userPrivate/${u.uid}`), { idNumber: u.id, ...(u.phone && { phone: u.phone }) });
   await batch.commit();
   return true;
-}
-
-/** `normalizeIsraeliId`. */
-function validId(id) {
-  if (!/^\d{9}$/.test(id)) return false;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) {
-    const d = Number(id[i]) * ((i % 2) + 1);
-    sum += d > 9 ? d - 9 : d;
-  }
-  return sum % 10 === 0;
 }

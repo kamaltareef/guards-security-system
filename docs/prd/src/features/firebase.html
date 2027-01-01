@@ -5,7 +5,7 @@
 <title>NightGuard – PRD: חיבור Firebase</title>
 <!--CSS-->
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.5"; } @bottom-left { content: "1.1.2027"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.7"; } @bottom-left { content: "1.1.2027"; } }
 </style>
 </head>
 <body>
@@ -21,10 +21,10 @@
     <div class="cover-en">Feature PRD · Firebase</div>
   </div>
   <div class="cover-meta">
-    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D5 מתוך D7)</span></div></div>
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D6.1 מתוך D7)</span></div></div>
     <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · אבן דרך M7</div></div>
     <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-54 (חדשה)</div></div>
-    <div class="meta"><div class="k">מסכים חדשים</div><div class="v">אין</div></div>
+    <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-32</div></div>
   </div>
   <div class="meta cover-team"><div class="k">אחראי אפיון ופיתוח</div><div class="v">כמאל טריף</div></div>
   <div class="meta cover-team"><div class="k">צוות</div><div class="v">כמאל טריף · מריה מטר</div></div>
@@ -37,7 +37,9 @@
     <tr><td class="id">1.2</td><td>1.1.2027</td><td><b>D2:</b> החבילות נבנות בלי שינוי ב-Gradle; בחירת השרת, כניסה ומשתמשים מול Firebase מקומי. נבדק במכשיר אנדרואיד וירטואלי; בטלפון עוד לא.</td></tr>
     <tr><td class="id">1.3</td><td>1.1.2027</td><td><b>D2 ו-D3 הושלמו:</b> סקריפט הנתונים, המפה והתמונה, הנקודות והברקודים מול Firebase מקומי. 17 בדיקות החוזה עוברות גם על הטלפון, ובו נבדקו גם רישום שומר, הזזת נקודה, מסך הקוד ופתיחה בלי קליטה.</td></tr>
     <tr><td class="id">1.4</td><td>1.1.2027</td><td><b>D4 הושלם:</b> הדיווחים, התמונות, התיקונים, היומן והצ'ק ליסט מול Firebase מקומי, והתור מול המטמון (סעיף 8). 25 בדיקות חוזה ו-4 בדיקות ניתוק עוברות על הטלפון. ביד נבדקו US-DB-2 (הדיווח נשלח מהמחשב, לא מטלפון שני) ו-US-DB-3, בלי הסיור, שמתחבר ב-D5.</td></tr>
-    <tr><td class="id">1.5</td><td>1.1.2027</td><td><b>D5 הושלם:</b> הסיורים מול Firebase מקומי, ויציאה שמחכה, מזהירה ומוחקת את המטמון (סעיף 8). 30 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקו סיור שנסגר באמצע והסתיים בלי קליטה, ויציאה וכניסה של משתמש אחר. נבדק במכשיר אנדרואיד וירטואלי; בטלפון עוד לא.</td></tr></tbody>
+    <tr><td class="id">1.5</td><td>1.1.2027</td><td><b>D5 הושלם:</b> הסיורים מול Firebase מקומי, ויציאה שמחכה, מזהירה ומוחקת את המטמון (סעיף 8). 30 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקו סיור שנסגר באמצע והסתיים בלי קליטה, ויציאה וכניסה של משתמש אחר. נבדק במכשיר אנדרואיד וירטואלי; בטלפון עוד לא.</td></tr>
+    <tr><td class="id">1.6</td><td>1.1.2027</td><td><b>הקמת האתר מתוך האפליקציה</b> (כמאל בחר): הקב"ט הראשון ושחזור גישה, עם קוד חד-פעמי (S-32, <span class="ltr">FR-54.21 – FR-54.26</span>, US-DB-6) ותוספת לכללים (סעיף 9). D6 חולק ל-D6.1, מול Firebase מקומי, ול-D6.2, הפרויקט האמיתי. כמאל אישר, כולל התוספת לכללים.</td></tr>
+    <tr><td class="id">1.7</td><td>1.1.2027</td><td><b>D6.1 הושלם:</b> הקמת האתר עובדת מול השרת המדומה ומול Firebase מקומי. 58 בדיקות כללים (8 חדשות), 35 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקה הקמה של אתר ריק במכשיר אנדרואיד וירטואלי. הפרויקט האמיתי עוד לא נגענו בו.</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -114,7 +116,8 @@
       <li>תמונת המפה מ-<code>mapImages</code>, במקום קובץ בתוך האפליקציה.</li>
       <li>מטמון, תור וסיור שעובדים יחד בלי כפילויות.</li>
       <li>בדיקות לכללי האבטחה באמולטור, ותיקון הבאגים שנמצאו.</li>
-      <li>הקמת הפרויקט, קב"ט ראשון ונתוני התחלה מומצאים.</li>
+      <li>הקמת הפרויקט ונתוני התחלה מומצאים.</li>
+      <li>הקמת הקב"ט הראשון מהאפליקציה, ושחזור גישה.</li>
       <li>הוראות הפעלה למריה, ובדיקה בשני מכשירים.</li></ul></div>
     <div class="card"><h4>מחוץ ליכולת</h4><ul class="tight">
       <li>שינוי באופן הכניסה או בסיסמה.</li>
@@ -155,6 +158,13 @@
       <tr><td class="id">FR-54.18</td><td>מפתחות שירות, סיסמאות, הגדרות הפרויקט ות.ז של הקב"ט בפרויקט האמיתי לא נכנסים ל-Git (המאגר ציבורי).</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-54.19</td><td>סקריפט טוען את נתוני ההתחלה. הרצה חוזרת לא יוצרת כפילויות, ולא דורסת נקודות, קודים או משתמשים שכבר קיימים.</td><td class="c"><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-54.20</td><td>הסקריפט עובד כברירת מחדל על האמולטור. לפרויקט האמיתי צריך לכתוב את מזהה הפרויקט במפורש, והוא מציג מה ייכתב לפני שהוא כותב.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr class="sub-row"><td colspan="3">הקמת האתר: הקב"ט הראשון</td></tr>
+      <tr><td class="id">FR-54.21</td><td>במסך הכניסה קישור קטן, "הקמת האתר", שפותח את S-32: שם, תעודת זהות, נייד וקוד הקמה. אותן בדיקות והודעות כמו בטופס הרישום.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.22</td><td><b>קוד ההקמה:</b> 16 תווים אקראיים בארבע קבוצות. כמאל שומר אותו בקונסול, במסמך <code>setup/officer</code>. אף אחד לא קורא אותו מהאפליקציה, ורק השרת משווה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.23</td><td>קוד נכון: נוצר קב"ט פעיל, <b>הקוד מתבטל באותה פעולה</b>, והקב"ט נכנס. הכול נשמר יחד או לא נשמר בכלל.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.24</td><td>קוד שגוי, שכבר נוצל או שלא הוגדר: הודעה אחת, "קוד ההקמה שגוי או שכבר נוצל.", ולא נוצר משתמש. מי שכבר קב"ט פעיל מקבל "אפשר להיכנס כרגיל", והקוד לא נוצל. בלי קליטה: "אין חיבור לרשת".</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.25</td><td><b>שחזור גישה:</b> קוד חדש בקונסול מאפשר להקים קב"ט נוסף, גם כשכבר יש. אם הת.ז רשומה, אותו משתמש הופך לקב"ט פעיל והשם והדיווחים נשארים. את הקב"ט הקודם משביתים באפליקציה.</td><td class="c"><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-54.26</td><td>הרישום מופיע ב"שינויים אחרונים" בשם הקב"ט החדש. בפרויקט האמיתי נדחים מספרי הבדיקה שפורסמו במאגר. הקוד לא נכתב ב-Git, ביומן או בטלפון.</td><td class="c"><span class="pill must">Must</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -186,6 +196,29 @@
   <table class="gwt"><tbody>
     <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> עותק נקי · <b>כאשר</b> אני מריצה <code>flutter test</code> ו-<code>flutter run</code> · <b>אז</b> הכול עובד מול השרת המדומה.</td></tr>
   </tbody></table></div>
+  <div class="us"><div class="us-h"><span class="id">US-DB-6</span><span class="txt">בתור <b>קב"ט ראשון</b>, אני רוצה להקים את האתר מהטלפון, עם קוד שקיבלתי.</span><span class="fr">FR-54.21 – FR-54.26</span></div>
+  <table class="gwt"><tbody>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> אתר בלי משתמשים וקוד בקונסול · <b>כאשר</b> מילאתי פרטים וקוד · <b>אז</b> אני מחובר כקב"ט ויכול לרשום שומרים.</td></tr>
+    <tr><td class="kind k-ok">תקין</td><td><b>בהינתן</b> שהקב"ט עזב, וקוד חדש בקונסול · <b>כאשר</b> שומר קיים מקים עם הת.ז שלו · <b>אז</b> הוא הופך לקב"ט, והדיווחים שלו נשארים שלו.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> קוד שכבר נוצל · <b>כאשר</b> מישהו אחר מזין אותו · <b>אז</b> הוא מקבל את הודעת השגיאה, ואין לו גישה.</td></tr>
+    <tr><td class="kind k-edge">חריג</td><td><b>בהינתן</b> שההקמה נקטעה אחרי יצירת החשבון · <b>כאשר</b> אני מנסה שוב · <b>אז</b> היא מושלמת עם אותו חשבון, והקוד עדיין תקף.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec">
+  <h3>S-32 · הקמת האתר</h3>
+  <table>
+    <thead><tr><th style="width:34%">מה רוצים לעשות</th><th>איפה</th></tr></thead>
+    <tbody>
+      <tr><td>לרשום את הקב"ט <b>הראשון</b></td><td>S-32, עם קוד הקמה</td></tr>
+      <tr><td>להוסיף או <b>להחליף</b> קב"ט</td><td><b>כמו היום, בלשונית "שומרים":</b> הקב"ט רושם קב"ט חדש או משנה תפקיד של שומר, והחדש נכנס ומשבית את הקודם</td></tr>
+      <tr><td><b>לשחזר גישה</b>, כשאף קב"ט לא יכול להיכנס</td><td>S-32, עם קוד חדש מהקונסול</td></tr>
+    </tbody>
+  </table>
+  <div class="cols">
+    <div class="card"><h4>מסך הכניסה</h4><div style="margin:2px 0"><div style="font-size:8.4pt;color:var(--muted)">תעודת זהות</div><div style="border:1px solid var(--line);border-radius:6px;font-size:8.4pt;background:#fff">&nbsp;</div></div><div style="background:var(--signal);border-radius:7px;text-align:center;font-weight:700;padding:2px;margin-top:6px">כניסה</div><div style="text-align:center;font-size:8.4pt;text-decoration:underline;margin-top:6px">הקמת האתר</div></div>
+    <div class="card"><h4>S-32 · הקמת האתר</h4><div style="font-size:8.4pt">לקב"ט הראשון בלבד. את הקוד מקבלים ממנהל המערכת.</div><div style="margin:2px 0"><div style="font-size:8.4pt;color:var(--muted)">שם</div><div style="border:1px solid var(--line);border-radius:6px;font-size:8.4pt;background:#fff">&nbsp;</div></div><div style="margin:2px 0"><div style="font-size:8.4pt;color:var(--muted)">תעודת זהות</div><div style="border:1px solid var(--line);border-radius:6px;font-size:8.4pt;background:#fff">&nbsp;</div></div><div style="margin:2px 0"><div style="font-size:8.4pt;color:var(--muted)">נייד</div><div style="border:1px solid var(--line);border-radius:6px;font-size:8.4pt;background:#fff">&nbsp;</div></div><div style="margin:2px 0"><div style="font-size:8.4pt;color:var(--muted)">קוד הקמה</div><div style="border:1px solid var(--line);border-radius:6px;font-size:8.4pt;background:#fff">&nbsp;</div></div><div style="background:var(--signal);border-radius:7px;text-align:center;font-weight:700;padding:2px;margin-top:6px">הקמה וכניסה</div></div>
+  </div>
 </section>
 </div>
 
@@ -225,7 +258,7 @@
     <tbody>
       <tr><td><code>lib/data/firebase/</code> (חדש)</td><td>אתחול והגדרות, שכבת ההמרה, ומימוש לכל ממשק</td></tr>
       <tr><td><code>lib/data/providers.dart</code>, <code>lib/main.dart</code></td><td>בחירת המצב ואתחול לפני <code>runApp</code></td></tr>
-      <tr><td><code>map_view.dart</code>, <code>place_on_map.dart</code></td><td>התמונה מגיעה מספק במקום מ-<code>AssetImage</code>. <b>זה השינוי היחיד במסכים</b>, בלי שינוי במראה.</td></tr>
+      <tr><td><code>map_view.dart</code>, <code>place_on_map.dart</code></td><td>התמונה מגיעה מספק במקום מ-<code>AssetImage</code>. <b>זה השינוי היחיד במסכים הקיימים</b>, מלבד הקישור ל-S-32 במסך הכניסה.</td></tr>
       <tr><td><code>session.dart</code>, <code>outbox.dart</code></td><td>מחיקת המטמון ביציאה, והמקרה של תיקון שנשמר פעמיים (סעיף 8)</td></tr>
       <tr><td><code>firebase.json</code>, <code>firebase/</code> (חדש)</td><td>פורטים של האמולטור, בדיקות הכללים וסקריפט הנתונים (Node, נפרד מ-Flutter)</td></tr>
     </tbody>
@@ -271,6 +304,17 @@
     </tbody>
   </table>
   <p>בעותק המתוקן הסיור, התיקון וההאזנה עברו, ומה שחייב להידחות עדיין נדחה: סיום עם 5 מתוך 6 נקודות, מחיקת סריקה, סיור של שומר אחר ודיווח סיור בלי סיור. שאר הפעולות התנהגו כמצופה בשתי הגרסאות. התיעוד של Firebase לא מגדיר מה קורה בחיתוך ריק, ולכן התיקון נמנע ממנו.</p>
+  <h3>תוספת לכללים: הקמת הקב"ט הראשון</h3>
+  <p>הכללים הקיימים נשארים. מוסיפים מסלול אחד, צר, שפועל רק עם קוד הקמה תקף:</p>
+  <table>
+    <thead><tr><th style="width:30%">מסמך</th><th>מה נוסף</th></tr></thead>
+    <tbody>
+      <tr><td><code>setup/officer</code> (חדש)</td><td>אין קריאה לאף אחד, גם לא לקב"ט. עדכון רק אם הקוד שהוקלד (<code>entered</code>) זהה לשמור, במבנה מלא, ועוד לא נוצל, ובאותו batch המשתמש הופך לקב"ט. העדכון רושם <code>usedBy</code> ו-<code>usedAt</code>, ואחריו הקוד לא עובד. לקוד חדש מוחקים את המסמך ויוצרים אותו שוב</td></tr>
+      <tr><td><code>users</code></td><td>המחובר יוצר <b>רק את עצמו</b> כקב"ט פעיל, או משנה לעצמו <code>role</code> ו-<code>active</code>, ורק יחד עם ניצול הקוד</td></tr>
+      <tr><td><code>userPrivate</code>, <code>audit</code></td><td>רישום הפרטים והפעולה של עצמו, באותו batch בלבד</td></tr>
+    </tbody>
+  </table>
+  <p><b>חייבים להידחות:</b> בלי קוד, קוד שגוי, קצר או מנוצל, הקמה של אדם אחר, שני אנשים עם אותו קוד, וכל קריאה של הקוד. שומר או מושבת בלי קוד לא יכולים לשנות לעצמם תפקיד.</p>
   <h3>בדיקות קבועות</h3>
   <ul class="tight">
     <li>חבילת Node עם <code>@firebase/rules-unit-testing</code>, שרצה באמולטור בלי חיבור לפרויקט. הרצה: <code>npm ci</code> ואז <code>npm run test:rules</code> בתיקייה <code>firebase</code>.</li>
@@ -306,17 +350,19 @@
       <tr><td class="id">3</td><td>יצירת מסד Firestore: ‏Standard, מסד ברירת המחדל, אזור <code>me-west1</code> (תל אביב), מצב נעול. <b>אי אפשר לשנות אזור אחר כך</b> (Q-DB-5)</td><td>כמאל, בקונסול</td></tr>
       <tr><td class="id">4</td><td>רישום אפליקציית Android ‏<code>com.kamaltareef.guards_security_system</code>, והעתקת ערכי החיבור לקובץ המקומי</td><td>כמאל, או Claude באישור</td></tr>
       <tr><td class="id">5</td><td>פריסת הכללים, אחרי שכל בדיקות האמולטור עברו</td><td>Claude, באישור נפרד</td></tr>
-      <tr><td class="id">6</td><td>יצירת הקב"ט הראשון ונתוני ההתחלה</td><td>Claude, באישור נפרד לכל סוג</td></tr>
+      <tr><td class="id">6</td><td>יצירת קוד הקמה ושמירתו ב-<code>setup/officer</code>, לפי הוראות מדויקות. Claude לא רואה את הקוד</td><td>כמאל, בקונסול</td></tr>
+      <tr><td class="id">7</td><td>הקמת הקב"ט הראשון ב-S-32, עם פרטים מומצאים</td><td>כמאל, בטלפון</td></tr>
+      <tr><td class="id">8</td><td>מפתח שירות לתיקייה מחוץ לפרויקט, טעינת נתוני האתר בשם הקב"ט, וביטול המפתח</td><td>כמאל: המפתח. Claude: הטעינה, באישור נפרד</td></tr>
     </tbody>
   </table>
   <h3>הקב"ט הראשון ונתוני ההתחלה</h3>
-  <p>הכללים מתירים רק לקב"ט לרשום משתמשים, ואת <code>maps</code>, <code>areas</code> ו-<code>layers</code> אף אחד לא כותב מהאפליקציה. לכן ההקמה היא בסקריפט עם הרשאת ניהול, שעוקפת את הכללים. מפתח השירות נשמר <b>מחוץ לתיקיית הפרויקט</b>, וכמאל מבטל אותו בקונסול בסיום.</p>
+  <p>הכללים מתירים רק לקב"ט לרשום משתמשים, ואת <code>maps</code>, <code>areas</code> ו-<code>layers</code> אף אחד לא כותב מהאפליקציה. את הקב"ט הראשון מקימים באפליקציה (S-32). את נתוני האתר טוען סקריפט עם הרשאת ניהול, שעוקפת את הכללים. מפתח השירות נשמר <b>מחוץ לתיקיית הפרויקט</b>, וכמאל מבטל אותו בקונסול בסיום.</p>
   <table>
     <thead><tr><th style="width:32%">נתונים</th><th>מקור</th></tr></thead>
     <tbody>
       <tr><td><code>maps</code>, <code>mapImages</code>, <code>areas</code>, <code>layers</code>, <code>points</code></td><td><code>mock_map_data.dart</code> ו-<code>site-mock.jpg</code>, בייצוא אוטומטי, כדי שלא יהיו שני מקורות</td></tr>
       <tr><td><code>checkpoints</code>, <code>patrolMarkers</code> והקודים</td><td>קודים <b>אקראיים חדשים</b>. הקודים שב-<code>mock_checkpoints.dart</code> פורסמו במאגר הציבורי, ומי שמכיר אותם יכול "לסרוק" בלי להיות בנקודה</td></tr>
-      <tr><td>משתמשים</td><td>קב"ט אחד בסקריפט. את השומרים רושם הקב"ט באפליקציה, וזו גם בדיקה של הרישום</td></tr>
+      <tr><td>משתמשים</td><td>הקב"ט מוקם ב-S-32, והשאלות עליו יורדות מהסקריפט. בלי קב"ט פעיל הסקריפט לא טוען את האתר. את השומרים רושם הקב"ט באפליקציה, וזו גם בדיקה של הרישום</td></tr>
       <tr><td><code>checklist/main</code></td><td>לא נטען: האפליקציה מציגה את ברירת המחדל עד שהקב"ט שומר</td></tr>
     </tbody>
   </table>
@@ -336,7 +382,7 @@
 
 <section class="sec">
   <div class="sec-h"><span class="num">11</span><h2>תוכנית מימוש ובדיקות</h2></div>
-  <p>עד D5 הכול מקומי, ולא נוגעים בפרויקט האמיתי. בסוף כל שלב <code>flutter test</code> עובר ו-<code>flutter analyze</code> נקי. commit, ‏push ו-PR רק כשכמאל מבקש.</p>
+  <p>עד D6.1 הכול מקומי, ולא נוגעים בפרויקט האמיתי. בסוף כל שלב <code>flutter test</code> עובר ו-<code>flutter analyze</code> נקי. commit, ‏push ו-PR רק כשכמאל מבקש.</p>
   <table>
     <thead><tr><th class="id">#</th><th style="width:17%">שלב</th><th>מה עושים</th><th style="width:33%">איך יודעים שהוא גמור</th></tr></thead>
     <tbody>
@@ -345,8 +391,9 @@
       <tr><td class="id">D3</td><td>מפה ונתוני התחלה <span class="pill now">הושלם</span></td><td>סקריפט הנתונים על האמולטור, המפה והתמונה, נקודות, ברקודים ומשתמשים</td><td>לשוניות המפה, השכבות והשומרים, ומסך הקוד; הרצה שנייה של הסקריפט לא משנה כלום</td></tr>
       <tr><td class="id">D4</td><td>דיווחים ויומן <span class="pill now">הושלם</span></td><td>דיווחים, תמונות, תיקונים, צ'ק ליסט, והתור מול המטמון</td><td>US-DB-2 ו-US-DB-3 מול האמולטור</td></tr>
       <tr><td class="id">D5</td><td>סיורים ויציאה <span class="pill now">הושלם</span></td><td>סיור מלא, עם ובלי קליטה, ויציאה שמוחקת את המטמון</td><td>סיור עד ברקוד הסיום; משתמש שני באותו טלפון לא רואה שאריות</td></tr>
-      <tr><td class="id">D6</td><td>הפרויקט האמיתי</td><td>צעדי ההקמה בסעיף 10, כל אחד באישור</td><td>כניסה של הקב"ט, וכל השאילתות עובדות בלי אינדקס חסר</td></tr>
-      <tr><td class="id">D7</td><td>בדיקה בשני מכשירים</td><td>הרשימה למטה, ועדכון <code>CLAUDE.md</code>, ‏README, המסמך הזה והמסמך הראשי</td><td><span class="ltr">US-DB-1 – US-DB-5</span>, <span class="ltr">M-DB-1 – M-DB-5</span></td></tr>
+      <tr><td class="id">D6.1</td><td>הקמת האתר <span class="pill now">הושלם</span></td><td>S-32, התוספת לכללים ובדיקות, מול השרת המדומה ומול Firebase מקומי</td><td>US-DB-6 מול האמולטור; כל המקרים שבסעיף 9 נדחים</td></tr>
+      <tr><td class="id">D6.2</td><td>הפרויקט האמיתי</td><td>צעדי ההקמה בסעיף 10, כל אחד באישור</td><td>כניסה של הקב"ט, וכל השאילתות עובדות בלי אינדקס חסר</td></tr>
+      <tr><td class="id">D7</td><td>בדיקה בשני מכשירים</td><td>הרשימה למטה, ועדכון <code>CLAUDE.md</code>, ‏README, המסמך הזה והמסמך הראשי</td><td><span class="ltr">US-DB-1 – US-DB-6</span>, <span class="ltr">M-DB-1 – M-DB-5</span></td></tr>
     </tbody>
   </table>
   <h3>שלוש שכבות של בדיקות אוטומטיות</h3>
@@ -388,6 +435,7 @@
       <tr><td class="id">Q-DB-4</td><td><b>יציאה עם כתיבות שעוד לא נשלחו:</b> להרחיב את האזהרה הקיימת גם לכתיבות שבמטמון?</td><td><b>כן.</b> אחרת דיווח בלי תמונות שנכתב בלי קליטה נמחק ביציאה בלי אזהרה.</td></tr>
       <tr><td class="id">Q-DB-5</td><td><b>אזור המסד:</b> <code>me-west1</code> (תל אביב)?</td><td><b>כן.</b> הקרוב ביותר, וכמו באפיון המקורי. ההחלטה סופית.</td></tr>
       <tr><td class="id">Q-DB-6</td><td><b>המכשיר השני:</b> הטלפון של מריה או אמולטור אנדרואיד?</td><td><b>אמולטור לפיתוח, וטלפון שני בבדיקה הסופית</b>, כדי לבדוק מצלמה וקליטה אמיתיות.</td></tr>
+      <tr><td class="id">Q-DB-7</td><td><b>איך נרשם הקב"ט הראשון?</b> מהאפליקציה עם קוד, בסקריפט, או ידנית בקונסול</td><td><b>מהאפליקציה, עם קוד חד-פעמי</b> (כמאל, 1.1.2027), כולל תוספת ל-<code>firestore.rules</code>. דף ניהול במחשב נשקל ונדחה.</td></tr>
     </tbody>
   </table>
   <table>
@@ -400,6 +448,7 @@
       <tr><td class="id">R-DB-5</td><td>כתיבה שנדחתה אחרי סגירה נעלמת בלי הודעה, למשל הערה מעל 2,000 תווים (פער 20).</td><td>מקבלים בגרסה הזו. הטופס בודק את רוב התנאים לפני השמירה.</td></tr>
       <tr><td class="id">R-DB-6</td><td>המכסה היומית נגמרת באמצע בדיקות.</td><td>פיתוח מול האמולטור, שאין בו מכסה; מעקב ב-D7.</td></tr>
       <tr><td class="id">R-DB-7</td><td>אין גיבוי: מחיקה בטעות בפרויקט היא סופית.</td><td>הנתונים מומצאים, והסקריפט בונה אותם מחדש. לפני נתונים אמיתיים צריך פתרון גיבוי.</td></tr>
+      <tr><td class="id">R-DB-8</td><td>קוד ההקמה מגיע למישהו אחר לפני שנוצל, והוא נעשה קב"ט.</td><td>יוצרים את הקוד רק כשמקימים, ושולחים בפרטי. קוד שלא נוצל מוחקים בקונסול. הקמה זרה נראית ב"שינויים אחרונים".</td></tr>
     </tbody>
   </table>
 </section>

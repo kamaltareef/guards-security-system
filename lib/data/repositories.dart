@@ -42,6 +42,25 @@ abstract interface class AuthRepository {
   Future<String> accountUid(String email, String password);
 }
 
+/// הקמת האתר (FR-54.21 – FR-54.26): הקב"ט הראשון, או שחזור גישה.
+abstract interface class SetupRepository {
+  /// רושם את בעל החשבון כקב"ט פעיל ומנצל את הקוד, הכול יחד. חשבון הכניסה
+  /// נוצר אם עוד אין, והמופע הראשי לא מתחבר. משתמש שכבר רשום מקבל רק תפקיד
+  /// והפעלה, והשם והפרטים שלו נשארים.
+  ///
+  /// נכשל עם [AuthFailure], או עם [DataFailure]: `permission-denied` (קוד
+  /// שגוי, מנוצל או שלא הוגדר) ו-`already-exists` (כבר קב"ט פעיל; הקוד לא
+  /// נוצל).
+  Future<void> setUpOfficer({
+    required String email,
+    required String password,
+    required String name,
+    required String idNumber,
+    required String phone,
+    required String code,
+  });
+}
+
 /// `users` ו-`userPrivate`.
 abstract interface class UsersRepository {
   /// `users/{uid}` בזמן אמת. `null` אם המסמך לא קיים.

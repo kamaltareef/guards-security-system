@@ -95,9 +95,14 @@ class _Live<T> {
   });
 }
 
+/// קוד ההקמה של השרת המדומה ושל האמולטור המקומי (`seed.mjs`). בפרויקט האמיתי
+/// הקוד אקראי, ולא נשמר במאגר.
+const mockSetupCode = 'TEST-TEST-TEST-TEST';
+
 class MockBackend
     implements
         AuthRepository,
+        SetupRepository,
         UsersRepository,
         MapRepository,
         ReportsRepository,
@@ -200,6 +205,68 @@ class MockBackend
         password: password ?? idToPassword(idNumber),
         uid: 'u-new-${_nextUid++}',
       );
+
+  /// `setup/officer`: הקוד שעוד לא נוצל, או `null`.
+  String? setupCode = mockSetupCode;
+
+  @override
+  Future<void> setUpOfficer({
+    required String email,
+    required String password,
+    required String name,
+    required String idNumber,
+    required String phone,
+    required String code,
+  }) async {
+    await _authNetwork();
+    final account = _accounts[email] ??= (
+      password: password,
+      uid: 'u-new-${_nextUid++}',
+    );
+    if (account.password != password) {
+      throw const AuthFailure('auth/invalid-credential');
+    }
+    final uid = account.uid;
+    await _readServer();
+    final live = _profiles[uid] ??= _Live(null);
+    final before = live.value;
+    if (before != null && before.active && before.role == Role.officer) {
+      throw const DataFailure('already-exists');
+    }
+    final now = _now();
+    final user = {
+      'name': before?.name ?? name,
+      'role': Role.officer.value,
+      'active': true,
+      'createdAt': now,
+      'createdBy': uid,
+    };
+    final private = {'idNumber': idNumber, 'phone': phone};
+    final ok =
+        setupCode != null &&
+        code == setupCode &&
+        _validProfile(user) &&
+        RegExp(r'^[0-9]{9}$').hasMatch(idNumber) &&
+        _validPhone(private);
+    if (!ok) throw const DataFailure('permission-denied');
+    setupCode = null;
+    live.value = Profile.fromDoc(uid, user);
+    if (before == null) {
+      _private[uid] = private;
+      createdStamps[uid] = (by: uid, at: now);
+    }
+    final actor = live.value!.name;
+    _addAudit(
+      AuditWrite(
+        action: before == null ? AuditAction.create : AuditAction.update,
+        actorUid: uid,
+        actorName: actor,
+        targetUid: uid,
+        targetName: actor,
+      ),
+      now,
+    );
+  }
 
   Future<void> _authNetwork() async {
     if (!_up) throw const AuthFailure('auth/network-request-failed');
@@ -1186,11 +1253,11 @@ class MockBackend
     for (final e in mockMarkerCodes.entries)
       if (registeredMarkers.contains(e.key))
         e.key: {
-        'kind': e.key.value,
-        'codeHash': checkpointCodeHash(e.value),
-        'updatedBy': 'u-officer',
-        'updatedAt': DateTime(2026, 12),
-      },
+          'kind': e.key.value,
+          'codeHash': checkpointCodeHash(e.value),
+          'updatedBy': 'u-officer',
+          'updatedAt': DateTime(2026, 12),
+        },
   };
   late final _markerCodes = <MarkerKind, String>{
     for (final e in mockMarkerCodes.entries)

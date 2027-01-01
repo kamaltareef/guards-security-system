@@ -6,7 +6,8 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --config ../firebase.json --project demo-nightguard --only firestore \"node --test test/*.test.mjs\"",
     "emulators": "firebase emulators:start --config ../firebase.json --project demo-nightguard --only auth,firestore",
-    "seed": "node seed/seed.mjs"
+    "seed": "node seed/seed.mjs",
+    "setup-code": "node seed/setup-code.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

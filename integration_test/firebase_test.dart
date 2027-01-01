@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guards_security_system/core/ids.dart';
 import 'package:guards_security_system/data/backend.dart';
 import 'package:guards_security_system/data/firebase/firebase_auth_repository.dart';
+import 'package:guards_security_system/data/firebase/firebase_setup_repository.dart';
 import 'package:guards_security_system/data/firebase/firebase_start.dart';
 import 'package:guards_security_system/data/firebase/firestore_checklist_repository.dart';
 import 'package:guards_security_system/data/firebase/firestore_checkpoint_repository.dart';
@@ -16,7 +20,32 @@ import 'package:integration_test/integration_test.dart';
 import '../test/contract/accounts_contract.dart';
 import '../test/contract/patrols_contract.dart';
 import '../test/contract/reports_contract.dart';
+import '../test/contract/setup_contract.dart';
 import '../test/contract/site_contract.dart';
+
+/// קוד הקמה חדש, כמו מנהל המערכת בקונסול. ההרשאה `owner` קיימת רק באמולטור.
+Future<void> _issueCode(String code) async {
+  final client = HttpClient();
+  final url = Uri.parse(
+    'http://127.0.0.1:8080/v1/projects/demo-nightguard/databases/(default)'
+    '/documents/setup/officer',
+  );
+  final request = await client.patchUrl(url);
+  request.headers
+    ..set('Authorization', 'Bearer owner')
+    ..contentType = ContentType.json;
+  request.write(
+    jsonEncode({
+      'fields': {
+        'code': {'stringValue': code},
+      },
+    }),
+  );
+  final response = await request.close();
+  await response.drain<void>();
+  client.close();
+  expect(response.statusCode, 200);
+}
 
 /// אותן בדיקות חוזה, מול Firebase באמולטור המקומי. תמיד האמולטור, ולא לפי
 /// `NG_BACKEND`, כדי שלא ירוצו אף פעם על הפרויקט האמיתי. ההרצה: `firebase/README.md`.
@@ -50,6 +79,17 @@ void main() {
         patrols: FirestorePatrolRepository(),
         reports: FirestoreReportsRepository(),
         checklist: FirestoreChecklistRepository(),
+      ),
+    );
+  });
+
+  group('setup', () {
+    setupContract(
+      () => (
+        auth: FirebaseAuthRepository(),
+        users: FirestoreUsersRepository(),
+        setup: FirebaseSetupRepository(),
+        issue: _issueCode,
       ),
     );
   });

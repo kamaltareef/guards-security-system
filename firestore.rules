@@ -23,6 +23,29 @@ service cloud.firestore {
       return canUseApp() && me().role == 'officer';
     }
 
+    // הקמת האתר (FR-54.21, הרחבה מכוונת): הקב"ט הראשון, או שחזור גישה, עם קוד
+    // חד-פעמי שנשמר בקונסול ב-setup/officer. נכון רק באותו batch שמנצל את הקוד:
+    // לפניו הוא עוד לא נוצל, ואחריו הוא רשום על המשתמש הזה.
+    function usesSetupCode(uid) {
+      return signedIn() && request.auth.uid == uid
+        && !('usedBy' in get(/databases/$(database)/documents/setup/officer).data)
+        && getAfter(/databases/$(database)/documents/setup/officer).data.get('usedBy', '') == uid;
+    }
+
+    // אף אחד לא קורא את הקוד. entered הוא מה שהוקלד: השוואה של code עצמו הייתה
+    // עוברת תמיד, כי בעדכון השדה השמור נשאר במסמך גם בלי לשלוח אותו.
+    match /setup/officer {
+      allow update: if signedIn()
+        && !('usedBy' in resource.data)
+        && resource.data.code.matches('^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$')
+        && request.resource.data.entered == resource.data.code
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entered', 'usedBy', 'usedAt'])
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.usedAt == request.time
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'officer'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
     match /users/{uid} {
       // כל משתמש קורא את המסמך של עצמו גם כשהוא לא פעיל, כדי שהאפליקציה תדע לנתק אותו.
       allow read: if (signedIn() && request.auth.uid == uid) || isOfficer();
@@ -41,6 +64,20 @@ service cloud.firestore {
         && request.resource.data.active is bool
         && (uid != request.auth.uid
           || (request.resource.data.role == resource.data.role && request.resource.data.active == resource.data.active));
+      // הקמת האתר: המחובר יוצר רק את עצמו, כקב"ט פעיל.
+      allow create: if usesSetupCode(uid)
+        && request.resource.data.keys().hasOnly(['name', 'role', 'active', 'createdAt', 'createdBy'])
+        && validProfile(request.resource.data)
+        && request.resource.data.role == 'officer'
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == uid
+        && existsAfter(/databases/$(database)/documents/userPrivate/$(uid));
+      // שחזור גישה: משתמש קיים הופך לקב"ט פעיל. השם לא משתנה.
+      allow update: if usesSetupCode(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'active'])
+        && request.resource.data.role == 'officer'
+        && request.resource.data.active == true;
     }
 
     function validProfile(u) {
@@ -58,6 +95,10 @@ service cloud.firestore {
       allow update: if isOfficer()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone'])
         && validPhone(request.resource.data);
+      allow create: if usesSetupCode(uid)
+        && request.resource.data.keys().hasOnly(['idNumber', 'phone'])
+        && request.resource.data.idNumber is string && request.resource.data.idNumber.matches('^[0-9]{9}$')
+        && validPhone(request.resource.data);
     }
 
     function validPhone(p) {
@@ -74,6 +115,15 @@ service cloud.firestore {
         && request.resource.data.actorName == me().name
         && request.resource.data.targetUid is string
         && request.resource.data.targetName is string
+        && request.resource.data.at == request.time;
+      // הקמת האתר: הקב"ט החדש רושם את עצמו.
+      allow create: if usesSetupCode(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['action', 'actorUid', 'actorName', 'targetUid', 'targetName', 'at'])
+        && request.resource.data.action in ['user.create', 'user.update']
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.targetUid == request.auth.uid
+        && request.resource.data.actorName == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.name
+        && request.resource.data.targetName == request.resource.data.actorName
         && request.resource.data.at == request.time;
     }
 

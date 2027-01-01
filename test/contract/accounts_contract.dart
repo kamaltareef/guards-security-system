@@ -17,7 +17,7 @@ const _guardId = '000000026';
 const _inactiveId = '000000034';
 
 /// ת.ז מומצאת ותקינה שעוד לא רשומה, כדי שאפשר יהיה להריץ שוב ושוב.
-String _newId() {
+String newId() {
   final random = Random();
   while (true) {
     final id = normalizeIsraeliId('${100000000 + random.nextInt(899999999)}');
@@ -25,7 +25,7 @@ String _newId() {
   }
 }
 
-Future<String> _code(Future<Object?> f) async {
+Future<String> codeOf(Future<Object?> f) async {
   try {
     await f;
   } on AuthFailure catch (e) {
@@ -82,13 +82,13 @@ void accountsContract(Accounts Function() open) {
   // הקוד משתנה לפי ההגדרות של הפרויקט (`user-not-found`, `wrong-password` או
   // `invalid-credential`), ולכן בודקים את ההודעה שהשומר רואה.
   test('an unknown id or a wrong password: not registered', () async {
-    final id = _newId();
+    final id = newId();
     for (final f in [
       () => auth.signIn(idToEmail(id), idToPassword(id)),
       () => auth.signIn(idToEmail(_guardId), 'wrong-password'),
     ]) {
       expect(
-        loginError(AuthFailure(await _code(f()))),
+        loginError(AuthFailure(await codeOf(f()))),
         'תעודת הזהות לא רשומה במערכת. לרישום פנו לקב"ט.',
       );
     }
@@ -105,7 +105,7 @@ void accountsContract(Accounts Function() open) {
   });
 
   test('an account without a profile: null', () async {
-    final id = _newId();
+    final id = newId();
     await auth.createAccount(idToEmail(id), idToPassword(id));
     expect(await users.watchProfile(await signIn(id)).first, isNull);
   });
@@ -114,7 +114,7 @@ void accountsContract(Accounts Function() open) {
     'registering keeps the officer signed in; the guard can enter',
     () async {
       await signIn(_officerId);
-      final id = _newId();
+      final id = newId();
       final uid = await register(id);
       expect(await auth.uidChanges().first, 'u-officer');
       expect(await users.userExists(uid), isTrue);
@@ -133,11 +133,11 @@ void accountsContract(Accounts Function() open) {
 
   test('a registration that was cut: the same account is used again', () async {
     await signIn(_officerId);
-    final id = _newId();
+    final id = newId();
     final uid = await auth.createAccount(idToEmail(id), idToPassword(id));
     expect(await users.userExists(uid), isFalse);
     expect(
-      await _code(auth.createAccount(idToEmail(id), idToPassword(id))),
+      await codeOf(auth.createAccount(idToEmail(id), idToPassword(id))),
       'auth/email-already-in-use',
     );
     expect(await auth.accountUid(idToEmail(id), idToPassword(id)), uid);
@@ -150,7 +150,7 @@ void accountsContract(Accounts Function() open) {
 
   test('edit, remove the phone, deactivate and activate', () async {
     await signIn(_officerId);
-    final uid = await register(_newId());
+    final uid = await register(newId());
     await users.updateUser(
       uid: uid,
       name: 'שם אחר',
@@ -181,7 +181,7 @@ void accountsContract(Accounts Function() open) {
 
   test('a deactivated user hears it while signed in', () async {
     await signIn(_officerId);
-    final id = _newId();
+    final id = newId();
     final uid = await register(id);
     final seen = users.watchProfile(uid).map((p) => p!.active).take(2).toList();
     await users.watchProfile(uid).first;
@@ -199,14 +199,14 @@ void accountsContract(Accounts Function() open) {
     // לכן מחכים לתשובת השרת, ולא בודקים רק את הערך הראשון.
     for (final list in [users.watchUsers(), users.watchAudit()]) {
       expect(
-        await _code(list.forEach((_) {}).timeout(const Duration(seconds: 5))),
+        await codeOf(list.forEach((_) {}).timeout(const Duration(seconds: 5))),
         'permission-denied',
       );
     }
-    expect(await _code(users.loadPrivate('u-guard2')), 'permission-denied');
-    expect(await _code(users.userExists('u-guard2')), 'permission-denied');
+    expect(await codeOf(users.loadPrivate('u-guard2')), 'permission-denied');
+    expect(await codeOf(users.userExists('u-guard2')), 'permission-denied');
     expect(
-      await _code(
+      await codeOf(
         users.setUserActive(
           uid: 'u-guard2',
           active: false,

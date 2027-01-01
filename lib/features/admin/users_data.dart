@@ -24,6 +24,10 @@ class AppError implements Exception {
   String toString() => 'AppError($message)';
 }
 
+const accountTaken =
+    'כבר קיים חשבון כניסה לתעודת הזהות הזו, ואי אפשר להשתמש בו. '
+    'פנו למי שמתחזק את המערכת.';
+
 const offlineMessage = 'אין חיבור לרשת. נסו שוב כשיש קליטה.';
 
 /// `errorMessage`.
@@ -136,10 +140,7 @@ class UserAdmin {
     try {
       return await auth.accountUid(email, password);
     } on AuthFailure {
-      throw const AppError(
-        'כבר קיים חשבון כניסה לתעודת הזהות הזו, ואי אפשר להשתמש בו. '
-        'פנו למי שמתחזק את המערכת.',
-      );
+      throw const AppError(accountTaken);
     }
   }
 

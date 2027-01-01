@@ -227,7 +227,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 </style>
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.7"; } @bottom-left { content: "1.1.2027"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.8"; } @bottom-left { content: "1.1.2027"; } }
 </style>
 </head>
 <body>
@@ -262,7 +262,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <div class="cover-en">Feature PRD · Firebase</div>
   </div>
   <div class="cover-meta">
-    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D6.1 מתוך D7)</span></div></div>
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D6 מתוך D7)</span></div></div>
     <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · אבן דרך M7</div></div>
     <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-54 (חדשה)</div></div>
     <div class="meta"><div class="k">מסכים חדשים</div><div class="v ltr">S-32</div></div>
@@ -280,7 +280,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <tr><td class="id">1.4</td><td>1.1.2027</td><td><b>D4 הושלם:</b> הדיווחים, התמונות, התיקונים, היומן והצ'ק ליסט מול Firebase מקומי, והתור מול המטמון (סעיף 8). 25 בדיקות חוזה ו-4 בדיקות ניתוק עוברות על הטלפון. ביד נבדקו US-DB-2 (הדיווח נשלח מהמחשב, לא מטלפון שני) ו-US-DB-3, בלי הסיור, שמתחבר ב-D5.</td></tr>
     <tr><td class="id">1.5</td><td>1.1.2027</td><td><b>D5 הושלם:</b> הסיורים מול Firebase מקומי, ויציאה שמחכה, מזהירה ומוחקת את המטמון (סעיף 8). 30 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקו סיור שנסגר באמצע והסתיים בלי קליטה, ויציאה וכניסה של משתמש אחר. נבדק במכשיר אנדרואיד וירטואלי; בטלפון עוד לא.</td></tr>
     <tr><td class="id">1.6</td><td>1.1.2027</td><td><b>הקמת האתר מתוך האפליקציה</b> (כמאל בחר): הקב"ט הראשון ושחזור גישה, עם קוד חד-פעמי (S-32, <span class="ltr">FR-54.21 – FR-54.26</span>, US-DB-6) ותוספת לכללים (סעיף 9). D6 חולק ל-D6.1, מול Firebase מקומי, ול-D6.2, הפרויקט האמיתי. כמאל אישר, כולל התוספת לכללים.</td></tr>
-    <tr><td class="id">1.7</td><td>1.1.2027</td><td><b>D6.1 הושלם:</b> הקמת האתר עובדת מול השרת המדומה ומול Firebase מקומי. 58 בדיקות כללים (8 חדשות), 35 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקה הקמה של אתר ריק במכשיר אנדרואיד וירטואלי. הפרויקט האמיתי עוד לא נגענו בו.</td></tr></tbody>
+    <tr><td class="id">1.7</td><td>1.1.2027</td><td><b>D6.1 הושלם:</b> הקמת האתר עובדת מול השרת המדומה ומול Firebase מקומי. 58 בדיקות כללים (8 חדשות), 35 בדיקות חוזה ו-7 בדיקות ניתוק עוברות, וביד נבדקה הקמה של אתר ריק במכשיר אנדרואיד וירטואלי. הפרויקט האמיתי עוד לא נגענו בו.</td></tr>
+    <tr><td class="id">1.8</td><td>1.1.2027</td><td><b>D6.2 הושלם:</b> <span class="ltr">nightguard-8e781</span> באוויר, בתוכנית Spark. הכללים פרוסים, כמאל הקים את הקב"ט הראשון מהטלפון, נתוני האתר המומצאים נטענו, ומפתח השירות בוטל. בטלפון (Samsung) כל שש הלשוניות נטענות, בלי אינדקס חסר. כתיבה של דיווח, סיור ושומר לפרויקט האמיתי תיבדק ב-D7.</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -633,7 +634,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
       <tr><td class="id">D4</td><td>דיווחים ויומן <span class="pill now">הושלם</span></td><td>דיווחים, תמונות, תיקונים, צ'ק ליסט, והתור מול המטמון</td><td>US-DB-2 ו-US-DB-3 מול האמולטור</td></tr>
       <tr><td class="id">D5</td><td>סיורים ויציאה <span class="pill now">הושלם</span></td><td>סיור מלא, עם ובלי קליטה, ויציאה שמוחקת את המטמון</td><td>סיור עד ברקוד הסיום; משתמש שני באותו טלפון לא רואה שאריות</td></tr>
       <tr><td class="id">D6.1</td><td>הקמת האתר <span class="pill now">הושלם</span></td><td>S-32, התוספת לכללים ובדיקות, מול השרת המדומה ומול Firebase מקומי</td><td>US-DB-6 מול האמולטור; כל המקרים שבסעיף 9 נדחים</td></tr>
-      <tr><td class="id">D6.2</td><td>הפרויקט האמיתי</td><td>צעדי ההקמה בסעיף 10, כל אחד באישור</td><td>כניסה של הקב"ט, וכל השאילתות עובדות בלי אינדקס חסר</td></tr>
+      <tr><td class="id">D6.2</td><td>הפרויקט האמיתי <span class="pill now">הושלם</span></td><td>צעדי ההקמה בסעיף 10, כל אחד באישור</td><td>כניסה של הקב"ט, וכל השאילתות עובדות בלי אינדקס חסר</td></tr>
       <tr><td class="id">D7</td><td>בדיקה בשני מכשירים</td><td>הרשימה למטה, ועדכון <code>CLAUDE.md</code>, ‏README, המסמך הזה והמסמך הראשי</td><td><span class="ltr">US-DB-1 – US-DB-6</span>, <span class="ltr">M-DB-1 – M-DB-5</span></td></tr>
     </tbody>
   </table>

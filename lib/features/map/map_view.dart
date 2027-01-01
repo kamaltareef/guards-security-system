@@ -24,9 +24,10 @@ const _mask = Color(0x9E081018); // #081018 בשקיפות 62%
 const _cardRadius = 16.0; // הפינות של כרטיס המפה
 
 class MapView extends StatefulWidget {
-  const MapView({super.key, required this.data});
+  const MapView({super.key, required this.data, required this.image});
 
   final MapData data;
+  final ImageProvider image;
 
   @override
   State<MapView> createState() => _MapViewState();
@@ -502,7 +503,7 @@ class _MapViewState extends State<MapView>
                 overlayImages: [
                   OverlayImage(
                     bounds: imageBounds(_site.width, _site.height),
-                    imageProvider: AssetImage(_site.image),
+                    imageProvider: widget.image,
                   ),
                 ],
               ),

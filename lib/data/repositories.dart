@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart' show ImageProvider;
+
 import '../features/checklist/models.dart';
 import '../features/map/models.dart';
 import '../features/patrol/models.dart';
@@ -38,6 +40,25 @@ abstract interface class AuthRepository {
   /// `signInWithEmailAndPassword` במופע נפרד: ה-uid של חשבון קיים, בלי לנתק את
   /// המחובר. נכשל עם [AuthFailure].
   Future<String> accountUid(String email, String password);
+}
+
+/// הקמת האתר (FR-54.21 – FR-54.26): הקב"ט הראשון, או שחזור גישה.
+abstract interface class SetupRepository {
+  /// רושם את בעל החשבון כקב"ט פעיל ומנצל את הקוד, הכול יחד. חשבון הכניסה
+  /// נוצר אם עוד אין, והמופע הראשי לא מתחבר. משתמש שכבר רשום מקבל רק תפקיד
+  /// והפעלה, והשם והפרטים שלו נשארים.
+  ///
+  /// נכשל עם [AuthFailure], או עם [DataFailure]: `permission-denied` (קוד
+  /// שגוי, מנוצל או שלא הוגדר) ו-`already-exists` (כבר קב"ט פעיל; הקוד לא
+  /// נוצל).
+  Future<void> setUpOfficer({
+    required String email,
+    required String password,
+    required String name,
+    required String idNumber,
+    required String phone,
+    required String code,
+  });
 }
 
 /// `users` ו-`userPrivate`.
@@ -92,6 +113,10 @@ abstract interface class UsersRepository {
 abstract interface class MapRepository {
   /// כל נתוני המפה בזמן אמת. כתיבה של נקודה נראית מיד (המטמון של Firestore).
   Stream<MapData> watchMap();
+
+  /// תמונת המפה, לפי `SiteMap.image` (`mapImages/site`). קודם מהמטמון, ובמקביל
+  /// רענון שיוצג בפתיחה הבאה. נכשל עם [DataFailure] אם אין אף אחד מהם.
+  Future<ImageProvider> loadMapImage(String path);
 
   /// `doc(collection(db, 'points')).id`: 20 אותיות וספרות, בלי רשת.
   String newPointId();
@@ -199,6 +224,16 @@ abstract interface class CheckpointRepository {
 
   /// `getDoc(patrolMarkerCodes/{kind}).code`, להדפסה. רק קב"ט.
   Future<String?> loadMarkerCode(MarkerKind kind);
+}
+
+/// מה ששמור בטלפון: נתונים שנקראו, וכתיבות שעוד לא הגיעו לשרת.
+abstract interface class LocalCache {
+  /// מחכה עד [wait] שהשרת יענה על כל הכתיבות שממתינות. `false`: נשארו כאלה.
+  Future<bool> settle(Duration wait);
+
+  /// מוחק הכול, גם כתיבות שלא נשלחו (FR-54.15). מאזינים פתוחים מפסיקים לקבל
+  /// נתונים, ולכן אחר כך טוענים מחדש (`cacheEpochProvider`).
+  Future<void> clear();
 }
 
 /// `patrols` (FR-43). כתיבה נראית מיד אצל המאזינים (`pending`), ובלי קליטה

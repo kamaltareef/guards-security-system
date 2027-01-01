@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guards_security_system/app/shell.dart';
 import 'package:guards_security_system/data/mock/mock_backend.dart';
 import 'package:guards_security_system/data/mock/mock_network.dart';
 import 'package:guards_security_system/features/reports/models.dart';
@@ -228,6 +229,62 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
     expect(app.backend.reportsOnServer, hasLength(1));
+  });
+
+  testWidgets('signing out with a write that was not sent asks too', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    app.network.online = false;
+    await _type(tester, 'problem');
+    await tester.enterText(find.byType(TextField).first, 'נורה שרופה');
+    await _send(tester);
+
+    await tester.tap(find.byKey(const Key('sign-out')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'יש פרטים ששמרת ועוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
+        'לצאת בכל זאת?',
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, find.byKey(const Key('confirm-ok')));
+    app.network.online = true;
+    await tester.pumpAndSettle();
+    expect(app.backend.reportsOnServer, isEmpty);
+  });
+
+  testWidgets('signing out waits for a slow server, and then does not ask', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    app.backend.serverReachable = false;
+    await _type(tester, 'problem');
+    await tester.enterText(find.byType(TextField).first, 'נורה שרופה');
+    final send = find.byKey(const Key('report-send'));
+    await tester.ensureVisible(send);
+    await tester.pumpAndSettle();
+    await tester.tap(send);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('sign-out')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('רגע, שולחים את מה שנשאר…'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    app.backend.serverReachable = true;
+    await tester.pumpAndSettle();
+    expect(find.text('דיווח חדש'), findsNothing);
+    expect(app.backend.reportsOnServer, hasLength(1));
+  });
+
+  test('what signing out deletes', () {
+    expect(unsentText(reports: 0, other: false), isNull);
+    expect(
+      unsentText(reports: 2, other: true),
+      'יש 2 דיווחים עם תמונות ופרטים נוספים שעוד לא נשלחו. '
+      'יציאה תמחק אותם מהטלפון. לצאת בכל זאת?',
+    );
   });
 
   testWidgets('signing out with queued reports asks first, then clears', (

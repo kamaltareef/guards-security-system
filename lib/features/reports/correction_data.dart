@@ -204,6 +204,15 @@ class CorrectionWrite {
   };
 }
 
+/// התיקון [c] כבר שמור: [server] הוא הגרסה שהוא יצר. קורה כשהשרת שמר, אבל
+/// התשובה לא הגיעה או שהכתיבה נשלחה פעמיים, ולכן הניסיון הנוסף נדחה (FR-54.14).
+bool isSaved(CorrectionWrite c, Report? server) =>
+    server != null &&
+    server.version == c.version &&
+    server.editedBy == c.editedBy &&
+    server.editReason == c.editReason &&
+    server.content == c.next;
+
 /// שינוי אחד בין שתי גרסאות. [before] ו-[after] `null` כשיש רק תיאור
 /// (תמונות שנוספו).
 typedef Change = ({String label, String? before, String? after});

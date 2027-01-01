@@ -16,14 +16,16 @@ import 'users_data.dart';
 // הלשונית "שומרים" (`UsersView.tsx` ו-`UserSheets.tsx` בסעיף 5.9), לקב"ט.
 
 /// `useUsers()`: ממוינים לפי שם.
-final usersProvider = StreamProvider<List<Profile>>(
-  (ref) => ref.watch(usersRepositoryProvider).watchUsers(),
-);
+final usersProvider = StreamProvider<List<Profile>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(usersRepositoryProvider).watchUsers();
+});
 
 /// `useAudit(20)`.
-final auditProvider = StreamProvider<List<AuditEntry>>(
-  (ref) => ref.watch(usersRepositoryProvider).watchAudit(),
-);
+final auditProvider = StreamProvider<List<AuditEntry>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(usersRepositoryProvider).watchAudit();
+});
 
 /// הפעולות של `api.ts`.
 final userAdminProvider = Provider<UserAdmin>(

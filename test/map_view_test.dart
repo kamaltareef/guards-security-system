@@ -28,7 +28,12 @@ void main() {
         theme: theme ?? darkTheme,
         home: Directionality(
           textDirection: TextDirection.rtl,
-          child: Scaffold(body: MapView(data: mockMapData)),
+          child: Scaffold(
+            body: MapView(
+              data: mockMapData,
+              image: AssetImage(mockMapData.site.image),
+            ),
+          ),
         ),
       ),
     );

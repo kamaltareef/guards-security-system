@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart';
+
 import '../../core/ids.dart';
 import '../../features/checklist/models.dart';
 import '../../features/map/mock_map_data.dart';
@@ -93,15 +95,21 @@ class _Live<T> {
   });
 }
 
+/// קוד ההקמה של השרת המדומה ושל האמולטור המקומי (`seed.mjs`). בפרויקט האמיתי
+/// הקוד אקראי, ולא נשמר במאגר.
+const mockSetupCode = 'TEST-TEST-TEST-TEST';
+
 class MockBackend
     implements
         AuthRepository,
+        SetupRepository,
         UsersRepository,
         MapRepository,
         ReportsRepository,
         ChecklistRepository,
         CheckpointRepository,
-        PatrolRepository {
+        PatrolRepository,
+        LocalCache {
   MockBackend({
     List<MockUser> users = mockUsers,
     this.latency = const Duration(milliseconds: 400),
@@ -197,6 +205,68 @@ class MockBackend
         password: password ?? idToPassword(idNumber),
         uid: 'u-new-${_nextUid++}',
       );
+
+  /// `setup/officer`: הקוד שעוד לא נוצל, או `null`.
+  String? setupCode = mockSetupCode;
+
+  @override
+  Future<void> setUpOfficer({
+    required String email,
+    required String password,
+    required String name,
+    required String idNumber,
+    required String phone,
+    required String code,
+  }) async {
+    await _authNetwork();
+    final account = _accounts[email] ??= (
+      password: password,
+      uid: 'u-new-${_nextUid++}',
+    );
+    if (account.password != password) {
+      throw const AuthFailure('auth/invalid-credential');
+    }
+    final uid = account.uid;
+    await _readServer();
+    final live = _profiles[uid] ??= _Live(null);
+    final before = live.value;
+    if (before != null && before.active && before.role == Role.officer) {
+      throw const DataFailure('already-exists');
+    }
+    final now = _now();
+    final user = {
+      'name': before?.name ?? name,
+      'role': Role.officer.value,
+      'active': true,
+      'createdAt': now,
+      'createdBy': uid,
+    };
+    final private = {'idNumber': idNumber, 'phone': phone};
+    final ok =
+        setupCode != null &&
+        code == setupCode &&
+        _validProfile(user) &&
+        RegExp(r'^[0-9]{9}$').hasMatch(idNumber) &&
+        _validPhone(private);
+    if (!ok) throw const DataFailure('permission-denied');
+    setupCode = null;
+    live.value = Profile.fromDoc(uid, user);
+    if (before == null) {
+      _private[uid] = private;
+      createdStamps[uid] = (by: uid, at: now);
+    }
+    final actor = live.value!.name;
+    _addAudit(
+      AuditWrite(
+        action: before == null ? AuditAction.create : AuditAction.update,
+        actorUid: uid,
+        actorName: actor,
+        targetUid: uid,
+        targetName: actor,
+      ),
+      now,
+    );
+  }
 
   Future<void> _authNetwork() async {
     if (!_up) throw const AuthFailure('auth/network-request-failed');
@@ -459,17 +529,21 @@ class MockBackend
   @override
   String newPointId() => _autoId();
 
+  /// התמונה המדומה היא קובץ בתוך האפליקציה.
+  @override
+  Future<ImageProvider> loadMapImage(String path) async => AssetImage(path);
+
   @override
   Future<void> setPoint(String id, PointWrite point) {
     final doc = point.toDoc();
     // כמו Firestore: הכתיבה המקומית נראית מיד, גם לפני הבדיקה של השרת.
-    final arrived = _localPoint(id, _pointOf(id, doc));
+    final arrived = _localPoint(id, MapPoint.fromDoc(id, doc));
     return _enqueue((now) {
       arrived();
       final ok =
           _isOfficer && _validPoint({...doc, 'updatedAt': now}, now: now);
       if (ok) {
-        _points[id] = _pointOf(id, doc);
+        _points[id] = MapPoint.fromDoc(id, doc);
         pointStamps[id] = (by: point.updatedBy, at: now);
       }
       _mapRev.value++;
@@ -488,21 +562,6 @@ class MockBackend
       return ok;
     });
   }
-
-  static MapPoint _pointOf(String id, Map<String, Object?> d) => MapPoint(
-    id: id,
-    areaId: d['areaId']! as String,
-    layerId: d['layerId']! as String,
-    subId: d['subId'] as String?,
-    x: d['x']! as int,
-    y: d['y']! as int,
-    name: d['name']! as String,
-    desc: d['desc']! as String,
-    details: [
-      for (final e in d['details']! as List)
-        (k: (e as Map<String, Object?>)['k']! as String, v: e['v']! as String),
-    ],
-  );
 
   bool get _isOfficer => _canUseApp && _me?.role == Role.officer;
 
@@ -838,6 +897,32 @@ class MockBackend
     return write.done.future;
   }
 
+  @override
+  Future<bool> settle(Duration wait) async {
+    if (_queue.isEmpty) return true;
+    try {
+      await _queue.last.done.future.timeout(wait);
+      return true;
+    } on TimeoutException {
+      return false;
+    } on DataFailure {
+      return true; // נדחתה, אבל כבר לא ממתינה.
+    }
+  }
+
+  /// כתיבות שלא נשלחו נמחקות, ומי שחיכה להן לא מקבל תשובה, כמו ב-Firestore.
+  @override
+  Future<void> clear() async {
+    _queue.clear();
+    _pendingPoints.clear();
+    _pendingReports.clear();
+    _pendingChecks.clear();
+    _pendingVersions.clear();
+    _pendingCheckpoints.clear();
+    _pendingMarkers.clear();
+    _pendingPatrols.clear();
+  }
+
   /// השרת זמין: יש רשת, ו-[serverReachable].
   bool get _up => network.online && _reachable.value;
 
@@ -862,6 +947,7 @@ class MockBackend
     try {
       while (_queue.isNotEmpty) {
         await _reachServer();
+        if (_queue.isEmpty) break; // המטמון נמחק בזמן ההמתנה.
         final write = _queue.removeAt(0);
         if (write.commit(_now())) {
           write.done.complete();
@@ -1167,11 +1253,11 @@ class MockBackend
     for (final e in mockMarkerCodes.entries)
       if (registeredMarkers.contains(e.key))
         e.key: {
-        'kind': e.key.value,
-        'codeHash': checkpointCodeHash(e.value),
-        'updatedBy': 'u-officer',
-        'updatedAt': DateTime(2026, 12),
-      },
+          'kind': e.key.value,
+          'codeHash': checkpointCodeHash(e.value),
+          'updatedBy': 'u-officer',
+          'updatedAt': DateTime(2026, 12),
+        },
   };
   late final _markerCodes = <MarkerKind, String>{
     for (final e in mockMarkerCodes.entries)

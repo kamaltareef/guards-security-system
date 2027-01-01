@@ -9,6 +9,7 @@ import '../../core/widgets/controls.dart';
 import '../../data/providers.dart';
 import '../../data/repositories.dart';
 import 'session.dart';
+import 'setup_screen.dart';
 
 // `Login.tsx` (סעיף 5.4 במפרט).
 
@@ -159,6 +160,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     key: const Key('login-submit'),
                     text: _busy ? 'מתחבר…' : 'כניסה',
                     onPressed: _busy ? null : _submit,
+                  ),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: Tappable(
+                      key: const Key('login-setup'),
+                      onTap: _busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const SetupScreen(),
+                              ),
+                            ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          'הקמת האתר',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: t.muted,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),

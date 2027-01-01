@@ -248,33 +248,81 @@ class _Header extends ConsumerWidget {
               color: t.ink,
             ),
           ),
-          GhostButton(
-            key: const Key('sign-out'),
-            onPressed: () => _logout(context, ref, waiting),
-            child: const Text('יציאה'),
-          ),
+          _SignOutButton(waiting: waiting),
         ],
       ),
     );
   }
+}
 
-  /// `logout`: אם יש דיווחים עם תמונות בתור, היציאה תמחק אותם, ושואלים קודם.
-  /// במקור `window.confirm`.
-  Future<void> _logout(BuildContext context, WidgetRef ref, int waiting) async {
-    if (waiting > 0) {
-      final what = waiting == 1 ? 'דיווח אחד' : '$waiting דיווחים';
-      final ok = await showConfirmDialog(
-        context,
-        text:
-            'יש $what עם תמונות שעוד לא נשלחו. יציאה תמחק אותם מהטלפון. '
-            'לצאת בכל זאת?',
-        confirm: 'יציאה',
-        danger: true,
-      );
-      if (!ok) return;
+/// "יציאה". היציאה מוחקת מהטלפון את מה שעוד לא נשלח: דיווחים עם תמונות בתור,
+/// וכתיבות במטמון. לכן קודם נותנים להן להישלח, ואם נשארו שואלים (FR-54.16).
+/// במקור `window.confirm`, ורק על התור.
+class _SignOutButton extends ConsumerStatefulWidget {
+  const _SignOutButton({required this.waiting});
+
+  /// כמה דיווחים עם תמונות בתור.
+  final int waiting;
+
+  @override
+  ConsumerState<_SignOutButton> createState() => _SignOutButtonState();
+}
+
+class _SignOutButtonState extends ConsumerState<_SignOutButton> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) => GhostButton(
+    key: const Key('sign-out'),
+    onPressed: _logout,
+    child: const Text('יציאה'),
+  );
+
+  Future<void> _logout() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final unsent = await _hasUnsent();
+      if (!mounted) return;
+      final text = unsentText(reports: widget.waiting, other: unsent);
+      if (text != null) {
+        final ok = await showConfirmDialog(
+          context,
+          text: text,
+          confirm: 'יציאה',
+          danger: true,
+        );
+        if (!ok || !mounted) return;
+      }
+      await ref.read(signOutProvider)();
+    } finally {
+      _busy = false;
     }
-    await ref.read(signOutProvider)();
   }
+
+  /// האם נשארו כתיבות במטמון. בלי קליטה אין למה לחכות, וגם סיור פעיל, שמסתיים
+  /// ביציאה, לא יגיע לשרת.
+  Future<bool> _hasUnsent() async {
+    final cache = ref.read(localCacheProvider);
+    final online = ref.read(networkProvider).online;
+    if (!online && ref.read(patrolControllerProvider) != null) return true;
+    if (await cache.settle(const Duration(milliseconds: 500))) return false;
+    if (!online) return true;
+    toast('רגע, שולחים את מה שנשאר…');
+    return !await cache.settle(const Duration(seconds: 10));
+  }
+}
+
+/// מה יימחק ביציאה, או `null` כשהכול נשלח. [reports]: דיווחים עם תמונות בתור.
+/// [other]: כתיבות אחרות שממתינות.
+String? unsentText({required int reports, required bool other}) {
+  const end = 'יציאה תמחק אותם מהטלפון. לצאת בכל זאת?';
+  if (reports == 0) {
+    return other ? 'יש פרטים ששמרת ועוד לא נשלחו. $end' : null;
+  }
+  final what = reports == 1 ? 'דיווח אחד' : '$reports דיווחים';
+  return 'יש $what עם תמונות${other ? ' ופרטים נוספים' : ''} '
+      'שעוד לא נשלחו. $end';
 }
 
 /// השם והתפקיד, ו"אין קליטה". כשאין מקום השם מתקצר, ו"אין קליטה" נשאר

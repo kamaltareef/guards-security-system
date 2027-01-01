@@ -251,10 +251,13 @@ class _RecordsState extends ConsumerState<_Records> {
   Widget build(BuildContext context) {
     // נשאר מחובר כל עוד הלשונית פתוחה, כדי שהטופס יידע מה כבר נקודת ביקורת.
     ref.watch(checkpointsProvider);
+    // התמונה נטענת מראש, כדי שהמיקום במפה ייפתח מיד.
+    final image = ref.watch(mapImageProvider);
     final e = _editing;
     if (e != null && e.placing) {
       return PlaceOnMap(
         data: _data,
+        image: image,
         layer: e.layer,
         draft: e.draft,
         point: e.point,

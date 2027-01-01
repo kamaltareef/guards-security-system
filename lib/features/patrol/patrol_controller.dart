@@ -31,14 +31,16 @@ final patrolStoreProvider = Provider<PatrolStore>(
 );
 
 /// נקודות הביקורת, בזמן אמת.
-final checkpointsProvider = StreamProvider<List<Checkpoint>>(
-  (ref) => ref.watch(checkpointRepositoryProvider).watchCheckpoints(),
-);
+final checkpointsProvider = StreamProvider<List<Checkpoint>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(checkpointRepositoryProvider).watchCheckpoints();
+});
 
 /// ברקוד ההתחלה וברקוד הסיום (FR-43.19, FR-43.20).
-final markersProvider = StreamProvider<List<PatrolMarker>>(
-  (ref) => ref.watch(checkpointRepositoryProvider).watchMarkers(),
-);
+final markersProvider = StreamProvider<List<PatrolMarker>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(checkpointRepositoryProvider).watchMarkers();
+});
 
 /// `patrols/{id}`. שומר אחר מקבל שגיאה (`permission-denied`).
 final patrolProvider = StreamProvider.autoDispose.family<Patrol?, String>(
@@ -48,8 +50,8 @@ final patrolProvider = StreamProvider.autoDispose.family<Patrol?, String>(
 /// כל כמה זמן בודקים אם הגיע הסוף האוטומטי (FR-43.10).
 const patrolCheckInterval = Duration(seconds: 30);
 
-/// כמה מחכים לשרת בסוף סיור לפני יציאה מהחשבון.
-const _signOutWait = Duration(seconds: 10);
+/// כמה מחכים לשרת בסוף סיור. אחר כך הכתיבה נשארת במטמון ונשלחת לבד.
+const _serverWait = Duration(seconds: 10);
 
 const autoEndSaved = 'הסיור הסתיים אוטומטית';
 const autoEndCancelled = 'הסיור הסתיים בלי תיעוד ולא נרשם.';
@@ -227,7 +229,11 @@ class PatrolController extends Notifier<ActivePatrol?> {
         PatrolScan(
           checkpointId: c.id,
           name: c.name,
-          time: _now(),
+          // אלפיות שנייה, כמו בקובץ. הכללים דוחים סריקה ששעתה השתנתה, וכך היה
+          // קורה אחרי סגירה של האפליקציה באמצע סיור.
+          time: DateTime.fromMillisecondsSinceEpoch(
+            _now().millisecondsSinceEpoch,
+          ),
           method: method,
         ),
       ]);
@@ -239,11 +245,10 @@ class PatrolController extends Notifier<ActivePatrol?> {
   }
 
   /// "שמירת הסיור" (FR-43.11): הסיור, דיווח הסיור והמשימה ב-batch אחד. רק
-  /// כשכל הנקודות נסרקו. בלי קליטה [SendResult.queued]. דחייה של השרת:
-  /// [DataFailure], והסיור נשאר פעיל.
+  /// כשכל הנקודות נסרקו. בלי קליטה, או כשהשרת לא עונה, [SendResult.queued].
+  /// דחייה של השרת: [DataFailure], והסיור נשאר פעיל.
   Future<({SendResult result, ChecklistItem? item})> finish({
     String note = '',
-    Duration? wait,
   }) async {
     final p = state;
     if (p == null || !p.complete) {
@@ -251,7 +256,10 @@ class PatrolController extends Notifier<ActivePatrol?> {
     }
     final profile = (uid: p.guardUid, name: p.guardName);
     final item = await _itemToMark(p);
-    final reportId = ref.read(reportsRepositoryProvider).newReportId();
+    final reports = ref.read(reportsRepositoryProvider);
+    // מזהה קבוע: אם האפליקציה נסגרה אחרי שהסיור נשלח, השמירה הבאה מזהה את
+    // הדיווח שכבר קיים, ולא נשמר סיור פעמיים (FR-54.14).
+    final reportId = p.id;
     final now = _now();
     final write = _repo.finishPatrol(
       PatrolFinish(
@@ -291,9 +299,20 @@ class PatrolController extends Notifier<ActivePatrol?> {
       await _clear();
       return (result: SendResult.queued, item: item);
     }
-    await (wait == null ? write : write.timeout(wait));
+    var result = SendResult.sent;
+    try {
+      await write.timeout(_serverWait);
+    } on TimeoutException {
+      result = SendResult.queued;
+    } on DataFailure {
+      final saved = await reports
+          .reportExistsOnServer(reportId)
+          .timeout(_serverWait)
+          .then((v) => v, onError: (Object _) => false);
+      if (!saved) rethrow;
+    }
     await _clear();
-    return (result: SendResult.sent, item: item);
+    return (result: result, item: item);
   }
 
   Future<ChecklistItem?> _itemToMark(ActivePatrol p) async {
@@ -336,7 +355,7 @@ class PatrolController extends Notifier<ActivePatrol?> {
     if (p == null) return PatrolEnd.cancelled;
     if (p.complete) {
       try {
-        await finish(wait: wait);
+        await finish();
         return PatrolEnd.saved;
       } catch (_) {
         // נדחה: הסיור לא יכול להישמר, ולכן מתבטל.
@@ -346,10 +365,10 @@ class PatrolController extends Notifier<ActivePatrol?> {
     return PatrolEnd.cancelled;
   }
 
-  /// יציאה מהחשבון: מסיים את הסיור לפני היציאה, ומחכה לשרת עד [_signOutWait].
+  /// יציאה מהחשבון: מסיים את הסיור לפני היציאה, ומחכה לשרת עד [_serverWait].
   Future<void> endForSignOut() async {
     try {
-      await endNow(wait: _signOutWait);
+      await endNow(wait: _serverWait);
     } catch (_) {
       // היציאה לא נעצרת בגלל הסיור.
     }

@@ -1,0 +1,17 @@
+{
+  "name": "nightguard-firebase",
+  "private": true,
+  "type": "module",
+  "description": "Security rules tests and emulator data. Local emulator only, with demo projects.",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --config ../firebase.json --project demo-nightguard --only firestore \"node --test test/*.test.mjs\"",
+    "emulators": "firebase emulators:start --config ../firebase.json --project demo-nightguard --only auth,firestore",
+    "seed": "node seed/seed.mjs",
+    "setup-code": "node seed/setup-code.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-admin": "14.7.0"
+  }
+}

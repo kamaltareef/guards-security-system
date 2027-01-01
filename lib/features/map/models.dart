@@ -2,6 +2,12 @@ import 'package:flutter/painting.dart';
 
 import 'map_coords.dart';
 
+int _int(Object? v) => (v! as num).round();
+
+List<Map<String, Object?>> _maps(Object? v) => [
+  for (final e in v as List? ?? const []) e as Map<String, Object?>,
+];
+
 // המודלים של המפה, בשמות השדות של המפרט (חלק 4): maps/site, areas, layers, points.
 
 class SiteMap {
@@ -15,13 +21,29 @@ class SiteMap {
 
   final String name;
 
-  /// נתיב המסמך של התמונה (`mapImages/site`). בינתיים קובץ בתוך האפליקציה.
+  /// נתיב המסמך של התמונה (`mapImages/site`), או קובץ באפליקציה בשרת המדומה.
   final String image;
   final int width;
   final int height;
 
   /// `{x1,y1,x2,y2}`: אזור האתר בתמונה, אליו מתמקדים ב"כל האתר".
   final ({int x1, int y1, int x2, int y2}) focus;
+
+  factory SiteMap.fromDoc(Map<String, Object?> d) {
+    final f = d['focus']! as Map<String, Object?>;
+    return SiteMap(
+      name: d['name']! as String,
+      image: d['image']! as String,
+      width: _int(d['width']),
+      height: _int(d['height']),
+      focus: (
+        x1: _int(f['x1']),
+        y1: _int(f['y1']),
+        x2: _int(f['x2']),
+        y2: _int(f['y2']),
+      ),
+    );
+  }
 }
 
 class Area {
@@ -38,6 +60,18 @@ class Area {
 
   /// `null` בשטח החיצוני.
   final List<XY>? poly;
+
+  factory Area.fromDoc(String id, Map<String, Object?> d) => Area(
+    id: id,
+    name: d['name']! as String,
+    order: _int(d['order']),
+    poly: d['poly'] == null
+        ? null
+        : [
+            for (final p in _maps(d['poly']))
+              XY(p['x']! as num, p['y']! as num),
+          ],
+  );
 }
 
 class SubLayer {
@@ -56,6 +90,15 @@ class SubLayer {
   final String? color;
   final String? icon;
   final String? fill;
+
+  factory SubLayer.fromDoc(Map<String, Object?> d) => SubLayer(
+    id: d['id']! as String,
+    name: d['name']! as String,
+    group: d['group'] as String?,
+    color: d['color'] as String?,
+    icon: d['icon'] as String?,
+    fill: d['fill'] as String?,
+  );
 }
 
 class Layer {
@@ -74,6 +117,15 @@ class Layer {
   final String icon;
   final int order;
   final List<SubLayer> subs;
+
+  factory Layer.fromDoc(String id, Map<String, Object?> d) => Layer(
+    id: id,
+    name: d['name']! as String,
+    color: d['color']! as String,
+    icon: d['icon']! as String,
+    order: _int(d['order']),
+    subs: [for (final s in _maps(d['subs'])) SubLayer.fromDoc(s)],
+  );
 
   SubLayer? sub(String? id) {
     for (final s in subs) {
@@ -113,6 +165,22 @@ class MapPoint {
   final String? status;
 
   XY get xy => XY(x, y);
+
+  factory MapPoint.fromDoc(String id, Map<String, Object?> d) => MapPoint(
+    id: id,
+    areaId: d['areaId']! as String,
+    layerId: d['layerId']! as String,
+    subId: d['subId'] as String?,
+    x: _int(d['x']),
+    y: _int(d['y']),
+    name: d['name']! as String,
+    desc: d['desc'] as String? ?? '',
+    details: [
+      for (final e in _maps(d['details']))
+        (k: e['k']! as String, v: e['v']! as String),
+    ],
+    status: d['status'] as String?,
+  );
 }
 
 class MapData {

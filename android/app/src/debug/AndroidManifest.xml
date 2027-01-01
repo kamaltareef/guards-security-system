@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- רק בגרסת פיתוח: האמולטור של Firebase במחשב עובד בלי הצפנה. -->
+    <application android:networkSecurityConfig="@xml/emulator_network"/>
 </manifest>

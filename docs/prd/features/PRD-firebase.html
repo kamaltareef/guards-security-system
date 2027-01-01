@@ -227,7 +227,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 </style>
 <style>
-@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.1"; } @bottom-left { content: "1.1.2027"; } }
+@page { @bottom-right { content: "NightGuard · PRD יכולת: חיבור Firebase · גרסה 1.2"; } @bottom-left { content: "1.1.2027"; } }
 </style>
 </head>
 <body>
@@ -262,7 +262,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <div class="cover-en">Feature PRD · Firebase</div>
   </div>
   <div class="cover-meta">
-    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D1 הושלם)</span></div></div>
+    <div class="meta"><div class="k">מצב</div><div class="v"><span class="pill now">אושר · בבנייה (D2 מתוך D7)</span></div></div>
     <div class="meta"><div class="k">עדיפות</div><div class="v"><span class="pill must">Must</span> · אבן דרך M7</div></div>
     <div class="meta"><div class="k">דרישה במסמך הראשי</div><div class="v ltr">FR-54 (חדשה)</div></div>
     <div class="meta"><div class="k">מסכים חדשים</div><div class="v">אין</div></div>
@@ -274,7 +274,8 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <table>
     <thead><tr><th class="id">גרסה</th><th>תאריך</th><th>מה השתנה</th></tr></thead>
     <tbody><tr><td class="id">1.0</td><td>1.1.2027</td><td>האפיון הראשון. הכללים הקיימים הורצו באמולטור מקומי, ונמצאו בהם שני באגים (סעיף 9). ממתין להחלטות בסעיף 12. אין עדיין קוד, ולא נגענו בפרויקט Firebase.</td></tr>
-    <tr><td class="id">1.1</td><td>1.1.2027</td><td>כמאל אישר את האפיון ואת שש ההמלצות (סעיף 12). <b>D1 הושלם:</b> שלושת התיקונים ב-<code>firestore.rules</code>, ו-50 בדיקות כללים באמולטור. הכללים עוד לא נפרסו.</td></tr></tbody>
+    <tr><td class="id">1.1</td><td>1.1.2027</td><td>כמאל אישר את האפיון ואת שש ההמלצות (סעיף 12). <b>D1 הושלם:</b> שלושת התיקונים ב-<code>firestore.rules</code>, ו-50 בדיקות כללים באמולטור. הכללים עוד לא נפרסו.</td></tr>
+    <tr><td class="id">1.2</td><td>1.1.2027</td><td><b>D2:</b> החבילות נבנות בלי שינוי ב-Gradle; בחירת השרת, כניסה ומשתמשים מול Firebase מקומי. נבדק במכשיר אנדרואיד וירטואלי; בטלפון עוד לא.</td></tr></tbody>
   </table>
 
   <h3 style="--g:var(--ink)">תוכן</h3>
@@ -431,7 +432,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
 
 <section class="sec">
   <div class="sec-h"><span class="num">7</span><h2>ארכיטקטורה ומימוש הממשקים</h2></div>
-  <p>חבילות: <code>firebase_core</code> 5.3.0, ‏<code>firebase_auth</code> 7.2.0 ו-<code>cloud_firestore</code> 7.3.0 (BSD-3-Clause, של Firebase; הגרסאות ב-pub.dev ב-1.1.2027). הבנייה מול Flutter 3.50.2 ו-AGP 9 עוד לא נבדקה, והיא הצעד הראשון ב-D2.</p>
+  <p>חבילות: <code>firebase_core</code> 5.3.0, ‏<code>firebase_auth</code> 7.2.0 ו-<code>cloud_firestore</code> 7.3.0 (BSD-3-Clause, של Firebase; הגרסאות ב-pub.dev ב-1.1.2027). הבנייה מול Flutter 3.50.2 ו-AGP 9.3.1 נבדקה ועוברת.</p>
   <h3>בחירת השרת וההגדרות (Q-DB-2)</h3>
   <p><code>lib/firebase_options.dart</code> חסום ב-<code>.gitignore</code>, ולכן קוד שמייבא אותו לא יתקמפל בעותק נקי. ההצעה: ארבעת ערכי החיבור (<code>apiKey</code>, <code>appId</code>, <code>messagingSenderId</code>, <code>projectId</code>) יושבים בקובץ JSON מקומי, והאפליקציה מקבלת אותם בבנייה. כך לא צריך <code>flutterfire</code>, ‏<code>google-services.json</code> או שינוי ב-Gradle.</p>
   <table>
@@ -446,7 +447,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
   <table>
     <thead><tr><th style="width:27%">ממשק</th><th>נקודות שצריך לשים לב אליהן</th></tr></thead>
     <tbody>
-      <tr><td><code>AuthRepository</code></td><td>לקודים של החבילה חסרה הקידומת <code>auth/</code>, והמימוש מוסיף אותה. מופע נפרד ל-<code>createAccount</code> ול-<code>accountUid</code>.</td></tr>
+      <tr><td><code>AuthRepository</code></td><td>לקודים של החבילה חסרה הקידומת <code>auth/</code>, והמימוש מוסיף אותה. מופע נפרד ל-<code>createAccount</code> ול-<code>accountUid</code>; באמולטור הוא יורש את החיבור של המופע הראשי (קריאה נוספת נכשלת באנדרואיד).</td></tr>
       <tr><td><code>UsersRepository</code></td><td>המתנה לשרת כשהפרופיל חסר במטמון. בדיקת כפילות ברישום נקראת מהשרת ולא מהמטמון.</td></tr>
       <tr><td><code>MapRepository</code></td><td>ארבעה מאזינים (<code>maps</code>, <code>areas</code>, <code>layers</code>, <code>points</code>) שמתאחדים ל-<code>MapData</code> אחד. נוספת קריאה אחת לממשק: תמונת המפה.</td></tr>
       <tr><td><code>ReportsRepository</code></td><td><code>fetchReport</code> ו-<code>reportExistsOnServer</code> קוראים רק מהשרת. ביומן: טווח ומיון לפי <code>shift</code>.</td></tr>
@@ -576,7 +577,7 @@ svg.wf .wf-tabs6 text.wf-b { font-weight: 700; fill: #111; }
     <thead><tr><th class="id">#</th><th style="width:17%">שלב</th><th>מה עושים</th><th style="width:33%">איך יודעים שהוא גמור</th></tr></thead>
     <tbody>
       <tr><td class="id">D1</td><td>כללים <span class="pill now">הושלם</span></td><td><code>firebase.json</code>, בדיקות לכל אוסף, והתיקונים שאושרו</td><td>הבדיקות נכשלות על הכללים של היום ועוברות על המתוקנים</td></tr>
-      <tr><td class="id">D2</td><td>תשתית וכניסה</td><td>החבילות, בניית אנדרואיד, שלושת המצבים, שכבת ההמרה, Auth ופרופיל</td><td>כניסה בטלפון מול האמולטור, ונשארים מחוברים אחרי סגירה. עותק נקי עובר בדיקות</td></tr>
+      <tr><td class="id">D2</td><td>תשתית וכניסה <span class="pill now">נותר: טלפון</span></td><td>החבילות, בניית אנדרואיד, שלושת המצבים, שכבת ההמרה, Auth ופרופיל</td><td>כניסה בטלפון מול האמולטור, ונשארים מחוברים אחרי סגירה. עותק נקי עובר בדיקות</td></tr>
       <tr><td class="id">D3</td><td>מפה ונתוני התחלה</td><td>סקריפט הנתונים על האמולטור, המפה והתמונה, נקודות, ברקודים ומשתמשים</td><td>לשוניות המפה, השכבות והשומרים, ומסך הקוד; הרצה שנייה של הסקריפט לא משנה כלום</td></tr>
       <tr><td class="id">D4</td><td>דיווחים ויומן</td><td>דיווחים, תמונות, תיקונים, צ'ק ליסט, והתור מול המטמון</td><td>US-DB-2 ו-US-DB-3 מול האמולטור</td></tr>
       <tr><td class="id">D5</td><td>סיורים ויציאה</td><td>סיור מלא, עם ובלי קליטה, ויציאה שמוחקת את המטמון</td><td>סיור עד ברקוד הסיום; משתמש שני באותו טלפון לא רואה שאריות</td></tr>

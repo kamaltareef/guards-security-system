@@ -6,10 +6,17 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
 import 'core/widgets/brand_mark.dart';
 import 'core/widgets/toast.dart';
+import 'data/backend.dart';
+import 'data/firebase/firebase_start.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/session.dart';
 
-void main() {
+Future<void> main() async {
+  final backend = Backend.fromEnvironment();
+  if (backend != Backend.mock) {
+    WidgetsFlutterBinding.ensureInitialized();
+    await startFirebase(backend);
+  }
   runApp(const ProviderScope(child: GuardsApp()));
 }
 

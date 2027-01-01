@@ -168,6 +168,9 @@ class MockBackend
     _uid.value = null;
   }
 
+  /// המחובר נקבע ב-Firebase, והשרת המדומה כותב בשמו. זמני, עד D5.
+  void actAs(String? uid) => _uid.value = uid;
+
   var _nextUid = 0;
 
   @override

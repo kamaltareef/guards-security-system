@@ -55,6 +55,7 @@ void main() {
       'lib/firebase_options.dart',
       'android/app/google-services.json',
       'ios/Runner/GoogleService-Info.plist',
+      'firebase.local.json',
       '.env*',
       'docs/spec/',
     ]) {

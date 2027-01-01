@@ -11,8 +11,8 @@ class MapPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final map = ref.watch(mapDataProvider);
-    if (map.value case final data?) return MapView(data: data);
+    final map = ref.watch(mapReadyProvider);
+    if (map.value case final m?) return MapView(data: m.data, image: m.image);
     return _MapMessage(
       map.hasError
           ? 'לא הצלחנו לטעון את המפה. בדקו את החיבור ונסו שוב.'

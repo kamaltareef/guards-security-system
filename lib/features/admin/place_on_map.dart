@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/theme/tokens.dart';
@@ -24,6 +25,7 @@ class PlaceOnMap extends StatefulWidget {
   const PlaceOnMap({
     super.key,
     required this.data,
+    required this.image,
     required this.layer,
     required this.draft,
     required this.point,
@@ -33,6 +35,9 @@ class PlaceOnMap extends StatefulWidget {
   });
 
   final MapData data;
+
+  /// התמונה, או הטעינה שלה. בלי תמונה אין על מה למקם.
+  final AsyncValue<ImageProvider> image;
   final Layer layer;
   final PointDraft draft;
   final MapPoint? point;
@@ -133,7 +138,11 @@ class _PlaceOnMapState extends State<PlaceOnMap>
       point: widget.point,
       areaId: _area.id,
     );
-    final hint = placeHint(needsMove: needs, outside: outside);
+    final image = widget.image.value;
+    // כמו במקור: בלי התמונה אין מפה, והשורה מסבירה למה.
+    final hint = image == null && widget.image.hasError
+        ? (text: 'לא הצלחנו לטעון את המפה.', danger: true)
+        : placeHint(needsMove: needs, outside: outside);
     return ColoredBox(
       key: const Key('place-on-map'),
       color: context.tokens.bg,
@@ -143,9 +152,9 @@ class _PlaceOnMapState extends State<PlaceOnMap>
           _panel(context, hint),
           Expanded(
             child: LayoutBuilder(
-              builder: (context, box) => box.biggest.isEmpty
+              builder: (context, box) => box.biggest.isEmpty || image == null
                   ? const SizedBox.shrink()
-                  : _map(box.biggest),
+                  : _map(box.biggest, image),
             ),
           ),
           _actions(context, needs),
@@ -253,7 +262,7 @@ class _PlaceOnMapState extends State<PlaceOnMap>
     );
   }
 
-  Widget _map(Size size) {
+  Widget _map(Size size, ImageProvider image) {
     onMapResize(size);
     final data = widget.data;
     final poly = _area.poly;
@@ -291,7 +300,7 @@ class _PlaceOnMapState extends State<PlaceOnMap>
                 overlayImages: [
                   OverlayImage(
                     bounds: imageBounds(_site.width, _site.height),
-                    imageProvider: AssetImage(_site.image),
+                    imageProvider: image,
                   ),
                 ],
               ),

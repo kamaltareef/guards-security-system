@@ -31,14 +31,16 @@ final patrolStoreProvider = Provider<PatrolStore>(
 );
 
 /// נקודות הביקורת, בזמן אמת.
-final checkpointsProvider = StreamProvider<List<Checkpoint>>(
-  (ref) => ref.watch(checkpointRepositoryProvider).watchCheckpoints(),
-);
+final checkpointsProvider = StreamProvider<List<Checkpoint>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(checkpointRepositoryProvider).watchCheckpoints();
+});
 
 /// ברקוד ההתחלה וברקוד הסיום (FR-43.19, FR-43.20).
-final markersProvider = StreamProvider<List<PatrolMarker>>(
-  (ref) => ref.watch(checkpointRepositoryProvider).watchMarkers(),
-);
+final markersProvider = StreamProvider<List<PatrolMarker>>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(checkpointRepositoryProvider).watchMarkers();
+});
 
 /// `patrols/{id}`. שומר אחר מקבל שגיאה (`permission-denied`).
 final patrolProvider = StreamProvider.autoDispose.family<Patrol?, String>(

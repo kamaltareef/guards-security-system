@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart';
+
 import '../../core/ids.dart';
 import '../../features/checklist/models.dart';
 import '../../features/map/mock_map_data.dart';
@@ -462,17 +464,21 @@ class MockBackend
   @override
   String newPointId() => _autoId();
 
+  /// התמונה המדומה היא קובץ בתוך האפליקציה.
+  @override
+  Future<ImageProvider> loadMapImage(String path) async => AssetImage(path);
+
   @override
   Future<void> setPoint(String id, PointWrite point) {
     final doc = point.toDoc();
     // כמו Firestore: הכתיבה המקומית נראית מיד, גם לפני הבדיקה של השרת.
-    final arrived = _localPoint(id, _pointOf(id, doc));
+    final arrived = _localPoint(id, MapPoint.fromDoc(id, doc));
     return _enqueue((now) {
       arrived();
       final ok =
           _isOfficer && _validPoint({...doc, 'updatedAt': now}, now: now);
       if (ok) {
-        _points[id] = _pointOf(id, doc);
+        _points[id] = MapPoint.fromDoc(id, doc);
         pointStamps[id] = (by: point.updatedBy, at: now);
       }
       _mapRev.value++;
@@ -491,21 +497,6 @@ class MockBackend
       return ok;
     });
   }
-
-  static MapPoint _pointOf(String id, Map<String, Object?> d) => MapPoint(
-    id: id,
-    areaId: d['areaId']! as String,
-    layerId: d['layerId']! as String,
-    subId: d['subId'] as String?,
-    x: d['x']! as int,
-    y: d['y']! as int,
-    name: d['name']! as String,
-    desc: d['desc']! as String,
-    details: [
-      for (final e in d['details']! as List)
-        (k: (e as Map<String, Object?>)['k']! as String, v: e['v']! as String),
-    ],
-  );
 
   bool get _isOfficer => _canUseApp && _me?.role == Role.officer;
 

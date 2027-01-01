@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart' show ImageProvider;
+
 import '../features/checklist/models.dart';
 import '../features/map/models.dart';
 import '../features/patrol/models.dart';
@@ -92,6 +94,10 @@ abstract interface class UsersRepository {
 abstract interface class MapRepository {
   /// כל נתוני המפה בזמן אמת. כתיבה של נקודה נראית מיד (המטמון של Firestore).
   Stream<MapData> watchMap();
+
+  /// תמונת המפה, לפי `SiteMap.image` (`mapImages/site`). קודם מהמטמון, ובמקביל
+  /// רענון שיוצג בפתיחה הבאה. נכשל עם [DataFailure] אם אין אף אחד מהם.
+  Future<ImageProvider> loadMapImage(String path);
 
   /// `doc(collection(db, 'points')).id`: 20 אותיות וספרות, בלי רשת.
   String newPointId();

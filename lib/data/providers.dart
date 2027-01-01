@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show ImageProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/map/models.dart';
@@ -5,6 +6,8 @@ import '../features/patrol/models.dart';
 import 'device_network.dart';
 import 'backend.dart';
 import 'firebase/firebase_auth_repository.dart';
+import 'firebase/firestore_checkpoint_repository.dart';
+import 'firebase/firestore_map_repository.dart';
 import 'firebase/firestore_users_repository.dart';
 import 'mock/mock_backend.dart';
 import 'repositories.dart';
@@ -74,7 +77,10 @@ final _notOnFirebaseYet = Provider<MockBackend>((ref) {
 });
 
 final mapRepositoryProvider = Provider<MapRepository>(
-  (ref) => ref.watch(_notOnFirebaseYet),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestoreMapRepository(),
+  },
 );
 
 final reportsRepositoryProvider = Provider<ReportsRepository>(
@@ -86,13 +92,59 @@ final checklistRepositoryProvider = Provider<ChecklistRepository>(
 );
 
 final checkpointRepositoryProvider = Provider<CheckpointRepository>(
-  (ref) => ref.watch(_notOnFirebaseYet),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.mock => ref.watch(mockBackendProvider),
+    _ => FirestoreCheckpointRepository(),
+  },
 );
 
 final patrolRepositoryProvider = Provider<PatrolRepository>(
   (ref) => ref.watch(_notOnFirebaseYet),
 );
 
-final mapDataProvider = StreamProvider<MapData>(
-  (ref) => ref.watch(mapRepositoryProvider).watchMap(),
+/// המשתמש המחובר. מאזין שנשאר פתוח אחרי היציאה נדחה בשרת ולא חוזר, ולכן
+/// נתונים שמשותפים לכל האפליקציה נטענים מחדש לכל משתמש.
+final uidProvider = StreamProvider<String?>(
+  (ref) => ref.watch(authRepositoryProvider).uidChanges(),
 );
+
+extension PerUser on Ref {
+  /// טוען את ה-provider מחדש כשמשתמש אחר נכנס.
+  void reloadPerUser() => watch(uidProvider.select((uid) => uid.value));
+}
+
+final mapDataProvider = StreamProvider<MapData>((ref) {
+  ref.reloadPerUser();
+  return ref.watch(mapRepositoryProvider).watchMap();
+});
+
+/// תמונת המפה (FR-54.12). אם הטעינה נכשלה, מנסים שוב כשהקליטה חוזרת.
+final mapImageProvider = FutureProvider<ImageProvider>((ref) async {
+  final map = ref.watch(mapRepositoryProvider);
+  final path = await ref.watch(
+    mapDataProvider.selectAsync((data) => data.site.image),
+  );
+  try {
+    return await map.loadMapImage(path);
+  } catch (_) {
+    if (!ref.mounted) rethrow;
+    ref.listen(onlineProvider, (before, now) {
+      if (before?.value == false && now.value == true) ref.invalidateSelf();
+    });
+    rethrow;
+  }
+});
+
+/// המפה מוכנה לתצוגה: הנתונים והתמונה יחד.
+final mapReadyProvider =
+    Provider<AsyncValue<({MapData data, ImageProvider image})>>((ref) {
+      final data = ref.watch(mapDataProvider);
+      final image = ref.watch(mapImageProvider);
+      if ((data.value, image.value) case (final d?, final i?)) {
+        return AsyncData((data: d, image: i));
+      }
+      for (final v in [data, image]) {
+        if (v.hasError) return AsyncError(v.error!, v.stackTrace!);
+      }
+      return const AsyncLoading();
+    });
